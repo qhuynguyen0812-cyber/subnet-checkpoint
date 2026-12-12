@@ -10,8 +10,10 @@ Run `python -m unittest -v` for the offline checks. Then run `python checkpoint.
 
 At block 9,701,103, we also decoded the runtime's published metadata with scalecodec, derived the four storage keys from it, and read each key individually from the archival provider. Both the stored bytes and the decoded values matched the original receipt from both endpoints. The [comparison](layout-check-9701103.json) includes the block hash, metadata digest and per-key results. This is an independent check of the decoder for that runtime. Both checks still trust the RPC providers for chain data.
 
+A support ticket can also give a wide block range. For subnet 46, the search sampled 11 heights between 9,649,900 and 9,650,400 and located a commit/reveal change between parent and child. Both services confirmed the two final observations. A maintainer can use those heights when investigating which operation changed the setting. [Reproduce the search](README.md#find-the-block-where-a-setting-changed) · [Inspect all 11 observations](docs/sn46-search.json)
+
 ## Getting it into operators' hands
 
 The first users are subnet maintainers fielding configuration tickets. The proposed pilot is to invite one maintainer to add a receipt attachment to their issue template. For each relevant ticket, record whether a second operator can reproduce the observation, how many clarification messages they send, and whether archival data is still available. Compare those results with earlier tickets from that maintainer before proposing broader adoption. No operator has enrolled in this pilot yet.
 
-The CLI and its saved JSON receipts can run inside an existing support workflow at no service charge. If maintainers need longer retention, the next step is to test demand for an optional scheduled archive. The prototype currently checks four storage items on runtime 502. It requires review of the storage layout before accepting a new runtime.
+The CLI and its saved JSON receipts can run inside an existing support workflow at no service charge. If maintainers need longer retention, the next step is to test demand for an optional scheduled archive. The prototype currently checks four storage items on runtimes 498 and 502. It requires review of the storage layout before accepting a new runtime.

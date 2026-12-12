@@ -33,6 +33,14 @@ To request the exact captured block again, run `python checkpoint.py 1 --height 
 
 On subnet 46, commit/reveal for weights switched from enabled at block **9,650,156** to disabled at **9,650,157**. The two blocks are parent and child. Both the Opentensor archive and OnFinality returned the same block hashes and storage bytes. Tempo stayed at 360. Neither block contained an explicit weight-setting rate limit.
 
+If a ticket gives only a range of blocks, start with a live search:
+
+```sh
+python locate_change.py 46 CommitRevealWeightsEnabled 9649900 9650400
+```
+
+The [recorded search](docs/sn46-search.json) sampled 11 distinct heights across a range of 501. It narrowed the range on the Opentensor archive, then checked both final blocks with OnFinality and verified the parent link on both services. It locates one change even when a setting toggles several times. Finding the first change would require additional observations. Equal endpoint values produce `equal_endpoints` (exit 1), which leaves the interior undetermined. An unavailable block or a disagreement returns exit 2.
+
 Run the comparison offline from a fresh checkout:
 
 ```sh

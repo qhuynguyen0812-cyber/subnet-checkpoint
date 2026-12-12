@@ -1,0 +1,93 @@
+{
+  "netuid": 46,
+  "field": "CommitRevealWeightsEnabled",
+  "range": [
+    9649900,
+    9650400
+  ],
+  "archive_probes": [
+    {
+      "height": 9649900,
+      "hash": "0x589d320d1e4c8414a741de3262ba1df19c4d19fb008ec0aee50e121ea7f9311d",
+      "raw": "0x01",
+      "value": true
+    },
+    {
+      "height": 9650400,
+      "hash": "0x75835e970565b8d3404215dbd863fc4fa0324cf2b543556de7dc5fd2ec8fea23",
+      "raw": "0x00",
+      "value": false
+    },
+    {
+      "height": 9650150,
+      "hash": "0x3c3bdb1929e69475bb40610dc6b0e9267f0bffccedd09a3e91d4202d9831f170",
+      "raw": "0x01",
+      "value": true
+    },
+    {
+      "height": 9650275,
+      "hash": "0x1e8961466728370a3364253fce6daced8624d1dd0fe55fbf2b025f1ccdac5619",
+      "raw": "0x00",
+      "value": false
+    },
+    {
+      "height": 9650212,
+      "hash": "0x58661563ba41550aaf286e7fc93a6bfc436d399634da0dc46d08d8312dbd4e56",
+      "raw": "0x00",
+      "value": false
+    },
+    {
+      "height": 9650181,
+      "hash": "0x8b810e75cc0cc47d73e37e746d998b9d910a6d7117f0b327425f16dbc777247c",
+      "raw": "0x00",
+      "value": false
+    },
+    {
+      "height": 9650165,
+      "hash": "0x8c0d5abb1a207550872362ad25a446b542c3e8aa883c40273f441fe4e4a50e6e",
+      "raw": "0x00",
+      "value": false
+    },
+    {
+      "height": 9650157,
+      "hash": "0xac7b0bb902b66ae72cd0a38a3d9bc212cf96b3bc9efc2acb56c834ce400c7c33",
+      "raw": "0x00",
+      "value": false
+    },
+    {
+      "height": 9650153,
+      "hash": "0xd75190ae5c9f559d1bda18d8be02ac0f6c43c103528526f51d04a1e778ddfb78",
+      "raw": "0x01",
+      "value": true
+    },
+    {
+      "height": 9650155,
+      "hash": "0x27e99df357b3e21b8661ca44fb6dd2f26b6f48784bd712d93ed1a9871d44fa47",
+      "raw": "0x01",
+      "value": true
+    },
+    {
+      "height": 9650156,
+      "hash": "0x5b4c42aebf13ac8a3e206d801b79bbf2f60f7cb5ae8990739731fd41ba5a945e",
+      "raw": "0x01",
+      "value": true
+    }
+  ],
+  "status": "located",
+  "before": {
+    "height": 9650156,
+    "hash": "0x5b4c42aebf13ac8a3e206d801b79bbf2f60f7cb5ae8990739731fd41ba5a945e",
+    "raw": "0x01",
+    "value": true
+  },
+  "after": {
+    "height": 9650157,
+    "hash": "0xac7b0bb902b66ae72cd0a38a3d9bc212cf96b3bc9efc2acb56c834ce400c7c33",
+    "raw": "0x00",
+    "value": false
+  },
+  "child_parent_hashes": {
+    "archive": "0x5b4c42aebf13ac8a3e206d801b79bbf2f60f7cb5ae8990739731fd41ba5a945e",
+    "onfinality": "0x5b4c42aebf13ac8a3e206d801b79bbf2f60f7cb5ae8990739731fd41ba5a945e"
+  }
+}
