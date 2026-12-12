@@ -17,6 +17,33 @@ python -m unittest -v
 
 The first command compares Finney and OnFinality. The second deliberately connects the second reader to Bittensor testnet. Both networks can report the same system name; the genesis hashes distinguish them. The third probes a netuid for which the captured storage reads were empty. For the two diagnostic cases, exit code 1 is expected. An RPC failure or unsupported layout returns exit code 2.
 
+## Send one file with a support ticket
+
+Suppose a miner and a validator see different settings. A teammate wants to reproduce the investigation after an RPC has discarded old blocks. Download the [sample ticket](docs/sn46-ticket.json) with the repository and replay it without network access, external packages or a wallet.
+
+```sh
+python ticket.py render docs/sn46-ticket.json
+```
+
+The [resulting Markdown](docs/sn46-ticket.md) names the two adjacent blocks, their hashes, the raw bytes and the decoded values. On subnet 46, commit/reveal switched from enabled to disabled. To make a new ticket, run the following with network access and attach the JSON file to the issue.
+
+```sh
+python ticket.py capture 46 CommitRevealWeightsEnabled 9649900 9650400 > investigation.json
+python ticket.py render investigation.json
+```
+
+Both commands return 0 for a located change, 1 for matching endpoints with an unknown interior and 2 for unavailable or inconsistent evidence. Capture writes a JSON recording for cases 0 and 1. Render writes Markdown to standard output. Keep the recording under 1 MiB.
+
+### What a replay establishes
+
+Each service has its own ordered list of requests and responses. Capture keeps the header and runtime fields used by the search. Replay runs the same search from scratch using only those recordings. It checks each method and argument, decodes the stored bytes, compares the two providers at the boundary and checks the parent link. Missing or unused responses and a modified summary cause an error. For matching endpoints the search stops early after reading only the archive.
+
+The file is supplied by the person who captured it. A consistent recording can still be fabricated. For independent verification, use the live command printed in the report while the historical state is available. The separate execution check below identifies the call that made the change.
+
+### One measured case
+
+On 12 December 2026 the live capture queried 11 distinct heights across 501 blocks, with 49 Opentensor calls and 13 OnFinality calls. It took **32.73 seconds**. Replaying the **20,232-byte** attachment offline took a median **0.21 seconds** and zero RPC calls. Both reproduced the [earlier search](docs/sn46-search.json). The measurement used Python 3.11.9 on Windows and wall time including interpreter startup for one live capture and seven separate offline processes (0.14–0.36 seconds). Network latency varies. These timings cover the recorded search only. We have no measurements for support case resolution.
+
 ## What the captured run shows
 
 At finalized height **9,701,103**, both RPCs reported that subnet 1 existed, its tempo was **99**, its weight-setting rate limit was **100**, and commit/reveal was enabled. The report contains each raw value alongside its decoded value. The controls were captured from live nodes in the same run.

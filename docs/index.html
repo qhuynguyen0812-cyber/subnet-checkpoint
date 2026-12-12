@@ -7,12 +7,24 @@
   h1 { font-size: clamp(2.2rem,6vw,4rem); letter-spacing: -.045em; line-height: 1.1; margin: 0; }
   p { max-width: 65ch; } video { width: 100%; display: block; background: #091015; border-radius: .45rem; }
   nav { display: flex; gap: .65rem 1.4rem; flex-wrap: wrap; margin: 1.2rem 0; } a { color: #9de0d5; }
+  .ticket { margin: 2rem 0; border-left: 3px solid #9de0d5; background: #17262e; padding: 1.1rem 1.4rem; }
+  .ticket h2 { margin: 0; line-height: 1.2; }
+  .ticket code { display: block; padding: .8rem; background: #091015; overflow-wrap: anywhere; color: #b5ece2; }
+  .ticket nav { margin-bottom: .3rem; }
+  a:focus-visible { outline: 3px solid #f8c877; outline-offset: 4px; }
 </style>
 <main><h1>Subnet Checkpoint</h1>
 <p>Two Bittensor RPC services report the settings for subnet 1 at the same finalized block. The second run shows how an operator can still check an older receipt when one service has discarded its copy.</p>
 <video controls playsinline preload="metadata" aria-label="Subnet Checkpoint CLI walkthrough" src="subnet-checkpoint.mp4"></video>
 <nav aria-label="Review the project"><a href="subnet-checkpoint.mp4">Open video</a><a href="finney-1-9703612.json">View the recorded receipt</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint">Run the CLI</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint/blob/main/PITCH.md">Read the pitch</a></nav>
-<p>At block 9,703,612, both services reported tempo 99, a weight-setting rate limit of 100 and commit/reveal enabled. At block 9,701,103, OnFinality reproduced the saved settings and Finney reported that its historical state was unavailable.</p><h2>A setting changed on subnet 46</h2>
+<p>At block 9,703,612, both services reported tempo 99, a weight-setting rate limit of 100 and commit/reveal enabled. At block 9,701,103, OnFinality reproduced the saved settings and Finney reported that its historical state was unavailable.</p><section class="ticket" aria-labelledby="offline">
+<h2 id="offline">Reproduce a support ticket offline</h2>
+<p>What if a miner and a validator saw different settings on subnet 46? Replay the saved responses to find the two adjacent blocks where commit/reveal switched off. From a copy of the repository, run</p>
+<code>python ticket.py render docs/sn46-ticket.json</code>
+<p>The capture took 32.73 seconds and 62 RPC calls. The median of seven offline runs was 0.21 seconds with no network requests. Replay checks consistency. A fresh read from trusted nodes is needed to confirm the evidence independently.</p>
+<nav aria-label="Offline ticket"><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint/blob/main/docs/sn46-ticket.md">View the report</a><a href="sn46-ticket.json" download>Download the ticket (20 kB)</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint#send-one-file-with-a-support-ticket">Run it yourself</a></nav>
+</section>
+<h2>A setting changed on subnet 46</h2>
 <p>Commit/reveal was enabled at block 9,650,156 and disabled in its child, 9,650,157. The Opentensor archive and OnFinality returned the same bytes at each height.</p>
 <p>The search sampled 11 heights in a range of 501 blocks to locate this change. Inspect each observation or run the same search from the repository.</p>
 <nav aria-label="Inspect the change"><a href="sn46-search.json">View the 11 observations</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint#find-the-block-where-a-setting-changed">Run the search</a><a href="sn46-9650156.json">Parent receipt</a><a href="sn46-9650157.json">Child receipt</a><a href="sn46-block-evidence.json">Block hashes and storage layout</a></nav>
