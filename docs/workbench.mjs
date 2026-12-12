@@ -1,11 +1,29 @@
-import { LIMIT, parseTicket, replay } from './replay.mjs'
+import { LIMIT, parseTicket, replay, matchesPublishedCall } from './replay.mjs'
 
 const el = id => document.getElementById(id)
 const put = (id, value) => { el(id).textContent = value }
 const fmt = n => n.toLocaleString('en-US')
 const label = v => v === null ? 'Absent' : typeof v === 'boolean' ? (v ? 'Enabled' : 'Disabled') : fmt(v)
 const titles = {CommitRevealWeightsEnabled: 'Commit/reveal for weights', Tempo: 'Tempo', WeightsSetRateLimit: 'Weight-setting rate limit'}
-let current, original, revision = 0
+let current, original, revision = 0, publishedCall
+
+// Load the public case once. Opening a local file never triggers a lookup.
+function renderCall() {
+  const c = publishedCall
+  const panel = el('execution')
+  panel.hidden = true
+  if (!matchesPublishedCall(current?.result, c)) return
+  put('callBlock', 'FINNEY  /  BLOCK ' + fmt(c.height))
+  put('callIndex', 'Extrinsic ' + c.extrinsic_index)
+  put('changeIndex', 'Event ' + c.event_index)
+  put('successIndex', 'Event ' + c.success_event_index)
+  panel.hidden = false
+}
+fetch('./sn46-call.json').then(async res => {
+  if (!res.ok) return
+  publishedCall = await res.json()
+  renderCall()
+}).catch(() => { publishedCall = undefined })
 
 function add(parent, tag, content) {
   const item = document.createElement(tag)
@@ -53,6 +71,7 @@ function select(index) {
 function show(data, source) {
   const {result:r, counts, steps} = data
   current = data
+  renderCall()
   const found = r.status === 'located'
   const {left, right} = steps.at(-1)
   put('source', source)

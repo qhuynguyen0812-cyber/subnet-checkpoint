@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
-import { parseTicket, replay, LIMIT } from './docs/replay.mjs'
+import { parseTicket, replay, LIMIT, matchesPublishedCall } from './docs/replay.mjs'
 
 const text = readFileSync('docs/sn46-ticket.json', 'utf8')
 const saved = JSON.parse(text)
@@ -67,4 +67,30 @@ for (const [name, change, message] of [
 test('bounded reader rejects duplicate keys, non-integers, truncation and excess input', () => {
   for (const s of ['{"a":true,"\\u0061":false}', '1.25', '[0,]', '1e6', '[]x', '[1', text.slice(0,-4),
     '1'.repeat(LIMIT+1), '['.repeat(35)+']'.repeat(35)]) assert.throws(()=>parseTicket(s))
+})
+
+const change = JSON.parse(readFileSync('docs/sn46-call.json','utf8'))
+const observed = replay(parseTicket(text)).result
+test('the separate event record matches the parent and child of the example', () => {
+  assert.equal(matchesPublishedCall(observed, change), true)
+  assert.deepEqual([change.extrinsic_index,change.event_index,change.success_event_index],[12,199,202])
+})
+test('unrelated or inconclusive tickets must not display the example call', () => {
+  for (const patch of [{status:'equal_endpoints'}, {netuid:1}, {field:'Tempo'},
+    {before:{...observed.before,hash:observed.after.hash}}, {after:{...observed.after,value:true}}]) {
+    assert.equal(matchesPublishedCall({...observed,...patch},change), false)
+  }
+})
+test('event display requires the right network, block, operation and event arguments', () => {
+  for (const patch of [{block_hash:'other'}, {genesis:'other'}, {height:1}, {function:'other'},
+    {args:{netuid:46,enabled:true}}, {event_values:[46,true]}, {providers:['archive']}]) {
+    assert.equal(matchesPublishedCall(observed,{...change,...patch}),false)
+  }
+})
+test('hide missing records and impossible execution positions', () => {
+  assert.equal(matchesPublishedCall(observed,undefined),false)
+  for (const patch of [{event_index:-1},{success_event_index:198},{extrinsic_index:18},
+    {event_index:199.5},{success_event_index:222}]) {
+    assert.equal(matchesPublishedCall(observed,{...change,...patch}),false)
+  }
 })

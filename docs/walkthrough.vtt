@@ -1,0 +1,42 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:06.458
+A miner sees commit/reveal enabled.
+A validator sees it disabled. Who is right?
+
+00:00:06.500 --> 00:00:12.875
+On subnet 46, both can be right.
+The setting changed between these two blocks.
+
+00:00:12.917 --> 00:00:19.833
+Open one saved ticket. Your browser replays
+62 responses from two archives, offline.
+
+00:00:19.875 --> 00:00:26.375
+Step through the search. 11 samples narrowed
+501 blocks to a single adjacent pair.
+
+00:00:26.417 --> 00:00:31.917
+Both archives agree on the hashes, the stored
+bytes and the link between those blocks.
+
+00:00:31.958 --> 00:00:36.792
+Which call did it? A separate record
+matches the same two hashes.
+
+00:00:36.833 --> 00:00:45.125
+Extrinsic 12 switched the setting off. Event 199
+recorded the change. Event 202 confirmed success.
+
+00:00:45.167 --> 00:00:50.875
+Now break the parent link in a copy. Replay
+stops and names the recording that failed.
+
+00:00:50.917 --> 00:00:55.917
+Restore the original. A consistent recording
+can still be fabricated.
+
+00:00:55.958 --> 00:01:01.958
+Use this command to confirm the change with trusted archives.
+Share the ticket with your team.
+

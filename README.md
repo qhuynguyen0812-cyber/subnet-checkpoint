@@ -10,7 +10,11 @@ A Bittensor operator investigating conflicting subnet settings can give a teamma
 
 The browser independently reconstructs storage keys, decodes the SCALE values, consumes the two RPC queues and checks every reported probe. It supports ticket-1 captures of up to 1 MiB, safe integer block heights and full unsigned 64-bit storage values. Unknown runtimes stop replay. For a local browser session, run `python -m http.server 8090 --bind 127.0.0.1 --directory docs` and open <http://127.0.0.1:8090/workbench.html>. To compare the browser logic with the Python reference, run `node --test test_browser.mjs` with Node 22+ and Python available. The original CLI still needs only Python.
 
-[Watch the recorded CLI demo](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/) · [Read the project pitch](PITCH.md) · [Inspect the receipt shown in the video](docs/finney-1-9703612.json)
+[Watch the 62-second investigation](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/#walkthrough) · [Run the operator exercise](PILOT.md) · [Read the pitch](PITCH.md)
+
+The browser links a matching subnet 46 ticket to a separate [decoded execution record](docs/sn46-call.json) using both block hashes, height, network, field and values. This record loads with the page. Replay still works if that file is unavailable. To check the events yourself, [query the archives and decode the call](#which-call-changed-the-setting).
+
+[Earlier CLI video on subnet 1](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/cli-subnet-1.mp4) · [Its saved receipt](docs/finney-1-9703612.json)
 
 From the repository directory, run any of these commands:
 

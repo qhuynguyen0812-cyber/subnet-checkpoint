@@ -64,6 +64,17 @@
           <small id="alterText"></small>
         </section>
       </div>
+      <section class="execution" hidden id="execution" aria-labelledby="callTitle">
+        <span class="kicker" id="callBlock"></span>
+        <h2 id="callTitle">Which call changed the setting?</h2>
+        <div class="trace">
+          <div><strong id="callIndex"></strong><span>AdminUtils set commit/reveal to false for subnet 46.</span></div>
+          <div><strong id="changeIndex"></strong><span>The subnet recorded the new value.</span></div>
+          <div><strong id="successIndex"></strong><span>The same call succeeded.</span></div>
+        </div>
+        <p>This separate record matches both block hashes in the ticket. To check the events, run the decoder against both archives.</p>
+        <nav aria-label="Call evidence"><a href="sn46-call.json">Inspect decoded events</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint#which-call-changed-the-setting">Reproduce with Python ↗</a></nav>
+      </section>
       <details class="log"><summary>Inspect recorded block hashes and bytes</summary><ol id="rows"></ol></details>
     </div>
     <footer><a href="sn46-ticket.json" download>Download example JSON ↓</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint#send-one-file-with-a-support-ticket">Capture your own ticket ↗</a></footer>

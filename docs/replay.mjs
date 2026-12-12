@@ -178,3 +178,22 @@ export function replay(ticket) {
   check(same(result, saved), 'The reported outcome differs from the recorded responses.')
   return {result, steps, counts}
 }
+
+// Join only this published case. The event summary was decoded separately by
+// verify_sn46_call.py. A ticket by itself contains no execution events.
+export function matchesPublishedCall(r, call) {
+  return r?.status === 'located' && r.netuid === 46 &&
+    r.field === 'CommitRevealWeightsEnabled' &&
+    r.before.value === true && r.after.value === false &&
+    call?.genesis === genesis && call.height === r.after.height &&
+    call.parent_hash === r.before.hash && call.block_hash === r.after.hash &&
+    call.module === 'AdminUtils' && call.function === 'sudo_set_commit_reveal_weights_enabled' &&
+    call.args?.netuid === r.netuid && call.args.enabled === false &&
+    call.event === 'SubtensorModule.CommitRevealEnabled' &&
+    same(call.event_values, [r.netuid, false]) &&
+    same(call.providers, providers) &&
+    [call.extrinsic_index, call.event_index, call.success_event_index,
+      call.extrinsics_in_block, call.events_in_block].every(v => Number.isSafeInteger(v) && v >= 0) &&
+    call.extrinsic_index < call.extrinsics_in_block &&
+    call.event_index < call.success_event_index && call.success_event_index < call.events_in_block
+}

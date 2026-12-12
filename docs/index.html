@@ -15,15 +15,24 @@
   .try { display:inline-flex; padding:.7rem 1rem; background:#a9ead9; color:#102729; text-decoration:none; font-weight:700; border-radius:.5rem; }
   .start { margin-bottom:1.6rem; } .start p { margin:.7rem 0; color:#c7d6dd; }
   a:focus-visible { outline: 3px solid #f8c877; outline-offset: 4px; }
+  details {margin:1rem 0; padding:.85rem 1rem; border:1px solid #37525b; border-radius:.55rem} summary{cursor:pointer;color:#a9ead9} summary:focus-visible{outline:2px solid #f8c877} video {aspect-ratio:16/9}
 </style>
 <main><h1>Subnet Checkpoint</h1>
 <section class="start"><p>Why did commit/reveal turn off on subnet 46? Trace 11 sampled heights to block 9,650,157, then try an altered copy to see which check catches it. No installation or wallet required.</p>
 <a class="try" href="workbench.html">Replay the subnet 46 ticket →</a></section>
-<h2 id="walkthrough">CLI walkthrough</h2>
-<p>Two Bittensor RPC services report the settings for subnet 1 at the same finalized block. The second run shows how an operator can still check an older receipt when one service has discarded its copy.</p>
-<video controls playsinline preload="metadata" aria-label="Subnet Checkpoint CLI walkthrough" src="subnet-checkpoint.mp4"></video>
-<nav aria-label="Review the project"><a href="subnet-checkpoint.mp4">Open video</a><a href="finney-1-9703612.json">View the recorded receipt</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint">Run the CLI</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint/blob/main/PITCH.md">Read the pitch</a></nav>
-<p>At block 9,703,612, both services reported tempo 99, a weight-setting rate limit of 100 and commit/reveal enabled. At block 9,701,103, OnFinality reproduced the saved settings and Finney reported that its historical state was unavailable.</p><section class="ticket" aria-labelledby="offline">
+<h2 id="walkthrough">Watch the investigation in 62 seconds</h2>
+<video controls playsinline preload="metadata" aria-label="Replay a subnet 46 ticket and check the recorded call" src="subnet-checkpoint.mp4">
+<track kind="captions" label="English" srclang="en" src="walkthrough.vtt">
+</video>
+<nav aria-label="Walkthrough"><a href="subnet-checkpoint.mp4">Open video</a><a href="subnet-checkpoint.mp4#t=32">0:32 · Identify the call</a><a href="subnet-checkpoint.mp4#t=45">0:45 · Test an altered copy</a></nav>
+<details><summary>Read the walkthrough</summary>
+<p>A miner sees commit/reveal enabled. A validator sees it disabled. On subnet 46 both observations fit the recorded data. Open the saved ticket and step through the search. The browser replays 62 responses from two archives. Eleven observations narrow 501 blocks to a parent and its child.</p>
+<p>Both archives agree on the block hashes, storage bytes and parent link. A separate record links the change to extrinsic 12. Event 199 records the new setting. Event 202 confirms success. Break one parent link and replay stops. Restore the original to see the command for checking trusted archives. A consistent recording can still be fabricated.</p>
+</details>
+<details><summary>Earlier CLI demo · subnet 1 and missing history</summary><p>Two Bittensor RPC services report the settings for subnet 1 at the same finalized block. The second run shows how an operator can still check an older receipt when one service has discarded its copy.</p>
+<video controls playsinline preload="none" aria-label="Subnet Checkpoint CLI walkthrough" src="cli-subnet-1.mp4"></video>
+<nav aria-label="Review the project"><a href="cli-subnet-1.mp4">Open CLI video</a><a href="finney-1-9703612.json">View the recorded receipt</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint">Run the CLI</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint/blob/main/PITCH.md">Read the pitch</a></nav>
+<p>At block 9,703,612, both services reported tempo 99, a weight-setting rate limit of 100 and commit/reveal enabled. At block 9,701,103, OnFinality reproduced the saved settings and Finney reported that its historical state was unavailable.</p></details><section class="ticket" aria-labelledby="offline">
 <h2 id="offline">Reproduce a support ticket offline</h2>
 <p>What if a miner and a validator saw different settings on subnet 46? Replay the saved responses to find the two adjacent blocks where commit/reveal switched off. From a copy of the repository, run</p>
 <code>python ticket.py render docs/sn46-ticket.json</code>
@@ -37,4 +46,4 @@
 <h2>Which call changed the setting?</h2>
 <p>In the child block, extrinsic 12 set commit/reveal to false for subnet 46. Event 199 recorded the new value and event 202 confirmed the call succeeded. Both archives returned identical extrinsics, events and execution metadata.</p>
 <nav aria-label="Inspect the call"><a href="sn46-call.json">View the decoded call and events</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint#which-call-changed-the-setting">Reproduce the check</a></nav>
-</main></html>
+<nav aria-label="Review"><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint/blob/main/PITCH.md">Read the pitch</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint/blob/main/PILOT.md">Try the operator exercise</a></nav></main></html>
