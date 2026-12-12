@@ -10,9 +10,15 @@ from urllib.request import Request, urlopen
 FINNEY = "0x2f0555cc76fc2840a25a6ea3b9637146806f1f44b090c175ffde2a7e5ab36c03"
 ENDPOINTS = {
     "finney": "https://entrypoint-finney.opentensor.ai",
+    "archive": "https://archive.chain.opentensor.ai",
     "onfinality": "https://bittensor-finney.api.onfinality.io/public",
     "testnet": "https://test.finney.opentensor.ai",
 }
+FINNEY_PROVIDERS = {
+    "finney": "opentensor", "archive": "opentensor", "onfinality": "onfinality",
+}
+VERIFIED_RUNTIMES = (["node-subtensor", 498], ["node-subtensor", 502])
+
 # SubtensorModule and storage item prefixes are Twox128 of their UTF-8 names.
 # These four maps use the Identity hasher over a SCALE u16 NetUid.
 PALLET = "658faa385070e074c85bf6b568cf0555"
@@ -76,7 +82,7 @@ def decode(name, raw):
 def read_state(endpoint, block, keys, rpc):
     version = rpc(endpoint, "state_getRuntimeVersion", [block])
     runtime = [version["specName"], version["specVersion"]]
-    if runtime != ["node-subtensor", 502]:
+    if runtime not in VERIFIED_RUNTIMES:
         raise ValueError(f"{endpoint}: unsupported runtime {runtime}; check storage layout before decoding")
     groups = rpc(endpoint, "state_queryStorageAt", [list(keys), block])
     if len(groups) != 1 or groups[0]["block"] != block:
@@ -92,6 +98,8 @@ def read_state(endpoint, block, keys, rpc):
 def compare(left, right, netuid, rpc=call, height=None):
     if left == right or not 0 <= netuid <= 65535:
         raise ValueError("Choose two distinct endpoints and a netuid in the range 0..65535")
+    if left in FINNEY_PROVIDERS and FINNEY_PROVIDERS[left] == FINNEY_PROVIDERS.get(right):
+        raise ValueError("Choose services from different providers")
     with ThreadPoolExecutor(max_workers=2) as pool:
         peers = list(pool.map(lambda ep: identify(ep, rpc), (left, right)))
         report = {"netuid": netuid, "expected_genesis": FINNEY, "peers": peers}

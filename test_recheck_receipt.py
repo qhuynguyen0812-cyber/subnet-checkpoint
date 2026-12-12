@@ -41,6 +41,15 @@ class IndependentRecheck(unittest.TestCase):
         self.assertEqual(result["peers"]["onfinality"]["status"], "different_network")
         self.assertEqual(exit_code(result), 1)
 
+    def test_other_supported_runtime_reported_at_same_hash(self):
+        def rpc(ep, method, args):
+            if ep == "onfinality" and method == "state_getRuntimeVersion":
+                return {"specName": "node-subtensor", "specVersion": 498}
+            return self.recording.rpc(ep, method, args)
+        result = recheck(self.receipt, rpc)
+        self.assertEqual(result["peers"]["onfinality"]["status"], "different_runtime")
+        self.assertEqual(exit_code(result), 1)
+
     def test_mutated_chain_value(self):
         def rpc(ep, method, args):
             result = self.recording.rpc(ep, method, args)

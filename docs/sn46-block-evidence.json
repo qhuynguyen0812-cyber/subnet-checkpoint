@@ -1,0 +1,68 @@
+{
+  "netuid": 46,
+  "genesis": "0x2f0555cc76fc2840a25a6ea3b9637146806f1f44b090c175ffde2a7e5ab36c03",
+  "sources": [
+    {
+      "url": "https://bittensor-finney.api.onfinality.io/public",
+      "finalized_height_at_check": 9703983
+    },
+    {
+      "url": "https://archive.chain.opentensor.ai",
+      "finalized_height_at_check": 9703984
+    }
+  ],
+  "metadata_version": 14,
+  "pallet_prefix": "SubtensorModule",
+  "map_layout": {
+    "NetworksAdded": {
+      "key": "NetUid(u16)",
+      "hasher": "Identity",
+      "value": "bool"
+    },
+    "Tempo": {
+      "key": "NetUid(u16)",
+      "hasher": "Identity",
+      "value": "u16"
+    },
+    "WeightsSetRateLimit": {
+      "key": "NetUid(u16)",
+      "hasher": "Identity",
+      "value": "u64"
+    },
+    "CommitRevealWeightsEnabled": {
+      "key": "NetUid(u16)",
+      "hasher": "Identity",
+      "value": "bool"
+    }
+  },
+  "blocks": [
+    {
+      "height": 9650156,
+      "hash": "0x5b4c42aebf13ac8a3e206d801b79bbf2f60f7cb5ae8990739731fd41ba5a945e",
+      "parent": "0x27e99df357b3e21b8661ca44fb6dd2f26b6f48784bd712d93ed1a9871d44fa47",
+      "specName": "node-subtensor",
+      "specVersion": 498,
+      "metadata_sha256": "119aa43beb044dd758daf0630d8d301ab266170b2ae3d558b46f24e2cb16c8c6",
+      "raw": {
+        "NetworksAdded": "0x01",
+        "Tempo": "0x6801",
+        "WeightsSetRateLimit": null,
+        "CommitRevealWeightsEnabled": "0x01"
+      }
+    },
+    {
+      "height": 9650157,
+      "hash": "0xac7b0bb902b66ae72cd0a38a3d9bc212cf96b3bc9efc2acb56c834ce400c7c33",
+      "parent": "0x5b4c42aebf13ac8a3e206d801b79bbf2f60f7cb5ae8990739731fd41ba5a945e",
+      "specName": "node-subtensor",
+      "specVersion": 498,
+      "metadata_sha256": "119aa43beb044dd758daf0630d8d301ab266170b2ae3d558b46f24e2cb16c8c6",
+      "raw": {
+        "NetworksAdded": "0x01",
+        "Tempo": "0x6801",
+        "WeightsSetRateLimit": null,
+        "CommitRevealWeightsEnabled": "0x00"
+      }
+    }
+  ]
+}

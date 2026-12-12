@@ -1,0 +1,60 @@
+{
+  "netuid": 46,
+  "expected_genesis": "0x2f0555cc76fc2840a25a6ea3b9637146806f1f44b090c175ffde2a7e5ab36c03",
+  "peers": [
+    {
+      "endpoint": "archive",
+      "genesis": "0x2f0555cc76fc2840a25a6ea3b9637146806f1f44b090c175ffde2a7e5ab36c03",
+      "finalized_hash": "0xfdceaf229fa7d74473257771ffc938523a06b0a9713ef588c963fe1f816bb8b5",
+      "finalized_height": 9703997,
+      "state": {
+        "runtime": [
+          "node-subtensor",
+          498
+        ],
+        "raw": {
+          "0x658faa385070e074c85bf6b568cf05550e30450fc4d507a846032a7fa65d9a432e00": "0x01",
+          "0x658faa385070e074c85bf6b568cf05557641384bb339f3758acddfd7053d33172e00": "0x6801",
+          "0x658faa385070e074c85bf6b568cf05552d919f5b3b970cd2c91638872d3aa64c2e00": null,
+          "0x658faa385070e074c85bf6b568cf05558fb0d3eb3d4ea01122652b09d1d43c652e00": "0x01"
+        },
+        "values": {
+          "NetworksAdded": true,
+          "Tempo": 360,
+          "WeightsSetRateLimit": null,
+          "CommitRevealWeightsEnabled": true
+        }
+      }
+    },
+    {
+      "endpoint": "onfinality",
+      "genesis": "0x2f0555cc76fc2840a25a6ea3b9637146806f1f44b090c175ffde2a7e5ab36c03",
+      "finalized_hash": "0xfdceaf229fa7d74473257771ffc938523a06b0a9713ef588c963fe1f816bb8b5",
+      "finalized_height": 9703997,
+      "state": {
+        "runtime": [
+          "node-subtensor",
+          498
+        ],
+        "raw": {
+          "0x658faa385070e074c85bf6b568cf05550e30450fc4d507a846032a7fa65d9a432e00": "0x01",
+          "0x658faa385070e074c85bf6b568cf05557641384bb339f3758acddfd7053d33172e00": "0x6801",
+          "0x658faa385070e074c85bf6b568cf05552d919f5b3b970cd2c91638872d3aa64c2e00": null,
+          "0x658faa385070e074c85bf6b568cf05558fb0d3eb3d4ea01122652b09d1d43c652e00": "0x01"
+        },
+        "values": {
+          "NetworksAdded": true,
+          "Tempo": 360,
+          "WeightsSetRateLimit": null,
+          "CommitRevealWeightsEnabled": true
+        }
+      }
+    }
+  ],
+  "height": 9650156,
+  "hashes": [
+    "0x5b4c42aebf13ac8a3e206d801b79bbf2f60f7cb5ae8990739731fd41ba5a945e",
+    "0x5b4c42aebf13ac8a3e206d801b79bbf2f60f7cb5ae8990739731fd41ba5a945e"
+  ],
+  "status": "agreed"
+}

@@ -4,7 +4,7 @@ import json
 import sys
 from pathlib import Path
 
-from checkpoint import FINNEY, MAPS, block_hash, decode, storage_keys
+from checkpoint import FINNEY, FINNEY_PROVIDERS, MAPS, VERIFIED_RUNTIMES, block_hash, decode, storage_keys
 
 
 def checked_snapshot(report):
@@ -17,8 +17,11 @@ def checked_snapshot(report):
     if len(hashes) != 2 or block_hash(hashes[0]) != block_hash(hashes[1]):
         raise ValueError("Peer block hashes disagree")
     peers = report["peers"]
-    if len(peers) != 2 or {p["endpoint"] for p in peers} != {"finney", "onfinality"}:
-        raise ValueError("Expected both Finney RPC services")
+    providers = {FINNEY_PROVIDERS.get(peer["endpoint"]) for peer in peers}
+    if len(peers) != 2 or providers != {"opentensor", "onfinality"}:
+        raise ValueError("Expected an Opentensor service and OnFinality")
+    if peers[0]["state"]["runtime"] != peers[1]["state"]["runtime"]:
+        raise ValueError("Peer runtime observations disagree")
     keys = storage_keys(netuid)
     observations = []
     for peer in peers:
@@ -29,7 +32,7 @@ def checked_snapshot(report):
         if (height == head) != (hashes[0] == head_hash):
             raise ValueError("Finalized head is inconsistent with the pinned block")
         state = peer["state"]
-        if state["runtime"] != ["node-subtensor", 502] or set(state["raw"]) != set(keys):
+        if state["runtime"] not in VERIFIED_RUNTIMES or set(state["raw"]) != set(keys):
             raise ValueError("Unexpected runtime or storage keys")
         values = {name: decode(name, state["raw"][key]) for key, name in keys.items()}
         if json.dumps(values, sort_keys=True) != json.dumps(state["values"], sort_keys=True):

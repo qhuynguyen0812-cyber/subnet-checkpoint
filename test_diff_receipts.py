@@ -26,6 +26,23 @@ class ReceiptComparison(unittest.TestCase):
         self.assertEqual(result["changes"], {})
         self.assertEqual(diff(self.new, self.new)["changes"], {})
 
+    def test_archive_pair_captures_one_change_in_consecutive_blocks(self):
+        before, after = [json.loads((HERE / "docs" / f"sn46-{h}.json").read_bytes())
+                         for h in (9650156, 9650157)]
+        proof = json.loads((HERE / "docs" / "sn46-block-evidence.json").read_bytes())
+        self.assertEqual(proof["blocks"][1]["parent"], before["hashes"][0])
+        self.assertEqual(proof["blocks"][1]["hash"], after["hashes"][0])
+        self.assertEqual(diff(before, after)["changes"],
+                         {"CommitRevealWeightsEnabled": {"before": True, "after": False}})
+        after["peers"][0]["state"]["runtime"] = ["node-subtensor", 502]
+        with self.assertRaisesRegex(ValueError, "runtime"):
+            diff(before, after)
+
+    def test_two_endpoints_of_one_operator_do_not_count_as_two_providers(self):
+        self.old["peers"][1]["endpoint"] = "archive"
+        with self.assertRaisesRegex(ValueError, "OnFinality"):
+            diff(self.old, self.new)
+
     def test_new_override_and_removal(self):
         for peer in self.new["peers"]:
             self.set_tempo(peer, None, None)

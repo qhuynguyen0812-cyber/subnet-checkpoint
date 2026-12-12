@@ -13,7 +13,8 @@ def recheck(receipt, rpc=call):
     netuid, height, expected_hash, expected = checked_snapshot(receipt)
     keys = storage_keys(netuid)
 
-    def probe(endpoint):
+    def probe(saved_peer):
+        endpoint = saved_peer["endpoint"]
         try:
             peer = identify(endpoint, rpc)
             if peer["genesis"] != FINNEY:
@@ -24,7 +25,10 @@ def recheck(receipt, rpc=call):
                            block_hash(rpc(endpoint, "chain_getBlockHash", [height])))
             if actual_hash != expected_hash:
                 return {"status": "different_block", "block": actual_hash}
-            actual = read_state(endpoint, actual_hash, keys, rpc)["values"]
+            state = read_state(endpoint, actual_hash, keys, rpc)
+            if state["runtime"] != saved_peer["state"]["runtime"]:
+                return {"status": "different_runtime", "runtime": state["runtime"]}
+            actual = state["values"]
             changes = {k: {"saved": v, "live": actual[k]} for k, v in expected.items() if actual[k] != v}
             return {"status": "different_storage", "changes": changes} if changes else {"status": "matches"}
         except (KeyError, TypeError, ValueError, OSError) as error:
@@ -32,13 +36,13 @@ def recheck(receipt, rpc=call):
 
     endpoints = [p["endpoint"] for p in receipt["peers"]]
     with ThreadPoolExecutor(max_workers=2) as pool:
-        results = dict(zip(endpoints, pool.map(probe, endpoints)))
+        results = dict(zip(endpoints, pool.map(probe, receipt["peers"])))
     return {"netuid": netuid, "height": height, "block": expected_hash, "peers": results}
 
 
 def exit_code(report):
     statuses = {p["status"] for p in report["peers"].values()}
-    if statuses.intersection({"different_block", "different_storage", "different_network"}):
+    if statuses.intersection({"different_block", "different_storage", "different_network", "different_runtime"}):
         return 1
     return 0 if statuses == {"matches"} else 2
 

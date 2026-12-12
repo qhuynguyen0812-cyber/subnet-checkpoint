@@ -29,11 +29,25 @@ At finalized height **9,701,103**, both RPCs reported that subnet 1 existed, its
 
 To request the exact captured block again, run `python checkpoint.py 1 --height 9701103`. Public RPCs may prune historical state. The offline tests replay the saved responses, exercise differing head heights, and inject disagreements into copies of the captures.
 
+## Find the block where a setting changed
+
+On subnet 46, commit/reveal for weights switched from enabled at block **9,650,156** to disabled at **9,650,157**. The two blocks are parent and child. Both the Opentensor archive and OnFinality returned the same block hashes and storage bytes. Tempo stayed at 360. Neither block contained an explicit weight-setting rate limit.
+
+Run the comparison offline from a fresh checkout:
+
+```sh
+python diff_receipts.py docs/sn46-9650156.json docs/sn46-9650157.json
+```
+
+The output names the single changed field, `CommitRevealWeightsEnabled`, with `before: true` and `after: false`. To read the child block again from both archives, run `python recheck_receipt.py docs/sn46-9650157.json`. To capture another receipt at the same height, run `python checkpoint.py 46 --left archive --right onfinality --height 9650157`.
+
+[Block hashes, parent links and runtime 498 storage layout](docs/sn46-block-evidence.json) · [Parent receipt](docs/sn46-9650156.json) · [Child receipt](docs/sn46-9650157.json)
+
 ## How to read a result
 
 The common height is the lower of the two finalized heads. Each peer must identify the same hash at that height before a storage query is made. The tool checks the runtime version at that hash, checks the returned block and key set, then decodes four SCALE values from `SubtensorModule`. A JSON `null` means the provider returned no explicit storage entry. A runtime-defined default can still apply.
 
-An `agreed` result records agreement between the queried endpoints. It relies on those endpoints for finality and state, and does not verify a consensus or state-trie proof. The prototype recognizes Finney runtime `node-subtensor/502`. A new layout requires a decoder review. [Subtensor storage declarations](https://github.com/RaoFoundation/subtensor/blob/91ecc5cc1ee943ff2c783c0cca64ef49795f0ad8/pallets/subtensor/src/lib.rs)
+An `agreed` result records agreement between the queried endpoints. It relies on those endpoints for finality and state, and does not verify a consensus or state-trie proof. The decoder supports Finney runtime versions 498 and 502 for these four maps. A new layout requires a decoder review. [Subtensor storage declarations](https://github.com/RaoFoundation/subtensor/blob/91ecc5cc1ee943ff2c783c0cca64ef49795f0ad8/pallets/subtensor/src/lib.rs)
 
 ## Intended use
 
