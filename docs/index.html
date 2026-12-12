@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subnet Checkpoint · Demo</title>
+<style>
+  :root { color-scheme: dark; background: #101820; color: #ecf4f5; font: 100%/1.55 Inter, system-ui, sans-serif; }
+  main { max-width: 60rem; margin: clamp(1rem,5vw,4rem) auto; padding: 0 1rem; }
+  h1 { font-size: clamp(2.2rem,6vw,4rem); letter-spacing: -.045em; line-height: 1.1; margin: 0; }
+  p { max-width: 65ch; } video { width: 100%; display: block; background: #091015; border-radius: .45rem; }
+  nav { display: flex; gap: .65rem 1.4rem; flex-wrap: wrap; margin: 1.2rem 0; } a { color: #9de0d5; }
+</style>
+<main><h1>Subnet Checkpoint</h1>
+<p>Two Bittensor RPC services report the settings for subnet 1 at the same finalized block. The second run shows how an operator can still check an older receipt when one service has discarded its copy.</p>
+<video controls playsinline preload="metadata" aria-label="Subnet Checkpoint CLI walkthrough" src="subnet-checkpoint.mp4"></video>
+<nav aria-label="Review the project"><a href="subnet-checkpoint.mp4">Open video</a><a href="finney-1-9703612.json">View the recorded receipt</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint">Run the CLI</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint/blob/main/PITCH.md">Read the pitch</a></nav>
+<p>At block 9,703,612, both services reported tempo 99, a weight-setting rate limit of 100 and commit/reveal enabled. At block 9,701,103, OnFinality reproduced the saved settings and Finney reported that its historical state was unavailable.</p></main></html>

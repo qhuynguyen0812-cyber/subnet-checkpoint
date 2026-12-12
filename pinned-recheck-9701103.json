@@ -1,0 +1,55 @@
+{
+  "checked": "2026-12-12T06:20:47.958905+07:00",
+  "height": 9701103,
+  "request": {
+    "id": 1,
+    "jsonrpc": "2.0",
+    "method": "state_queryStorageAt",
+    "params": [
+      [
+        "0x658faa385070e074c85bf6b568cf05550e30450fc4d507a846032a7fa65d9a430100",
+        "0x658faa385070e074c85bf6b568cf05557641384bb339f3758acddfd7053d33170100",
+        "0x658faa385070e074c85bf6b568cf05552d919f5b3b970cd2c91638872d3aa64c0100",
+        "0x658faa385070e074c85bf6b568cf05558fb0d3eb3d4ea01122652b09d1d43c650100"
+      ],
+      "0x55402afd9794d53acac181a415ad3eb4592ddfaf477afa367c300f33bcc2308c"
+    ]
+  },
+  "responses": {
+    "finney": {
+      "jsonrpc": "2.0",
+      "error": {
+        "code": 4003,
+        "message": "Client error: UnknownBlock: State already discarded for 0x55402afd9794d53acac181a415ad3eb4592ddfaf477afa367c300f33bcc2308c"
+      },
+      "id": 1
+    },
+    "onfinality": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": [
+        {
+          "block": "0x55402afd9794d53acac181a415ad3eb4592ddfaf477afa367c300f33bcc2308c",
+          "changes": [
+            [
+              "0x658faa385070e074c85bf6b568cf05550e30450fc4d507a846032a7fa65d9a430100",
+              "0x01"
+            ],
+            [
+              "0x658faa385070e074c85bf6b568cf05557641384bb339f3758acddfd7053d33170100",
+              "0x6300"
+            ],
+            [
+              "0x658faa385070e074c85bf6b568cf05552d919f5b3b970cd2c91638872d3aa64c0100",
+              "0x6400000000000000"
+            ],
+            [
+              "0x658faa385070e074c85bf6b568cf05558fb0d3eb3d4ea01122652b09d1d43c650100",
+              "0x01"
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

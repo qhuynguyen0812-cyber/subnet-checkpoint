@@ -1,0 +1,40 @@
+{
+  "checked": "2026-12-12T06:21:54.846192+07:00",
+  "rechecks": [
+    {
+      "receipt": "finney-1.json",
+      "code": 2,
+      "result": {
+        "netuid": 1,
+        "height": 9701103,
+        "block": "0x55402afd9794d53acac181a415ad3eb4592ddfaf477afa367c300f33bcc2308c",
+        "peers": {
+          "finney": {
+            "status": "unavailable",
+            "detail": "finney: state_queryStorageAt RPC 4003: Client error: UnknownBlock: State already discarded for 0x55402afd9794d53acac181a415ad3eb4592ddfaf477afa367c300f33bcc2308c"
+          },
+          "onfinality": {
+            "status": "matches"
+          }
+        }
+      }
+    },
+    {
+      "receipt": "finney-1-9702238.json",
+      "code": 0,
+      "result": {
+        "netuid": 1,
+        "height": 9702238,
+        "block": "0x577cc6542572cbacc21f925a616f5936d07fbd74b6216da7fbd2da24939d0cb0",
+        "peers": {
+          "finney": {
+            "status": "matches"
+          },
+          "onfinality": {
+            "status": "matches"
+          }
+        }
+      }
+    }
+  ]
+}

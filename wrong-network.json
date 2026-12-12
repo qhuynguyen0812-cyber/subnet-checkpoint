@@ -1,0 +1,19 @@
+{
+  "netuid": 1,
+  "expected_genesis": "0x2f0555cc76fc2840a25a6ea3b9637146806f1f44b090c175ffde2a7e5ab36c03",
+  "peers": [
+    {
+      "endpoint": "finney",
+      "genesis": "0x2f0555cc76fc2840a25a6ea3b9637146806f1f44b090c175ffde2a7e5ab36c03",
+      "finalized_hash": "0x55402afd9794d53acac181a415ad3eb4592ddfaf477afa367c300f33bcc2308c",
+      "finalized_height": 9701103
+    },
+    {
+      "endpoint": "testnet",
+      "genesis": "0x8f9cf856bf558a14440e75569c9e58594757048d7b3a84b5d25f6bd978263105",
+      "finalized_hash": "0x7dc955d99f389a8e9fe2f9ffe5097b69cad35c18d0b5b1aa50cae99d29cfe551",
+      "finalized_height": 8639441
+    }
+  ],
+  "status": "wrong_network"
+}
