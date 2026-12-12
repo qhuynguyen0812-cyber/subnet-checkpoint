@@ -2,6 +2,8 @@
 
 A Bittensor operator investigating conflicting subnet settings can give a teammate one block height and a receipt. The tool asks two public RPC services about the same finalized block on Finney and records the bytes each returned. Python 3.10 or later is sufficient. All RPC methods are read-only.
 
+**Reproduce a change on subnet 46.** [Open the recorded ticket](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html) to see commit/reveal turn off at block **9,650,157**. The search sampled 11 heights across 501 blocks. [Extrinsic 12 and events 199 and 202](docs/sn46-call.json) identify the successful call. The 62 recorded RPC responses let a teammate inspect the search offline. A fresh network read is still needed to authenticate the data.
+
 ## Try it
 
 [Replay the subnet 46 ticket in your browser](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html). Step through the search from 501 blocks to one adjacent pair. Select **Try an altered copy** to break the recorded parent link, then restore the original. **Open ticket** reads JSON on this device. Once loaded, the page needs no network for local files. A replay establishes internal consistency only. To check a result against the network, expand **Verify with live data** and run the printed command.

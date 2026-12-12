@@ -4,6 +4,10 @@
 
 A miner reports that subnet 1 has one weight-setting interval. A validator sees another. Before they change a configuration, they need to establish which network, block and runtime each observed. Subnet Checkpoint records those facts alongside the raw settings from two Finney RPC services. A teammate can replay the receipt from a support ticket without a wallet or API key.
 
+## One ticket, two checks
+
+[Replay the recorded subnet 46 case](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html). Commit/reveal changed from enabled to disabled at block 9,650,157. Choose **Try an altered copy**, read the parent-link error and restore the original. The replay can detect this inconsistency even after an archive stops serving historical state. Only a separate read from trusted sources can confirm the recording.
+
 ## What a reviewer can reproduce
 
 Run `python -m unittest -v` for the offline checks. Then run `python checkpoint.py 1` for the current state. To see what happens when historical coverage differs, run `python recheck_receipt.py finney-1.json`. The [recorded recheck](pinned-recheck-9701103.json) shows one provider had discarded the state and the other still served it. Future availability depends on each provider's retention policy.
