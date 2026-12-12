@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="./mark.svg">
 <title>Subnet Checkpoint · Demo</title>
 <style>
   :root { color-scheme: dark; background: #101820; color: #ecf4f5; font: 100%/1.55 Inter, system-ui, sans-serif; }
@@ -11,9 +12,14 @@
   .ticket h2 { margin: 0; line-height: 1.2; }
   .ticket code { display: block; padding: .8rem; background: #091015; overflow-wrap: anywhere; color: #b5ece2; }
   .ticket nav { margin-bottom: .3rem; }
+  .try { display:inline-flex; padding:.7rem 1rem; background:#a9ead9; color:#102729; text-decoration:none; font-weight:700; border-radius:.5rem; }
+  .start { margin-bottom:1.6rem; } .start p { margin:.7rem 0; color:#c7d6dd; }
   a:focus-visible { outline: 3px solid #f8c877; outline-offset: 4px; }
 </style>
 <main><h1>Subnet Checkpoint</h1>
+<section class="start"><p>Investigate a subnet setting change in your browser. Walk through the recorded search, inspect the exact blocks and try a broken parent link. No installation or wallet required.</p>
+<a class="try" href="workbench.html">Replay the subnet 46 ticket →</a></section>
+<h2 id="walkthrough">CLI walkthrough</h2>
 <p>Two Bittensor RPC services report the settings for subnet 1 at the same finalized block. The second run shows how an operator can still check an older receipt when one service has discarded its copy.</p>
 <video controls playsinline preload="metadata" aria-label="Subnet Checkpoint CLI walkthrough" src="subnet-checkpoint.mp4"></video>
 <nav aria-label="Review the project"><a href="subnet-checkpoint.mp4">Open video</a><a href="finney-1-9703612.json">View the recorded receipt</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint">Run the CLI</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint/blob/main/PITCH.md">Read the pitch</a></nav>

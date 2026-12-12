@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" type="image/svg+xml" href="./mark.svg">
+<title>Replay a ticket · Subnet Checkpoint</title>
+  <link rel="stylesheet" href="workbench.css">
+  <script type="module" src="workbench.mjs"></script>
+</head>
+<body>
+  <header><div class="bar">
+    <a class="brand" href="./"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="4"><path d="M1 6h28M5 15h20M10 24h10"/></svg>Subnet Checkpoint</a>
+    <nav><a href="./#walkthrough">Walkthrough</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint">GitHub ↗</a></nav>
+  </div></header>
+  <main>
+    <div class="intro"><div><h1>Replay a support ticket</h1>
+      <p>Compare what two Finney archives recorded when a subnet setting changed.</p></div>
+      <div class="tools">
+        <button id="example">Use example</button>
+        <button id="choose" class="accent">Open ticket <span aria-hidden="true">↑</span></button>
+        <input id="file" type="file" hidden accept=".json,application/json">
+      </div>
+    </div>
+    <div class="filebar"><span id="source">Loading the example…</span><span>Local replay · JSON up to 1 MiB · No upload</span></div>
+    <section id="error" role="alert" hidden>
+      <h2>Replay stopped</h2><p id="reason"></p><button id="restore">Restore original</button>
+    </section>
+    <div id="report" hidden>
+      <section class="verdict" aria-labelledby="field">
+        <div class="meta"><span id="network"></span><span id="verdict"></span></div>
+        <h2 id="field"></h2>
+        <div class="pair"><div><span id="leftLabel"></span><strong id="leftVal"></strong><code id="leftBytes"></code></div>
+          <svg viewBox="0 0 72 24" aria-hidden="true"><path d="M1 12h68m-10-10 10 10-10 10" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+          <div><span id="rightLabel"></span><strong id="rightVal"></strong><code id="rightBytes"></code></div>
+        </div>
+        <p id="meaning"></p>
+      </section>
+      <div class="columns">
+        <section class="steps">
+          <h2>How the search narrowed</h2>
+          <p id="summary"></p>
+          <div class="stepbar">
+            <button id="prev" aria-label="Previous search step">←</button>
+            <input id="slider" type="range" min="1" max="1" value="1" aria-label="Search step">
+            <button id="next" aria-label="Next search step">→</button>
+          </div>
+          <output id="at" for="slider"></output>
+          <figure>
+            <svg viewBox="0 0 480 164" id="plot" role="img" aria-label="Width of the remaining block interval after each search step. Each bar uses the same scale."></svg>
+            <figcaption>Remaining interval at each step, on the original block scale. The highlighted interval is selected.</figcaption>
+          </figure>
+          <div class="bracket"><code id="low"></code><span id="width"></span><code id="high"></code></div>
+          <p id="probe" aria-live="polite"></p>
+        </section>
+        <section class="checks">
+          <h2>What matched?</h2>
+          <ul id="checks"></ul>
+          <p>Replay checks consistency within a recording. A fabricated but consistent file can pass. Ask trusted nodes to confirm the result.</p>
+          <details><summary>Verify with live data</summary><p>From the project folder, run the command below. Historical state may have been pruned.</p><code id="command"></code></details>
+          <button id="break">Try an altered copy</button>
+          <small id="alterText"></small>
+        </section>
+      </div>
+      <details class="log"><summary>Inspect recorded block hashes and bytes</summary><ol id="rows"></ol></details>
+    </div>
+    <footer><a href="sn46-ticket.json" download>Download example JSON ↓</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint#send-one-file-with-a-support-ticket">Capture your own ticket ↗</a></footer>
+  </main>
+</body>
+</html>

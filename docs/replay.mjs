@@ -1,0 +1,180 @@
+// Independent, network-free reader for ticket.py capture. Never run RPC from a file.
+export const LIMIT = 1024 * 1024
+const genesis = '0x2f0555cc76fc2840a25a6ea3b9637146806f1f44b090c175ffde2a7e5ab36c03'
+const palletPrefix = '0x658faa385070e074c85bf6b568cf0555'
+const layout = [
+  ['NetworksAdded', '0e30450fc4d507a846032a7fa65d9a43', 1],
+  ['Tempo', '7641384bb339f3758acddfd7053d3317', 2],
+  ['WeightsSetRateLimit', '2d919f5b3b970cd2c91638872d3aa64c', 8],
+  ['CommitRevealWeightsEnabled', '8fb0d3eb3d4ea01122652b09d1d43c65', 1]
+]
+const providers = ['archive', 'onfinality']
+function check(ok, message) { if (!ok) throw new Error(message) }
+
+// Ticket numbers are integers. Preserve large u64 values and reject duplicate
+// keys (including escaped spellings) before the last one can mask an earlier one.
+export function parseTicket(text) {
+  check(typeof text === 'string' && new TextEncoder().encode(text).length <= LIMIT, 'Expected up to 1 MiB of JSON.')
+  const token = /[ \t\r\n]*(\{|\}|\[|\]|:|,|null|true|false|-?(?:0|[1-9]\d*)|"(?:[^"\\\x00-\x1f]|\\(?:["\\/bfnrt]|u[\da-fA-F]{4}))*")/y
+  let offset = 0
+  const invalid = 'Invalid ticket JSON. Use the output of ticket.py capture.'
+  function next() {
+    token.lastIndex = offset
+    const match = token.exec(text)
+    check(match, invalid)
+    offset = token.lastIndex
+    return match[1]
+  }
+  function read(t, depth) {
+    check(depth <= 24, 'Ticket is nested too deeply.')
+    if (t === '{' || t === '[') {
+      const array = t === '['
+      const out = array ? [] : Object.create(null)
+      const end = array ? ']' : '}'
+      let item = next()
+      if (item === end) return out
+      while (true) {
+        if (array) out.push(read(item, depth + 1))
+        else {
+          check(item[0] === '"' && next() === ':', invalid)
+          const key = JSON.parse(item)
+          check(!Object.hasOwn(out, key), 'Duplicate JSON field.')
+          out[key] = read(next(), depth + 1)
+        }
+        const separator = next()
+        if (separator === end) return out
+        check(separator === ',', invalid)
+        item = next()
+      }
+    }
+    if (/^-?\d/.test(t)) {
+      check(t.length <= 20, 'Oversized integer.')
+      return Number.isSafeInteger(Number(t)) ? Number(t) : BigInt(t)
+    }
+    check(t[0] === '"' || ['null','true','false'].includes(t), invalid)
+    return JSON.parse(t)
+  }
+  const ticket = read(next(), 0)
+  check(/^[ \r\n\t]*$/.test(text.slice(offset)), invalid)
+  return ticket
+}
+
+function same(a, b) {
+  if (a === b) return true
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' ||
+      Array.isArray(a) !== Array.isArray(b)) return false
+  const keys = Object.keys(a)
+  return keys.length === Object.keys(b).length &&
+    keys.every(k => Object.hasOwn(b, k) && same(a[k], b[k]))
+}
+
+function hash(h) {
+  check(typeof h === 'string' && /^0x[0-9a-f]{64}$/.test(h), 'Invalid block hash.')
+  return h
+}
+
+function height(header) {
+  check(typeof header?.number === 'string' && /^0x[0-9a-fA-F]+$/.test(header.number) &&
+    Number.isSafeInteger(Number(header.number)), 'Invalid block height.')
+  return Number(header.number)
+}
+
+function decode(bytes, size) {
+  if (bytes === null) return null
+  check(typeof bytes === 'string' && bytes.length === 2 * size + 2 &&
+    /^0x[0-9a-f]+$/.test(bytes), 'Unexpected SCALE bytes.')
+  const n = BigInt('0x' + bytes.slice(2).match(/../g).reverse().join(''))
+  if (size === 1) {
+    check(n <= 1n, 'Invalid SCALE boolean.')
+    return n === 1n
+  }
+  return n > BigInt(Number.MAX_SAFE_INTEGER) ? n : Number(n)
+}
+
+export function replay(ticket) {
+  const queues = ticket?.responses
+  check(ticket?.format === 'subnet-checkpoint/ticket-1' && queues &&
+    same(Object.keys(queues).sort(), providers) && providers.every(p => Array.isArray(queues[p])),
+    'Choose a ticket-1 recording with both provider queues.')
+  const saved = ticket.observation
+  check(Array.isArray(saved?.range) && saved.range.length === 2, 'Missing search range.')
+  const { netuid, field, range } = saved
+  const [start, end] = range
+  const target = layout.findIndex(([name]) => name === field)
+  check([netuid, start, end].every(Number.isSafeInteger) && netuid >= 0 && netuid <= 65535 &&
+    start >= 0 && start < end && target > 0, 'Invalid subnet, setting or range.')
+  const tail = [netuid & 255, netuid >> 8].map(n => n.toString(16).padStart(2, '0')).join('')
+  const keys = layout.map(([, prefix]) => palletPrefix + prefix + tail)
+  const counts = {archive: 0, onfinality: 0}
+  function rpc(service, method, args) {
+    const row = queues[service][counts[service]++]
+    check(Array.isArray(row) && row.length === 3 && row[0] === method && same(row[1], args),
+      service + ' request ' + counts[service] + ' does not match ' + method + '.')
+    return row[2]
+  }
+  function identify(service, required) {
+    check(rpc(service, 'chain_getBlockHash', [0]) === genesis, 'Wrong Finney genesis.')
+    const head = hash(rpc(service, 'chain_getFinalizedHead', []))
+    const n = height(rpc(service, 'chain_getHeader', [head]))
+    check(n >= required, 'Height exceeds recorded finality.')
+    return {head, n}
+  }
+  function state(service, block) {
+    const version = rpc(service, 'state_getRuntimeVersion', [block])
+    check(version?.specName === 'node-subtensor' && [498, 502].includes(version.specVersion),
+      'Unrecognized runtime. Check the storage layout before decoding.')
+    const groups = rpc(service, 'state_queryStorageAt', [keys, block])
+    check(Array.isArray(groups) && groups.length === 1 && groups[0]?.block === block,
+      'Storage response refers to the wrong block.')
+    const changes = groups[0].changes
+    check(Array.isArray(changes) && changes.length === keys.length &&
+      changes.every(p => Array.isArray(p) && p.length === 2), 'Incomplete storage response.')
+    const map = new Map(changes)
+    check(keys.every(k => map.has(k)), 'Missing or duplicate storage key.')
+    const raw = keys.map(k => map.get(k))
+    const values = raw.map((v, i) => decode(v, layout[i][2]))
+    check(values[0] === true, 'Subnet existence is unconfirmed.')
+    return {runtime: version.specVersion, raw, values}
+  }
+  const probes = []
+  function sample(n) {
+    const block = hash(rpc('archive', 'chain_getBlockHash', [n]))
+    const data = state('archive', block)
+    const obs = {height: n, hash: block, raw: data.raw[target], value: data.values[target]}
+    probes.push(obs)
+    return obs
+  }
+  identify('archive', end)
+  let left = sample(start), right = sample(end)
+  const result = {netuid, field, range, archive_probes: probes, status: 'equal_endpoints'}
+  const steps = [{left, right}]
+  if (left.raw !== right.raw) {
+    while (right.height - left.height > 1) {
+      const mid = sample(left.height + Math.floor((right.height - left.height) / 2))
+      if (mid.raw === left.raw) left = mid
+      else right = mid
+      steps.push({left, right, mid})
+    }
+    for (const point of [left, right]) {
+      const pair = providers.map(service => {
+        const {head, n} = identify(service, point.height)
+        const digest = point.height === n ? head : hash(rpc(service, 'chain_getBlockHash', [point.height]))
+        check(digest === point.hash, 'Provider hash mismatch at block ' + point.height + '.')
+        return state(service, digest)
+      })
+      check(same(pair[0], pair[1]) && pair[0].raw[target] === point.raw,
+        'Storage disagreement at block ' + point.height + '.')
+    }
+    const links = {}
+    for (const provider of providers) {
+      const header = rpc(provider, 'chain_getHeader', [right.hash])
+      check(height(header) === right.height && header.parentHash === left.hash,
+        'Broken parent link in the ' + provider + ' recording.')
+      links[provider] = header.parentHash
+    }
+    Object.assign(result, {status: 'located', before: left, after: right, child_parent_hashes: links})
+  }
+  check(providers.every(k => counts[k] === queues[k].length), 'Recording has unused responses.')
+  check(same(result, saved), 'The reported outcome differs from the recorded responses.')
+  return {result, steps, counts}
+}

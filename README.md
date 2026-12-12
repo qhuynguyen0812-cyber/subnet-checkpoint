@@ -4,6 +4,10 @@ A Bittensor operator investigating conflicting subnet settings can give a teamma
 
 ## Try it
 
+[Replay the subnet 46 ticket in your browser](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html). Step through the search from 501 blocks to one adjacent pair. Select **Try an altered copy** to break the recorded parent link, then restore the original. **Open ticket** reads JSON on this device. Once loaded, the page needs no network for local files. A replay establishes internal consistency only. To check a result against the network, expand **Verify with live data** and run the printed command.
+
+The browser independently reconstructs storage keys, decodes the SCALE values, consumes the two RPC queues and checks every reported probe. It supports ticket-1 captures of up to 1 MiB, safe integer block heights and full unsigned 64-bit storage values. Unknown runtimes stop replay. For a local browser session, run `python -m http.server 8090 --bind 127.0.0.1 --directory docs` and open <http://127.0.0.1:8090/workbench.html>. To compare the browser logic with the Python reference, run `node --test test_browser.mjs` with Node 22+ and Python available. The original CLI still needs only Python.
+
 [Watch the recorded CLI demo](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/) · [Read the project pitch](PITCH.md) · [Inspect the receipt shown in the video](docs/finney-1-9703612.json)
 
 From the repository directory, run any of these commands:
