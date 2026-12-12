@@ -51,6 +51,19 @@ The output names the single changed field, `CommitRevealWeightsEnabled`, with `b
 
 [Block hashes, parent links and runtime 498 storage layout](docs/sn46-block-evidence.json) · [Parent receipt](docs/sn46-9650156.json) · [Child receipt](docs/sn46-9650157.json)
 
+### Which call changed the setting?
+
+The [execution record](docs/sn46-call.json) identifies extrinsic **12** in block 9,650,157. It called `AdminUtils.sudo_set_commit_reveal_weights_enabled` with subnet 46 and `enabled=false`. Event **199** reported `CommitRevealEnabled(46, false)`. Event **202** recorded `System.ExtrinsicSuccess` for the same extrinsic. All indices are zero-based.
+
+To reproduce this part of the investigation in a Python virtual environment:
+
+```sh
+python -m pip install scalecodec==1.3.0
+python verify_sn46_call.py
+```
+
+This optional check retrieves the block body, raw events and parent runtime metadata from both archives. It compares the responses before decoding them and links the event and execution outcome by extrinsic index. The receipt and search commands above use only the Python standard library.
+
 ## How to read a result
 
 The common height is the lower of the two finalized heads. Each peer must identify the same hash at that height before a storage query is made. The tool checks the runtime version at that hash, checks the returned block and key set, then decodes four SCALE values from `SubtensorModule`. A JSON `null` means the provider returned no explicit storage entry. A runtime-defined default can still apply.

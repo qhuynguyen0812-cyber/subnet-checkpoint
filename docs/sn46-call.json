@@ -1,0 +1,29 @@
+{
+  "extrinsic_index": 12,
+  "extrinsic_hash": "0x82f22b3c2f47f9d779c7ff103f7b8c3dfa0e564d6fcaa7bdab960c2f6ea1f5a1",
+  "module": "AdminUtils",
+  "function": "sudo_set_commit_reveal_weights_enabled",
+  "args": {
+    "netuid": 46,
+    "enabled": false
+  },
+  "event_index": 199,
+  "event": "SubtensorModule.CommitRevealEnabled",
+  "event_values": [
+    46,
+    false
+  ],
+  "success_event_index": 202,
+  "extrinsics_in_block": 18,
+  "events_in_block": 222,
+  "height": 9650157,
+  "block_hash": "0xac7b0bb902b66ae72cd0a38a3d9bc212cf96b3bc9efc2acb56c834ce400c7c33",
+  "parent_hash": "0x5b4c42aebf13ac8a3e206d801b79bbf2f60f7cb5ae8990739731fd41ba5a945e",
+  "genesis": "0x2f0555cc76fc2840a25a6ea3b9637146806f1f44b090c175ffde2a7e5ab36c03",
+  "providers": [
+    "archive",
+    "onfinality"
+  ],
+  "parent_metadata_sha256": "119aa43beb044dd758daf0630d8d301ab266170b2ae3d558b46f24e2cb16c8c6",
+  "events_sha256": "33b084ef0c1925792ee9261779f0d1c5428574398aa63dc0108a29f586694ffc"
+}
