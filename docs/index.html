@@ -16,6 +16,12 @@
   .start { margin-bottom:1.6rem; } .start p { margin:.7rem 0; color:#c7d6dd; }
   a:focus-visible { outline: 3px solid #f8c877; outline-offset: 4px; }
   details {margin:1rem 0; padding:.85rem 1rem; border:1px solid #37525b; border-radius:.55rem} summary{cursor:pointer;color:#a9ead9} summary:focus-visible{outline:2px solid #f8c877} video {aspect-ratio:16/9}
+  .gallery{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr))}
+  .gallery figure{margin:0}
+  .gallery img{width:100%;height:auto;display:block;border-radius:.55rem}
+  .gallery a,.gallery strong{display:block}
+  .gallery strong{margin:.65rem 0 .2rem;color:#a9ead9}
+  .gallery figcaption{font-size:.96rem;color:#d7e6df}
 </style>
 <main><h1>Subnet Checkpoint</h1>
 <section class="start"><p>Why did commit/reveal turn off on subnet 46? Trace 11 sampled heights to block 9,650,157, then try an altered copy to see which check catches it. No installation or wallet required.</p>
@@ -29,6 +35,14 @@
 <p>A miner sees commit/reveal enabled. A validator sees it disabled. On subnet 46 both observations fit the recorded data. Open the saved ticket and step through the search. The browser replays 62 responses from two archives. Eleven observations narrow 501 blocks to a parent and its child.</p>
 <p>Both archives agree on the block hashes, storage bytes and parent link. A separate record links the change to extrinsic 12. Event 199 records the new setting. Event 202 confirms success. Break one parent link and replay stops. Restore the original to see the command for checking trusted archives. A consistent recording can still be fabricated.</p>
 </details>
+
+<section aria-labelledby="quicklook" class="quicklook">
+<h2 id="quicklook">Follow the case in three screens</h2>
+<div class="gallery">
+<figure><a href="sn46-change.png"><img loading="lazy" width="1280" height="720" src="sn46-change.png" alt="The parent at 9,650,156 shows 0x01 and the child at 9,650,157 shows 0x00."></a><figcaption><strong>1. The two readings</strong>Commit/reveal was on at block 9,650,156 and off one block later. Both reports fit.</figcaption></figure>
+<figure><a href="sn46-search.png"><img loading="lazy" width="1280" height="720" src="sn46-search.png" alt="The selected midpoint returns 0x00 and narrows the upper bound to 9,650,181."></a><figcaption><strong>2. The search</strong>By step five the search has narrowed 501 blocks to 32. The orange bar marks that interval.</figcaption></figure>
+<figure><a href="sn46-execution.png"><img loading="lazy" width="1280" height="720" src="sn46-execution.png" alt="Extrinsic 12 disabled commit/reveal. Event 199 recorded it and 202 confirmed success."></a><figcaption><strong>3. The operation</strong>Extrinsic 12 turned the setting off. Event 199 recorded the change and event 202 confirmed success.</figcaption></figure>
+</div></section>
 <details><summary>Earlier CLI demo · subnet 1 and missing history</summary><p>Two Bittensor RPC services report the settings for subnet 1 at the same finalized block. The second run shows how an operator can still check an older receipt when one service has discarded its copy.</p>
 <video controls playsinline preload="none" aria-label="Subnet Checkpoint CLI walkthrough" src="cli-subnet-1.mp4"></video>
 <nav aria-label="Review the project"><a href="cli-subnet-1.mp4">Open CLI video</a><a href="finney-1-9703612.json">View the recorded receipt</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint">Run the CLI</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint/blob/main/PITCH.md">Read the pitch</a></nav>

@@ -4,6 +4,29 @@ A Bittensor operator investigating conflicting subnet settings can give a teamma
 
 **Reproduce a change on subnet 46.** [Open the recorded ticket](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html) to see commit/reveal turn off at block **9,650,157**. The search sampled 11 heights across 501 blocks. [Extrinsic 12 and events 199 and 202](docs/sn46-call.json) identify the successful call. The 62 recorded RPC responses let a teammate inspect the search offline. A fresh network read is still needed to authenticate the data.
 
+<details>
+<summary>Follow the investigation in three screenshots</summary>
+
+**1. The two readings**
+
+Commit/reveal was on at block 9,650,156 and off one block later. Both reports fit.
+
+![The parent at 9,650,156 shows 0x01 and the child at 9,650,157 shows 0x00.](docs/sn46-change.png)
+
+**2. The search**
+
+By step five the search has narrowed 501 blocks to 32. The orange bar marks that interval.
+
+![The selected midpoint returns 0x00 and narrows the upper bound to 9,650,181.](docs/sn46-search.png)
+
+**3. The operation**
+
+Extrinsic 12 turned the setting off. Event 199 recorded the change and event 202 confirmed success.
+
+![Extrinsic 12 disabled commit/reveal. Event 199 recorded it and 202 confirmed success.](docs/sn46-execution.png)
+
+</details>
+
 ## Try it
 
 [Replay the subnet 46 ticket in your browser](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html). Step through the search from 501 blocks to one adjacent pair. Select **Try an altered copy** to break the recorded parent link, then restore the original. **Open ticket** reads JSON on this device. Once loaded, the page needs no network for local files. A replay establishes internal consistency only. To check a result against the network, expand **Verify with live data** and run the printed command.
