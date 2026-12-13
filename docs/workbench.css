@@ -47,7 +47,9 @@ ul li{padding:.55rem 0;border-bottom:1px solid #ebeee9}
 ul li:before{content:'✓';color:var(--green);font-weight:700;margin-right:.65rem}
 details{margin-top:1rem}
 summary{color:var(--green);font-weight:650}
-#command{background:#eef3f0;display:block;margin:.8rem 0;padding:.7rem}
+#sampleCheck{display:inline-block;margin-top:.65rem}
+#sampleCheck[hidden]{display:none}
+#command,#pairCommand{background:#eef3f0;display:block;margin:.8rem 0;padding:.7rem}
 #break{margin-top:1.2rem}
 small,figcaption{font-size:.83rem;color:var(--muted);display:block;margin-top:.55rem}
 .stepbar{margin:1.25rem 0 .6rem}

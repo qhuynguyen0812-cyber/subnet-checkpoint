@@ -98,6 +98,13 @@ function show(data, source) {
     add(checks, 'li', 'Both hashes, all four storage keys and parent link')
   }
   add(checks, 'li', 'Recomputed search matches the ticket')
+  const example = source === 'Example / sn46-ticket.json'
+  el('pairCheck').hidden = !found
+  el('sampleCheck').hidden = !found || !example
+  put('pairHint', example
+    ? 'Check just these two blocks against both archives. Run this in the project folder with Python 3.10 or later.'
+    : 'Save a copy as investigation.json in the project folder. Run this to check both blocks. Only block and storage queries go to the archives.')
+  put('pairCommand', example ? 'python verify_ticket.py docs/sn46-ticket.json' : 'python verify_ticket.py investigation.json')
   put('command', ['python','locate_change.py',r.netuid,r.field,...r.range].join(' '))
   put('alterText', found ? 'Break one recorded parent link and see the check fail. Your file stays intact.' :
     'Change the reported outcome and see the check fail. Your file stays intact.')

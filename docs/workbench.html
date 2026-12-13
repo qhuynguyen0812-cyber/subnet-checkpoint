@@ -59,7 +59,17 @@
           <h2>What matched?</h2>
           <ul id="checks"></ul>
           <p>Replay checks consistency within a recording. A fabricated but consistent file can pass. Ask trusted nodes to confirm the result.</p>
-          <details><summary>Verify with live data</summary><p>From the project folder, run the command below. Historical state may have been pruned.</p><code id="command"></code></details>
+          <details>
+            <summary>Verify with live data</summary>
+            <div id="pairCheck" hidden>
+              <p id="pairHint"></p>
+              <code id="pairCommand"></code>
+              <p>Exit 0 means both archives agree on this setting. Exit 1 means a conflict. Exit 2 means the check could not finish.</p>
+              <a id="sampleCheck" href="sn46-live-check.json" hidden>View the saved two-block check · 20 requests</a>
+            </div>
+            <p>To repeat the full search, run this from the repository. Historical state may have been pruned.</p>
+            <code id="command"></code>
+          </details>
           <button id="break">Try an altered copy</button>
           <small id="alterText"></small>
         </section>

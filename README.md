@@ -71,7 +71,26 @@ Both commands return 0 for a located change, 1 for matching endpoints with an un
 
 Each service has its own ordered list of requests and responses. Capture keeps the header and runtime fields used by the search. Replay runs the same search from scratch using only those recordings. It checks each method and argument, decodes the stored bytes, compares the two providers at the boundary and checks the parent link. Missing or unused responses and a modified summary cause an error. For matching endpoints the search stops early after reading only the archive.
 
-The file is supplied by the person who captured it. A consistent recording can still be fabricated. For independent verification, use the live command printed in the report while the historical state is available. The separate execution check below identifies the call that made the change.
+The file is supplied by the person who captured it. A consistent recording can still be fabricated. For independent verification, check the reported change with the command below or rerun the search printed in the report while historical state is available. The separate execution check below identifies the call that made the change.
+
+### Check a reported change against live archives
+
+A support bot can check the exact claim in a ticket without repeating the search. Run the following in the repository with Python 3.10 or later.
+
+```sh
+python verify_ticket.py docs/sn46-ticket.json
+```
+
+The command first replays the whole ticket offline. If the recording is invalid or there is no adjacent change to check, it sends zero requests. Otherwise it checks the two named heights against Opentensor and OnFinality in parallel. Each service must report Finney, a finalized height covering the child, the same block hashes and parent link, an existing subnet and the recorded bytes for the selected setting. The file stays local. The service URLs come from the program.
+
+| Exit | JSON status | Operator action |
+| --- | --- | --- |
+| 0 | `confirmed` | Both archives corroborate the reported setting at both blocks. Inspect the call separately if you need a cause. |
+| 1 | `conflict` | Inspect the named service, side and reason. A conflict takes priority if the other service is unavailable. |
+| 2 | `incomplete` | Check for lag, missing history, an unexpected network or a decoder error. Retry before relying on the claim. |
+| 2 | `invalid` or `no_boundary` | Request a valid ticket or a range with different endpoints. |
+
+In the [saved check](docs/sn46-live-check.json) each service answered 10 requests. Checking the two blocks took 20 requests versus 62 to locate the change across 501 blocks. The smaller check covers the reported boundary only. It cannot authenticate intermediate samples, events or consensus. Run `python -m unittest -v test_verify_ticket` to see an internally consistent recording contradicted by simulated live data, a provider outage and other cases.
 
 ### One measured case
 
