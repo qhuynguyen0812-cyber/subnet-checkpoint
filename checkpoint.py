@@ -79,18 +79,27 @@ def decode(name, raw):
     return value
 
 
-def read_state(endpoint, block, keys, rpc):
+def read_storage(endpoint, block, keys, rpc):
+    """Read exactly the requested keys, in any response order, at one block."""
     version = rpc(endpoint, "state_getRuntimeVersion", [block])
     runtime = [version["specName"], version["specVersion"]]
-    if runtime not in VERIFIED_RUNTIMES:
+    if type(runtime[1]) is not int or runtime not in VERIFIED_RUNTIMES:
         raise ValueError(f"{endpoint}: unsupported runtime {runtime}; check storage layout before decoding")
     groups = rpc(endpoint, "state_queryStorageAt", [list(keys), block])
     if len(groups) != 1 or groups[0]["block"] != block:
         raise ValueError(f"{endpoint}: response is for a different block")
     changes = groups[0]["changes"]
+    if not isinstance(changes, list) or any(
+            not isinstance(row, (tuple, list)) or len(row) != 2 for row in changes):
+        raise ValueError(f"{endpoint}: invalid storage change list")
     raw = dict(changes)
     if len(changes) != len(keys) or set(raw) != set(keys):
         raise ValueError(f"{endpoint}: missing, unexpected or duplicate storage key")
+    return runtime, raw
+
+
+def read_state(endpoint, block, keys, rpc):
+    runtime, raw = read_storage(endpoint, block, keys, rpc)
     values = {name: decode(name, raw[key]) for key, name in keys.items()}
     return {"runtime": runtime, "raw": raw, "values": values}
 

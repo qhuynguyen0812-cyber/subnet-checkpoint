@@ -4,6 +4,8 @@ A Bittensor operator investigating conflicting subnet settings can give a teamma
 
 **Reproduce a change on subnet 46.** [Open the recorded ticket](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html) to see commit/reveal turn off at block **9,650,157**. The search sampled 11 heights across 501 blocks. [Extrinsic 12 and events 199 and 202](docs/sn46-call.json) identify the successful call. The 62 recorded RPC responses let a teammate inspect the search offline. A fresh network read is still needed to authenticate the data.
 
+**Did other subnets change too?** [Compare five subnets at the same two blocks](#did-the-same-setting-change-on-other-subnets). A fresh two-provider check found one stored change among the five.
+
 <details>
 <summary>Follow the investigation in three screenshots</summary>
 
@@ -95,6 +97,39 @@ In the [saved check](docs/sn46-live-check.json) each service answered 10 request
 ### One measured case
 
 On 12 December 2026 the live capture queried 11 distinct heights across 501 blocks, with 49 Opentensor calls and 13 OnFinality calls. It took **32.73 seconds**. Replaying the **20,232-byte** attachment offline took a median **0.21 seconds** and zero RPC calls. Both reproduced the [earlier search](docs/sn46-search.json). The measurement used Python 3.11.9 on Windows and wall time including interpreter startup for one live capture and seven separate offline processes (0.14–0.36 seconds). Network latency varies. These timings cover the recorded search only. We have no measurements for support case resolution.
+
+## Did the same setting change on other subnets?
+
+A validator monitoring several subnets needs to decide which operators to contact. Start with one ticket that identifies an adjacent change. Supply up to 15 other netuids as comparisons. The command checks the stored field at the **same two block hashes** on every selected subnet, so a moving chain head cannot shift the comparison.
+
+**[Read the five-subnet report](docs/sn46-impact.md)** · [Download the complete recording](docs/sn46-impact.json)
+
+Only subnet 46 changed in this sample. Subnet 1 kept an explicit `true`, 44 and 114 kept `false`, and 80 had no explicit entry at either height. A missing override can have a runtime default. The sample establishes neither a network-wide conclusion nor a cause.
+
+Run the first two commands offline. The third queries the two archives again.
+
+```sh
+python impact.py render docs/sn46-impact.json
+python impact.py render docs/sn46-impact.json --json
+python impact.py capture docs/sn46-ticket.json 1 44 80 114 > fresh.json
+```
+
+The example adds **20 RPC calls** to an existing ticket, ten per service. Each of four storage requests batches ten keys, one membership check and one setting per subnet. The original 62 calls that located the change are preserved separately inside the recording. The browser shows the published sample. Python replays both the ticket and the additional checks.
+
+Automation can consume `rows[].netuid`, `before`, `after` and `changed` from the JSON report. For example, to list affected netuids from a recorded comparison without contacting an RPC service, run this after cloning the repository.
+
+```python
+import json
+from pathlib import Path
+from impact import replay_impact
+from ticket import unique_object
+
+data = Path("docs/sn46-impact.json").read_bytes()
+report = replay_impact(json.loads(data, object_pairs_hook=unique_object))
+print([r["netuid"] for r in report["rows"] if r["changed"]])  # [46]
+```
+
+The CLI returns 0 on a complete comparison. Treat exit 2 as inconclusive. A missing subnet, an unknown runtime, an unavailable archive or disagreement stops the entire comparison. A successful replay checks the supplied data for internal consistency. Only a fresh capture consults the archives. Share a bundle only after reviewing the original ticket, which is embedded in full.
 
 ## What the captured run shows
 

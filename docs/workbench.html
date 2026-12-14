@@ -84,6 +84,23 @@
         </div>
         <p>This separate record matches both block hashes in the ticket. To check the events, run the decoder against both archives.</p>
         <nav aria-label="Call evidence"><a href="sn46-call.json">Inspect decoded events</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint#which-call-changed-the-setting">Reproduce with Python ↗</a></nav>
+        <div class="impact" id="impact">
+          <h3>Did other subnets change too?</h3>
+          <p>Only subnet 46 changed in this five-subnet sample. Both archives returned the same readings.</p>
+          <table>
+            <caption>Stored commit/reveal setting by block</caption>
+            <thead><tr><th scope="col">Subnet</th><th scope="col">9,650,156</th><th scope="col">9,650,157</th><th scope="col">Result</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">46</th><td>On</td><td>Off</td><td>Changed</td></tr>
+              <tr><th scope="row">1</th><td>On</td><td>On</td><td>Same</td></tr>
+              <tr><th scope="row">44</th><td>Off</td><td>Off</td><td>Same</td></tr>
+              <tr><th scope="row">80</th><td>Absent</td><td>Absent</td><td>Same</td></tr>
+              <tr><th scope="row">114</th><td>Off</td><td>Off</td><td>Same</td></tr>
+            </tbody>
+          </table>
+          <p>Absent means the block has no explicit entry. The runtime may supply a default. This separate recording adds 20 requests to the original search.</p>
+          <nav aria-label="Subnet comparison"><a href="sn46-impact.json" download>Download comparison JSON</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint#did-the-same-setting-change-on-other-subnets">Replay with Python ↗</a></nav>
+        </div>
       </section>
       <details class="log"><summary>Inspect recorded block hashes and bytes</summary><ol id="rows"></ol></details>
     </div>

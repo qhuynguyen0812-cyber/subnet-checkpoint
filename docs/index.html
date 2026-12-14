@@ -59,6 +59,9 @@
 <p>Commit/reveal was enabled at block 9,650,156 and disabled in its child, 9,650,157. The Opentensor archive and OnFinality returned the same bytes at each height.</p>
 <p>The search sampled 11 heights in a range of 501 blocks to locate this change. Inspect each observation or run the same search from the repository.</p>
 <nav aria-label="Inspect the change"><a href="sn46-search.json">View the 11 observations</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint#find-the-block-where-a-setting-changed">Run the search</a><a href="sn46-9650156.json">Parent receipt</a><a href="sn46-9650157.json">Child receipt</a><a href="sn46-block-evidence.json">Block hashes and storage layout</a></nav>
+<h2>How far did the change reach?</h2>
+<p>Among five subnets, only 46 changed at this boundary. Subnet 80 had no explicit entry at either block. The other three kept their stored values.</p>
+<nav aria-label="Compare five subnets"><a href="workbench.html#impact">Compare the five readings</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint/blob/main/docs/sn46-impact.md">Read the report</a><a href="sn46-impact.json" download>Download the comparison</a></nav>
 <h2>Which call changed the setting?</h2>
 <p>In the child block, extrinsic 12 set commit/reveal to false for subnet 46. Event 199 recorded the new value and event 202 confirmed the call succeeded. Both archives returned identical extrinsics, events and execution metadata.</p>
 <nav aria-label="Inspect the call"><a href="sn46-call.json">View the decoded call and events</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint#which-call-changed-the-setting">Reproduce the check</a></nav>

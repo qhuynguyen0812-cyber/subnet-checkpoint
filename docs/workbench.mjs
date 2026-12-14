@@ -7,6 +7,8 @@ const label = v => v === null ? 'Absent' : typeof v === 'boolean' ? (v ? 'Enable
 const titles = {CommitRevealWeightsEnabled: 'Commit/reveal for weights', Tempo: 'Tempo', WeightsSetRateLimit: 'Weight-setting rate limit'}
 let current, original, revision = 0, publishedCall
 
+let jumpToImpact = location.hash === '#impact'
+
 // Load the public case once. Opening a local file never triggers a lookup.
 function renderCall() {
   const c = publishedCall
@@ -18,6 +20,10 @@ function renderCall() {
   put('changeIndex', 'Event ' + c.event_index)
   put('successIndex', 'Event ' + c.success_event_index)
   panel.hidden = false
+  if (jumpToImpact) {
+    jumpToImpact = false
+    requestAnimationFrame(() => el('impact').scrollIntoView({block: 'center'}))
+  }
 }
 fetch('./sn46-call.json').then(async res => {
   if (!res.ok) return

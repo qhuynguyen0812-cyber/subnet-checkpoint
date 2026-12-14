@@ -77,3 +77,12 @@ footer{margin:1.3rem 0 2rem;flex-wrap:wrap}
 .execution p{color:#d7e6df;max-width:78ch}
 .execution nav{flex-wrap:wrap;justify-content:start;gap:.5rem 1.4rem;margin-top:1rem}
 .execution a{color:#bbebde}
+
+.impact{margin-top:1.75rem;padding-top:1.35rem;border-top:1px solid #45726c}
+.impact h3{margin:0;font-size:1.16rem;line-height:1.3}
+.impact table{margin:1.05rem 0;border-collapse:collapse;width:min(100%,45rem);font-variant-numeric:tabular-nums}
+.impact caption{text-align:left;padding-bottom:.5rem;color:#c4e6b3;font-size:.92rem}
+.impact td,.impact th{text-align:left;padding:.48rem .65rem;border-bottom:1px solid #38615d}
+.impact thead{color:#c2ded9;font-size:.88em}
+.impact tbody tr:first-child{background:#c4e6b3;color:#123735;font-weight:700}
+@media(max-width:540px){.impact table{font-size:clamp(.72rem,3.55vw,.9rem)}.impact th,.impact td{padding:.48rem .18rem}.impact thead{font-size:.95em}}

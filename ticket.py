@@ -13,7 +13,7 @@ FORMAT = "subnet-checkpoint/ticket-1"
 LIMIT = 1024 * 1024
 
 
-def capture(netuid, field, start, end, rpc=call):
+def record_calls(operation, rpc):
     # locate runs the two providers concurrently. Each provider's own requests
     # are sequential, so a queue per provider avoids ordering races on replay.
     responses = {service: [] for service in SERVICES}
@@ -27,7 +27,11 @@ def capture(netuid, field, start, end, rpc=call):
         responses[service].append([method, params, result])
         return result
 
-    observation = locate(netuid, field, start, end, record)
+    return operation(record), responses
+
+
+def capture(netuid, field, start, end, rpc=call):
+    observation, responses = record_calls(lambda read: locate(netuid, field, start, end, read), rpc)
     return {"format": FORMAT, "observation": observation, "responses": responses}
 
 
@@ -35,11 +39,11 @@ def canonical(value):
     return json.dumps(value, sort_keys=True, allow_nan=False, separators=(",", ":"))
 
 
-def replay(ticket):
-    """Recompute the result from the recorded responses. No network fallback."""
-    if ticket["format"] != FORMAT or set(ticket["responses"]) != set(SERVICES):
-        raise ValueError("Expected a ticket from the two Finney archives")
-    queues = {name: deque(rows) for name, rows in ticket["responses"].items()}
+def replay_calls(operation, responses):
+    """Replay exactly the requested sequence on each service, without network access."""
+    if set(responses) != set(SERVICES) or any(type(q) is not list for q in responses.values()):
+        raise ValueError("Expected two service queues")
+    queues = {name: deque(rows) for name, rows in responses.items()}
 
     def read(service, method, params):
         if not queues[service]:
@@ -49,14 +53,23 @@ def replay(ticket):
             raise ValueError(f"Unexpected request in {service} recording for {method}")
         return result
 
+    result = operation(read)
+    if any(queues.values()):
+        raise ValueError("Unused responses in recording")
+    return result
+
+
+def replay(ticket):
+    """Recompute the result from the recorded responses. No network fallback."""
+    if ticket["format"] != FORMAT or set(ticket["responses"]) != set(SERVICES):
+        raise ValueError("Expected a ticket from the two Finney archives")
     saved = ticket["observation"]
     start, end = saved["range"]
     netuid, field = saved["netuid"], saved["field"]
     if any(type(n) is not int for n in (netuid, start, end)) or end > 2**64 - 1:
         raise ValueError("Invalid subnet or block range")
-    calculated = locate(netuid, field, start, end, read)
-    if any(queues.values()):
-        raise ValueError("Unused responses in recording")
+    calculated = replay_calls(lambda read: locate(netuid, field, start, end, read),
+                              ticket["responses"])
     if canonical(calculated) != canonical(saved):
         raise ValueError("Recorded summary disagrees with replay")
     return calculated
