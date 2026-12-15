@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://archive.chain.opentensor.ai https://bittensor-finney.api.onfinality.io; object-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="icon" type="image/svg+xml" href="./mark.svg">
 <title>Replay a ticket · Subnet Checkpoint</title>
-  <link rel="stylesheet" href="workbench.css">
-  <script type="module" src="workbench.mjs"></script>
+  <link rel="stylesheet" href="workbench.css?v=pair1">
+  <script type="module" src="workbench.mjs?v=pair1"></script>
 </head>
 <body>
   <header><div class="bar">
@@ -38,6 +38,24 @@
         </div>
         <p id="meaning"></p>
       </section>
+      <section id="fresh" aria-labelledby="freshTitle" hidden>
+        <div class="liveRow">
+          <div><h2 id="freshTitle">Do the archives still agree?</h2>
+            <p id="freshScope"></p></div>
+          <button id="readPair" class="accent" aria-describedby="privacy">Check both archives</button>
+        </div>
+        <small id="privacy">Optional network check. Opentensor and OnFinality see your IP, block queries and subnet storage keys. Your file stays here. Up to 20 read requests.</small>
+        <div id="peerGrid" hidden>
+          <div><strong>Opentensor</strong><span id="archive"></span></div>
+          <div><strong>OnFinality</strong><span id="onfinality"></span></div>
+        </div>
+        <div role="status" id="outcome" aria-atomic="true"></div>
+        <details id="freshDetails" hidden>
+          <summary>Inspect the live comparison</summary>
+          <p>Observations from these two services cover the selected setting and parent link only. Execution events and other heights need separate checks.</p>
+          <pre id="evidence" tabindex="0" aria-label="Comparison JSON"></pre>
+        </details>
+      </section>
       <div class="columns">
         <section class="steps">
           <h2>How the search narrowed</h2>
@@ -60,7 +78,7 @@
           <ul id="checks"></ul>
           <p>Replay checks consistency within a recording. A fabricated but consistent file can pass. Ask trusted nodes to confirm the result.</p>
           <details>
-            <summary>Verify with live data</summary>
+            <summary>Verify with Python</summary>
             <div id="pairCheck" hidden>
               <p id="pairHint"></p>
               <code id="pairCommand"></code>

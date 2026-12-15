@@ -91,6 +91,32 @@ function decode(bytes, size) {
   return n > BigInt(Number.MAX_SAFE_INTEGER) ? n : Number(n)
 }
 
+export { genesis, hash, height }
+export const fieldIndex = field => layout.findIndex(([name]) => name === field)
+export function storageKeys(netuid) {
+  const tail = [netuid & 255, netuid >> 8].map(n => n.toString(16).padStart(2, '0')).join('')
+  return layout.map(([, prefix]) => palletPrefix + prefix + tail)
+}
+
+export function checkRuntime(version) {
+  check(version?.specName === 'node-subtensor' && [498, 502].includes(version.specVersion),
+    'Unrecognized runtime. Check the storage layout before decoding.')
+}
+
+export function decodeState(version, groups, keys, block) {
+  checkRuntime(version)
+  check(Array.isArray(groups) && groups.length === 1 && groups[0]?.block === block,
+    'Storage response refers to the wrong block.')
+  const changes = groups[0].changes
+  check(Array.isArray(changes) && changes.length === keys.length &&
+    changes.every(p => Array.isArray(p) && p.length === 2), 'Incomplete storage response.')
+  const map = new Map(changes)
+  check(keys.every(k => map.has(k)), 'Missing or duplicate storage key.')
+  const raw = keys.map(k => map.get(k))
+  const values = raw.map((v, i) => decode(v, layout[i][2]))
+  return {runtime: version.specVersion, raw, values}
+}
+
 export function replay(ticket) {
   const queues = ticket?.responses
   check(ticket?.format === 'subnet-checkpoint/ticket-1' && queues &&
@@ -100,11 +126,10 @@ export function replay(ticket) {
   check(Array.isArray(saved?.range) && saved.range.length === 2, 'Missing search range.')
   const { netuid, field, range } = saved
   const [start, end] = range
-  const target = layout.findIndex(([name]) => name === field)
+  const target = fieldIndex(field)
   check([netuid, start, end].every(Number.isSafeInteger) && netuid >= 0 && netuid <= 65535 &&
     start >= 0 && start < end && target > 0, 'Invalid subnet, setting or range.')
-  const tail = [netuid & 255, netuid >> 8].map(n => n.toString(16).padStart(2, '0')).join('')
-  const keys = layout.map(([, prefix]) => palletPrefix + prefix + tail)
+  const keys = storageKeys(netuid)
   const counts = {archive: 0, onfinality: 0}
   function rpc(service, method, args) {
     const row = queues[service][counts[service]++]
@@ -121,20 +146,11 @@ export function replay(ticket) {
   }
   function state(service, block) {
     const version = rpc(service, 'state_getRuntimeVersion', [block])
-    check(version?.specName === 'node-subtensor' && [498, 502].includes(version.specVersion),
-      'Unrecognized runtime. Check the storage layout before decoding.')
+    checkRuntime(version)
     const groups = rpc(service, 'state_queryStorageAt', [keys, block])
-    check(Array.isArray(groups) && groups.length === 1 && groups[0]?.block === block,
-      'Storage response refers to the wrong block.')
-    const changes = groups[0].changes
-    check(Array.isArray(changes) && changes.length === keys.length &&
-      changes.every(p => Array.isArray(p) && p.length === 2), 'Incomplete storage response.')
-    const map = new Map(changes)
-    check(keys.every(k => map.has(k)), 'Missing or duplicate storage key.')
-    const raw = keys.map(k => map.get(k))
-    const values = raw.map((v, i) => decode(v, layout[i][2]))
-    check(values[0] === true, 'Subnet existence is unconfirmed.')
-    return {runtime: version.specVersion, raw, values}
+    const snapshot = decodeState(version, groups, keys, block)
+    check(snapshot.values[0] === true, 'Subnet existence is unconfirmed.')
+    return snapshot
   }
   const probes = []
   function sample(n) {

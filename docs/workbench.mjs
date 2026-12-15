@@ -1,4 +1,5 @@
-import { LIMIT, parseTicket, replay, matchesPublishedCall } from './replay.mjs'
+import { LIMIT, parseTicket, replay, matchesPublishedCall } from './replay.mjs?v=pair1'
+import { compareArchives } from './live.mjs?v=pair1'
 
 const el = id => document.getElementById(id)
 const put = (id, value) => { el(id).textContent = value }
@@ -30,6 +31,64 @@ fetch('./sn46-call.json').then(async res => {
   publishedCall = await res.json()
   renderCall()
 }).catch(() => { publishedCall = undefined })
+
+let active
+function clearLive() {
+  active?.abort()
+  active = null
+  for (const id of ['peerGrid', 'freshDetails']) el(id).hidden = true
+  for (const id of ['outcome', 'archive', 'onfinality', 'evidence']) put(id, '')
+  el('freshDetails').open = false
+  el('readPair').textContent = 'Check both archives'
+  el('fresh').removeAttribute('data-status')
+}
+function peerMessage(peer) {
+  if (peer.status !== 'confirmed') {
+    const where = peer.side ? ' at ' + fmt(current.result[peer.side].height) : ''
+    return (peer.status === 'conflict' ? 'Conflict' : 'Incomplete') + ' · ' + peer.reason + where
+  }
+  return 'Match · ' + (peer.before.raw ?? 'Absent') + ' → ' + (peer.after.raw ?? 'Absent')
+}
+el('readPair').onclick = async () => {
+  if (active) {
+    clearLive()
+    put('outcome', 'Check stopped. The recorded replay is unchanged.')
+    return
+  }
+  if (!original || current?.result.status !== 'located') return
+  clearLive()
+  el('peerGrid').hidden = false
+  put('readPair', 'Stop check')
+  for (const id of ['archive', 'onfinality']) put(id, 'Connecting…')
+  put('outcome', 'Checking both sources. This may take up to 30 seconds.')
+  const run = active = new AbortController()
+  const timer = setTimeout(() => run.abort(), 30000)
+  try {
+    const data = await compareArchives(original.ticket, {
+      signal: run.signal,
+      progress: (id, n) => { if (active === run) put(id, fmt(n) + (n === 1 ? ' reply' : ' replies')) }
+    })
+    if (active !== run) return
+    el('fresh').dataset.status = data.status
+    for (const [id, peer] of Object.entries(data.peers)) put(id, peerMessage(peer))
+    const summary = {
+      confirmed: 'Both archives matched the recorded setting at both blocks.',
+      incomplete: 'Check incomplete. At least one source could not confirm the pair. Try again or use the Python check below.',
+      conflict: 'Conflict. Do not rely on this change until you check the differing evidence.'
+    }
+    put('outcome', summary[data.status] + ' ' + data.checked_at.slice(11, 19) + ' UTC')
+    put('evidence', JSON.stringify(data, (_, v) => typeof v === 'bigint' ? String(v) : v, 2))
+    el('freshDetails').hidden = false
+  } catch {
+    if (active === run) put('outcome', 'Unable to complete this check. Verify with Python below.')
+  } finally {
+    clearTimeout(timer)
+    if (active === run) {
+      active = null
+      put('readPair', 'Check again')
+    }
+  }
+}
 
 function add(parent, tag, content) {
   const item = document.createElement(tag)
@@ -79,6 +138,9 @@ function show(data, source) {
   current = data
   renderCall()
   const found = r.status === 'located'
+  clearLive()
+  el('fresh').hidden = !found
+  if (found) put('freshScope', 'Check subnet ' + r.netuid + ' at blocks ' + fmt(r.before.height) + ' and ' + fmt(r.after.height) + '.')
   const {left, right} = steps.at(-1)
   put('source', source)
   put('network', 'Finney / Subnet ' + r.netuid)
@@ -124,6 +186,9 @@ function show(data, source) {
 }
 
 function stop(reason, demo = false) {
+  clearLive()
+  current = null
+  el('fresh').hidden = true
   el('report').hidden = true
   el('error').hidden = false
   put('source', demo ? 'Altered copy · simulation' : 'No result')
@@ -135,6 +200,8 @@ function evaluate(ticket, source, demo = false) {
   catch (e) { stop(e instanceof TypeError ? 'Malformed or incomplete ticket.' : e.message, demo) }
 }
 async function load(file) {
+  clearLive()
+  el('fresh').hidden = true
   const id = ++revision
   original = current = null
   el('report').hidden = el('error').hidden = true

@@ -6,7 +6,7 @@ A miner reports that subnet 1 has one weight-setting interval. A validator sees 
 
 ## One ticket, two checks
 
-[Replay the recorded subnet 46 case](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html). Commit/reveal changed from enabled to disabled at block 9,650,157. Choose **Try an altered copy**, read the parent-link error and restore the original. The replay can detect this inconsistency even after an archive stops serving historical state. Only a separate read from trusted sources can confirm the recording.
+[Replay the recorded subnet 46 case](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html). Commit/reveal changed from enabled to disabled at block 9,650,157. Choose **Try an altered copy**, read the parent-link error and restore the original. The replay can detect this inconsistency even after an archive stops serving historical state. Choose **Check both archives** to compare the two blocks directly with Opentensor and OnFinality. The panel separates a disagreement from an unavailable source. The Python verifier can repeat the check independently.
 
 ## What a reviewer can reproduce
 

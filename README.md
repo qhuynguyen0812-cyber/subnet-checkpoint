@@ -31,7 +31,17 @@ Extrinsic 12 turned the setting off. Event 199 recorded the change and event 202
 
 ## Try it
 
-[Replay the subnet 46 ticket in your browser](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html). Step through the search from 501 blocks to one adjacent pair. Select **Try an altered copy** to break the recorded parent link, then restore the original. **Open ticket** reads JSON on this device. Once loaded, the page needs no network for local files. A replay establishes internal consistency only. To check a result against the network, expand **Verify with live data** and run the printed command.
+[Replay the subnet 46 ticket in your browser](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html). Step through the search from 501 blocks to one adjacent pair. Select **Try an altered copy** to break the recorded parent link, then restore the original. **Open ticket** reads JSON on this device. Once loaded, the page needs no network for local files. A replay establishes internal consistency only. Choose **Check both archives** to compare both blocks with fresh data. For the command line, expand **Verify with Python**.
+
+### Can I trust this recording?
+
+**Check both archives** starts up to 20 read-only requests to Opentensor and OnFinality. Each service sees your IP, block queries and subnet storage keys. The browser reconstructs the requests locally and sends no ticket, filename, wallet or key. There is no automatic retry. Changing tickets or starting the altered-copy exercise clears the result.
+
+* **Match on both** means both services returned the expected block hashes, parent link and stored bytes for this setting on a supported Finney runtime. It covers two heights. It cannot prove the entire history or authenticate the separate call record.
+* **Conflict** identifies a disagreement and takes priority over an unavailable peer. Check the raw bytes and hashes in **Inspect the live comparison** before acting.
+* **Incomplete** means at least one source could not confirm the change. Archive retention, browser access, timeouts or an unknown runtime can cause this. Keep the offline replay separate and try the Python check below.
+
+Run `node --test test_live.mjs` for deterministic checks with recorded responses, including a pruned archive, conflicting bytes and a broken parent. The browser displays unsigned 64-bit values above JavaScript’s safe range as decimal strings in the comparison JSON.
 
 The browser independently reconstructs storage keys, decodes the SCALE values, consumes the two RPC queues and checks every reported probe. It supports ticket-1 captures of up to 1 MiB, safe integer block heights and full unsigned 64-bit storage values. Unknown runtimes stop replay. For a local browser session, run `python -m http.server 8090 --bind 127.0.0.1 --directory docs` and open <http://127.0.0.1:8090/workbench.html>. To compare the browser logic with the Python reference, run `node --test test_browser.mjs` with Node 22+ and Python available. The original CLI still needs only Python.
 
