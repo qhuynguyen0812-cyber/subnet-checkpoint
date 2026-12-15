@@ -1,6 +1,8 @@
 import { LIMIT, parseTicket, replay, matchesPublishedCall } from './replay.mjs?v=pair1'
 import { compareArchives } from './live.mjs?v=pair1'
 
+import { brief } from './brief.mjs?v=brief1'
+
 const el = id => document.getElementById(id)
 const put = (id, value) => { el(id).textContent = value }
 const fmt = n => n.toLocaleString('en-US')
@@ -8,6 +10,7 @@ const label = v => v === null ? 'Absent' : typeof v === 'boolean' ? (v ? 'Enable
 const titles = {CommitRevealWeightsEnabled: 'Commit/reveal for weights', Tempo: 'Tempo', WeightsSetRateLimit: 'Weight-setting rate limit'}
 let current, original, revision = 0, publishedCall
 
+let jumpToNote = location.hash === '#handoff'
 let jumpToImpact = location.hash === '#impact'
 
 // Load the public case once. Opening a local file never triggers a lookup.
@@ -32,8 +35,38 @@ fetch('./sn46-call.json').then(async res => {
   renderCall()
 }).catch(() => { publishedCall = undefined })
 
-let active
+let active, note
+function resetNote() {
+  note = null
+  el('handoff').hidden = true
+  el('download').disabled = true
+  el('preview').open = false
+  el('handoff').removeAttribute('data-state')
+  put('decision', '')
+  put('note', '')
+}
+function showNote(check) {
+  note = brief(current, check)
+  put('note', note.text)
+  put('decision', note.title + '. ' + note.action)
+  el('handoff').dataset.state = note.state
+  el('handoff').hidden = false
+  el('download').disabled = false
+}
+el('download').onclick = () => {
+  if (!note || active || !current) return
+  const link = document.createElement('a')
+  const url = URL.createObjectURL(new Blob([note.text], {type:'text/plain;charset=utf-8'}))
+  link.href = url
+  link.download = note.filename
+  document.body.append(link)
+  link.click()
+  link.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 30000)
+}
+
 function clearLive() {
+  resetNote()
   active?.abort()
   active = null
   for (const id of ['peerGrid', 'freshDetails']) el(id).hidden = true
@@ -52,6 +85,7 @@ function peerMessage(peer) {
 el('readPair').onclick = async () => {
   if (active) {
     clearLive()
+    showNote()
     put('outcome', 'Check stopped. The recorded replay is unchanged.')
     return
   }
@@ -69,6 +103,7 @@ el('readPair').onclick = async () => {
       progress: (id, n) => { if (active === run) put(id, fmt(n) + (n === 1 ? ' reply' : ' replies')) }
     })
     if (active !== run) return
+    showNote(data)
     el('fresh').dataset.status = data.status
     for (const [id, peer] of Object.entries(data.peers)) put(id, peerMessage(peer))
     const summary = {
@@ -80,7 +115,10 @@ el('readPair').onclick = async () => {
     put('evidence', JSON.stringify(data, (_, v) => typeof v === 'bigint' ? String(v) : v, 2))
     el('freshDetails').hidden = false
   } catch {
-    if (active === run) put('outcome', 'Unable to complete this check. Verify with Python below.')
+    if (active === run) {
+      showNote()
+      put('outcome', 'Unable to complete this check. Verify with Python below.')
+    }
   } finally {
     clearTimeout(timer)
     if (active === run) {
@@ -139,6 +177,7 @@ function show(data, source) {
   renderCall()
   const found = r.status === 'located'
   clearLive()
+  showNote()
   el('fresh').hidden = !found
   if (found) put('freshScope', 'Check subnet ' + r.netuid + ' at blocks ' + fmt(r.before.height) + ' and ' + fmt(r.after.height) + '.')
   const {left, right} = steps.at(-1)
@@ -182,6 +221,11 @@ function show(data, source) {
     add(row,'code',item.hash)
   }
   el('report').hidden = false
+  if (jumpToNote) {
+    jumpToNote = false
+    el('preview').open = true
+    requestAnimationFrame(() => el('handoff').scrollIntoView({block:'start'}))
+  }
   el('error').hidden = true
 }
 

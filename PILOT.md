@@ -8,6 +8,12 @@ Use this exercise with a maintainer who has not seen the example. Keep the answe
 
 The reviewer can download the ticket, disable the network after the page loads and open the file again. They can also run `python ticket.py render docs/sn46-ticket.json` from the repository. The ticket file alone contains no events.
 
+## Test the handoff without sharing the ticket
+
+Have one reviewer save a note in the browser and a second reviewer work from that text alone. Ask the second reviewer to name the two hashes, identify the evidence source and run the reproduction command if network access is available. Compare the two readings including their raw bytes. Record unavailable history separately from mismatched data.
+
+For a negative control, stop a running check or use the altered copy. A stopped check should leave only the recorded evidence. A rejected file should leave no downloadable note. Record any mistaken claim of a fresh match as a failure. Keep this exercise separate from the original score below.
+
 <details>
 <summary>Answer key · one point per row</summary>
 

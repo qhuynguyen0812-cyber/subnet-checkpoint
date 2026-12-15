@@ -33,6 +33,16 @@ Extrinsic 12 turned the setting off. Event 199 recorded the change and event 202
 
 [Replay the subnet 46 ticket in your browser](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html). Step through the search from 501 blocks to one adjacent pair. Select **Try an altered copy** to break the recorded parent link, then restore the original. **Open ticket** reads JSON on this device. Once loaded, the page needs no network for local files. A replay establishes internal consistency only. Choose **Check both archives** to compare both blocks with fresh data. For the command line, expand **Verify with Python**.
 
+### Hand the case to the next operator
+
+[Preview the operator note](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html#handoff) and select **Save note**. The local text file identifies the subnet and setting, preserves the two hashes and exact bytes, and gives the next reviewer a command to repeat the search. No filename, annotations, raw responses or wallet details are included.
+
+1. Start offline after loading the example. The note says **Recording only**. Matching endpoints get a separate warning because they can hide a change and a reversal.
+2. Optionally check both archives. The note now gives a UTC timestamp and separate outcomes. A disagreement takes priority over a missing answer. A stored value conflict includes the height and the two readings.
+3. Start another check or switch files. The previous note disappears immediately. Stopping a check returns to a recording-only note. A broken replay produces no note.
+
+A downloaded note is unsigned and can be edited. Use the hashes to compare independent results. A network match covers the two blocks and selected setting only. Run `node --test test_browser.mjs test_live.mjs test_brief.mjs` to exercise the replay, network adapter and handoff without network access.
+
 ### Can I trust this recording?
 
 **Check both archives** starts up to 20 read-only requests to Opentensor and OnFinality. Each service sees your IP, block queries and subnet storage keys. The browser reconstructs the requests locally and sends no ticket, filename, wallet or key. There is no automatic retry. Changing tickets or starting the altered-copy exercise clears the result.

@@ -7,8 +7,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://archive.chain.opentensor.ai https://bittensor-finney.api.onfinality.io; object-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="icon" type="image/svg+xml" href="./mark.svg">
 <title>Replay a ticket · Subnet Checkpoint</title>
-  <link rel="stylesheet" href="workbench.css?v=pair1">
-  <script type="module" src="workbench.mjs?v=pair1"></script>
+  <link rel="stylesheet" href="workbench.css?v=brief1">
+  <script type="module" src="workbench.mjs?v=brief1"></script>
 </head>
 <body>
   <header><div class="bar">
@@ -54,6 +54,18 @@
           <summary>Inspect the live comparison</summary>
           <p>Observations from these two services cover the selected setting and parent link only. Execution events and other heights need separate checks.</p>
           <pre id="evidence" tabindex="0" aria-label="Comparison JSON"></pre>
+        </details>
+      </section>
+      <section id="handoff" aria-labelledby="briefTitle" hidden>
+        <div class="liveRow">
+          <div><h2 id="briefTitle">Operator handoff</h2>
+            <p id="decision" role="status"></p></div>
+          <button id="download" aria-describedby="localNote" disabled>Save note ↓</button>
+        </div>
+        <small id="localNote">Local text file with the subnet, setting, block hashes and check status. Nothing is sent.</small>
+        <details id="preview">
+          <summary>Preview note</summary>
+          <pre id="note" tabindex="0" aria-label="Operator note"></pre>
         </details>
       </section>
       <div class="columns">

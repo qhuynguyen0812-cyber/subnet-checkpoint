@@ -99,3 +99,12 @@ footer{margin:1.3rem 0 2rem;flex-wrap:wrap}
 #fresh[data-status=conflict] #outcome,#fresh[data-status=incomplete] #outcome{color:#983702}
 #evidence{background:#f2f5f3;padding:.85rem;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.83rem;max-height:24rem;overflow:auto}
 @media(max-width:560px){#readPair{width:100%}}
+
+#handoff{margin:1rem 0;padding:clamp(1.1rem,2.4vw,1.65rem);border:1px solid #bad3c9;background:#edf4f0;border-radius:1rem}
+#handoff h2{font-size:1.1rem}
+#handoff .liveRow>div{flex:1 1 23rem}
+#handoff[data-state=confirmed] #decision{color:var(--green);font-weight:600}
+#handoff:is([data-state=conflict],[data-state=incomplete]){background:#fff4ea;border-color:#e7b99c}
+#handoff:is([data-state=conflict],[data-state=incomplete]) #decision{color:#89340a;font-weight:600}
+#note{background:white;font:.86rem/1.6 ui-monospace,monospace;border-radius:.5rem;padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:0}
+@media(max-width:560px){#download{width:100%}}
