@@ -7,8 +7,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://archive.chain.opentensor.ai https://bittensor-finney.api.onfinality.io; object-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="icon" type="image/svg+xml" href="./mark.svg">
 <title>Ticket workbench · Subnet Checkpoint</title>
-  <link rel="stylesheet" href="workbench.css?v=capture1">
-  <script type="module" src="workbench.mjs?v=capture1"></script>
+  <link rel="stylesheet" href="workbench.css?v=dispatch2">
+  <script type="module" src="workbench.mjs?v=dispatch2"></script>
 </head>
 <body>
   <header><div class="bar">
@@ -20,7 +20,6 @@
       <p>Compare what two Finney archives recorded when a subnet setting changed.</p></div>
       <div class="tools">
         <button id="newTicket" class="accent" aria-controls="capture" aria-expanded="false">New ticket</button>
-        <button id="example">Use example</button>
         <button id="choose">Open ticket <span aria-hidden="true">↑</span></button>
         <input id="file" type="file" hidden accept=".json,application/json">
       </div>
@@ -58,6 +57,11 @@
         <code id="recordCommand"></code>
       </details>
     </section>
+    <div class="cases" role="group" aria-label="Recorded investigations">
+      <button id="example" aria-pressed="false">SN46 · Direct</button>
+      <button id="proxyCase" aria-pressed="false">SN120 · Proxy</button>
+      <a href="#execution" id="jump" hidden>Inspect execution ↓</a>
+    </div>
     <div class="filebar"><span id="source">Loading the example…</span><button id="saveTicket" hidden>Save ticket JSON ↓</button><span>Local replay · JSON up to 1 MiB · No upload</span></div>
     <section id="error" role="alert" hidden>
       <h2>Replay stopped</h2><p id="reason"></p><button id="restore">Restore original</button>
@@ -142,12 +146,17 @@
         <span class="kicker" id="callBlock"></span>
         <h2 id="callTitle">Which call changed the setting?</h2>
         <div class="trace">
-          <div><strong id="callIndex"></strong><span>AdminUtils set commit/reveal to false for subnet 46.</span></div>
+          <div><strong id="callIndex"></strong><span id="dispatch"></span></div>
           <div><strong id="changeIndex"></strong><span>The subnet recorded the new value.</span></div>
-          <div><strong id="successIndex"></strong><span>The same call succeeded.</span></div>
+          <div id="proxyStep" hidden><strong id="proxyIndex"></strong><span id="innerResult"></span></div>
+          <div><strong id="successIndex"></strong><span id="outerResult"></span></div>
+        </div>
+        <div id="proxyTrial" hidden>
+          <p id="proxyLimit" role="status"></p>
+          <button type="button" id="toggleEvidence" aria-controls="proxyStep proxyLimit">Try without event 192</button>
         </div>
         <p>This separate record matches both block hashes in the ticket. To check the events, run the decoder against both archives.</p>
-        <nav aria-label="Call evidence"><a href="sn46-call.json">Inspect decoded events</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint#which-call-changed-the-setting">Reproduce with Python ↗</a></nav>
+        <nav aria-label="Call evidence"><a id="eventSource" href="sn46-call.json">Inspect decoded events</a><a id="decoderLink" href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint#which-call-changed-the-setting">Reproduce with Python ↗</a></nav>
         <div class="impact" id="impact">
           <h3>Did other subnets change too?</h3>
           <p>Only subnet 46 changed in this five-subnet sample. Both archives returned the same readings.</p>
@@ -168,7 +177,7 @@
       </section>
       <details class="log"><summary>Inspect recorded block hashes and bytes</summary><ol id="rows"></ol></details>
     </div>
-    <footer><a href="sn46-ticket.json" download>Download example JSON ↓</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint#send-one-file-with-a-support-ticket">Python capture guide ↗</a></footer>
+    <footer><a id="exampleFile" href="sn46-ticket.json" download>Download SN46 JSON ↓</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint#send-one-file-with-a-support-ticket">Python capture guide ↗</a></footer>
   </main>
 </body>
 </html>

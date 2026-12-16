@@ -211,10 +211,14 @@ export function replay(ticket) {
   return {result, steps, counts, versions}
 }
 
-// Join only this published case. The event summary was decoded separately by
+// Join only the two published cases. The event summary was decoded separately by
 // verify_sn46_call.py. A ticket by itself contains no execution events.
 export function matchesPublishedCall(r, call) {
-  return r?.status === 'located' && r.netuid === 46 &&
+  return r?.status === 'located' && (r.netuid === 46 || r.netuid === 120) &&
+    (r.netuid === 46 ? call?.proxy === undefined :
+      call?.proxy?.method === 'Proxy.proxy' && call.proxy.type === 'Owner' &&
+      call.proxy.result === 'Ok' && Number.isSafeInteger(call.proxy.event_index) &&
+      call.event_index < call.proxy.event_index && call.proxy.event_index < call.success_event_index) &&
     r.field === 'CommitRevealWeightsEnabled' &&
     r.before.value === true && r.after.value === false &&
     call?.genesis === genesis && call.height === r.after.height &&

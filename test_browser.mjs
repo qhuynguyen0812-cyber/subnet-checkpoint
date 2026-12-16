@@ -111,3 +111,38 @@ test('runtime 507 matches the scale metadata audit on both subnet samples', () =
       /Unrecognized runtime/)
   }
 })
+
+const proxyChange = JSON.parse(readFileSync('docs/sn120-call.json', 'utf8'))
+const proxyTicket = parseTicket(readFileSync('docs/sn120-ticket.json', 'utf8'))
+const other = replay(proxyTicket)
+test('a second archive search locates the delegated disable across two runtimes', () => {
+  assert.deepEqual(other.result.range, [9710000,9733746])
+  assert.equal(other.result.archive_probes.length, 17)
+  assert.equal(other.counts.archive + other.counts.onfinality, 80)
+  assert.equal(other.result.after.height, 9715469)
+  assert.equal(matchesPublishedCall(other.result,proxyChange),true)
+  assert.equal(matchesPublishedCall(observed,proxyChange),false)
+  assert.equal(matchesPublishedCall(other.result,change),false)
+})
+test('proxy evidence must include a successful inner dispatch in order', () => {
+  const matches = proxy => matchesPublishedCall(other.result, {...proxyChange,proxy})
+  for (const patch of [{result:'Err'}, {type:'Any'}, {event_index:191},
+    {event_index:195}, {event_index:192.5}, {method:'Utility.batch'}]) {
+    assert.equal(matches({...proxyChange.proxy,...patch}),false)
+  }
+  assert.equal(matches(undefined),false)
+  const copy = structuredClone(proxyChange)
+  delete copy.proxy
+  assert.equal(matchesPublishedCall(other.result,copy),false)
+  assert.equal(matchesPublishedCall(other.result,proxyChange),true)
+  assert.equal(matchesPublishedCall(observed,{...change,proxy:proxyChange.proxy}),false)
+})
+test('reject an altered SN120 link and a different event source', () => {
+  const copy=structuredClone(proxyTicket)
+  copy.responses.onfinality.at(-1)[2].parentHash=null
+  assert.throws(()=>replay(copy))
+  for (const patch of [{height:9650157}, {block_hash:change.block_hash}, {parent_hash:change.parent_hash},
+    {event_values:[46,false]}, {args:change.args}]) {
+    assert.equal(matchesPublishedCall(other.result,{...proxyChange,...patch}),false)
+  }
+})

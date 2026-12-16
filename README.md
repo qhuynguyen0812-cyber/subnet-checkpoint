@@ -4,6 +4,8 @@ A Bittensor operator investigating conflicting subnet settings can give a teamma
 
 **Reproduce a change on subnet 46.** [Open the recorded ticket](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html) to see commit/reveal turn off at block **9,650,157**. The search sampled 11 heights across 501 blocks. [Extrinsic 12 and events 199 and 202](docs/sn46-call.json) identify the successful call. The 62 recorded RPC responses let a teammate inspect the search offline. A fresh network read is still needed to authenticate the data.
 
+**Did a delegated call actually succeed?** [Open subnet 120](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html?case=120#execution). The outer transaction and its inner call have separate results. Select **Try without event 192**. The recorded setting still changes, but the workbench withdraws attribution. Restore the event to see why. [Repeat both checks](#which-call-changed-the-setting).
+
 **Did other subnets change too?** [Compare five subnets at the same two blocks](#did-the-same-setting-change-on-other-subnets). A fresh two-provider check found one stored change among the five.
 
 <details>
@@ -222,6 +224,28 @@ python verify_sn46_call.py
 ```
 
 This optional check retrieves the block body, raw events and parent runtime metadata from both archives. It compares the responses before decoding them and links the event and execution outcome by extrinsic index. The receipt and search commands above use only the Python standard library.
+
+### Recheck a delegated change
+
+In the [second recording](docs/sn120-ticket.json), 17 sampled heights across 23,747 blocks narrow the search to **9,715,468 → 9,715,469**. The 80 read responses establish the recorded search and boundary. They do not include execution events. The search includes Finney runtimes 502 and 507. Both boundary blocks use 502.
+
+The [separate execution check](docs/sn120-call.json) matches both archives. Extrinsic 19 calls `Proxy.proxy` with type `Owner`. Its inner AdminUtils call disables commit/reveal for subnet 120. The verifier requires the following events in order for that same extrinsic.
+
+| Index | Event | What it establishes |
+| --- | --- | --- |
+| 191 | SubtensorModule.CommitRevealEnabled(120, false) | Subnet and new value |
+| 192 | Proxy.ProxyExecuted(Ok) | Inner dispatch succeeded |
+| 195 | System.ExtrinsicSuccess | Outer dispatch succeeded |
+
+Use the same optional decoder dependency as above. The first command runs offline. The second rechecks the boundary with both archives and then compares the block body, events and parent metadata. The final command repeats the wider search.
+
+```sh
+python ticket.py render docs/sn120-ticket.json
+python verify_sn46_call.py --ticket docs/sn120-ticket.json
+python locate_change.py 120 CommitRevealWeightsEnabled 9710000 9733746
+```
+
+Use `--ticket` with a local file to check another direct disable or a single Owner proxy wrapping that call. The decoder rejects other wrappers, missing or repeated proxy outcomes, failed inner calls, unconfirmed state and ambiguous changes. A rejected attribution leaves the recorded state evidence available. The browser attaches the published summaries only to matching examples. It never decodes events from the ticket. Independent RPC services can still share upstream data.
 
 ## How to read a result
 

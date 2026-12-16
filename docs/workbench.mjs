@@ -1,40 +1,85 @@
-import { capture, plan, TIMEOUT } from './capture.mjs?v=capture1'
-import { LIMIT, parseTicket, replay, matchesPublishedCall } from './replay.mjs?v=capture1'
-import { compareArchives } from './live.mjs?v=capture1'
+import { capture, plan, TIMEOUT } from './capture.mjs?v=dispatch2'
+import { LIMIT, parseTicket, replay, matchesPublishedCall } from './replay.mjs?v=dispatch2'
+import { compareArchives } from './live.mjs?v=dispatch2'
 
-import { brief } from './brief.mjs?v=capture1'
+import { brief } from './brief.mjs?v=dispatch2'
 
 const el = id => document.getElementById(id)
 const put = (id, value) => { el(id).textContent = value }
 const fmt = n => n.toLocaleString('en-US')
 const label = v => v === null ? 'Absent' : typeof v === 'boolean' ? (v ? 'Enabled' : 'Disabled') : fmt(v)
 const titles = {CommitRevealWeightsEnabled: 'Commit/reveal for weights', Tempo: 'Tempo', WeightsSetRateLimit: 'Weight-setting rate limit'}
-let current, original, revision = 0, publishedCall
+let current, original, loading = false, revision = 0
+const publishedCalls = new Map()
 
 let jumpToNote = location.hash === '#handoff'
 let jumpToImpact = location.hash === '#impact'
+let jumpToExecution = location.hash === '#execution'
 
 // Load the public case once. Opening a local file never triggers a lookup.
 function renderCall() {
-  const c = publishedCall
+  const c = publishedCalls.get(current?.result.netuid)
   const panel = el('execution')
-  panel.hidden = true
+  el('jump').hidden = panel.hidden = true
   if (!matchesPublishedCall(current?.result, c)) return
   put('callBlock', 'FINNEY  /  BLOCK ' + fmt(c.height))
   put('callIndex', 'Extrinsic ' + c.extrinsic_index)
   put('changeIndex', 'Event ' + c.event_index)
   put('successIndex', 'Event ' + c.success_event_index)
-  panel.hidden = false
-  if (jumpToImpact) {
+  const proxy = c.args.netuid === 120
+  put('dispatch', proxy ? 'An Owner proxy sent the disable call for subnet 120.' :
+    'AdminUtils set commit/reveal to false for subnet 46.')
+  el('proxyStep').hidden = el('proxyTrial').hidden = !proxy
+  put('outerResult', proxy ? 'The outer transaction succeeded.' : 'The direct call succeeded.')
+  el('decoderLink').hash = proxy ? 'recheck-a-delegated-change' : 'which-call-changed-the-setting'
+  if (proxy) showProxy(c, false)
+  el('eventSource').href = 'sn' + c.args.netuid + '-call.json'
+  el('impact').hidden = proxy
+  el('jump').hidden = panel.hidden = false
+  if (jumpToExecution) {
+    jumpToExecution = false
+    requestAnimationFrame(() => panel.scrollIntoView({block:'start'}))
+  }
+  if (jumpToImpact && !proxy) {
     jumpToImpact = false
     requestAnimationFrame(() => el('impact').scrollIntoView({block: 'center'}))
   }
 }
-fetch('./sn46-call.json').then(async res => {
-  if (!res.ok) return
-  publishedCall = await res.json()
-  renderCall()
-}).catch(() => { publishedCall = undefined })
+// Keep recorded storage evidence separate from the optional execution evidence.
+function showProxy(call, omitResult) {
+  const candidate = structuredClone(call)
+  if (omitResult) delete candidate.proxy
+  const accepted = matchesPublishedCall(current.result, candidate)
+  const index = call.proxy.event_index
+  el('proxyStep').classList.toggle('missing', omitResult)
+  put('proxyIndex', omitResult ? 'Simulation' : 'Event ' + index)
+  put('innerResult', omitResult ? 'Event ' + index + ' omitted in this copy.' : 'ProxyExecuted returned Ok for the inner call.')
+  put('proxyLimit', accepted
+    ? 'Inner call confirmed. The proxy result links the recorded change to the delegated call. Try removing it from a copy.'
+    : 'Attribution withheld. The setting still changed, but the outer success alone cannot confirm the inner call. The original recording is intact.')
+  put('toggleEvidence', omitResult ? 'Restore event ' + index : 'Try without event ' + index)
+}
+el('toggleEvidence').onclick = () => {
+  const call = publishedCalls.get(120)
+  if (!matchesPublishedCall(current?.result, call)) return
+  showProxy(call, !el('proxyStep').classList.contains('missing'))
+}
+for (const netuid of [46, 120]) {
+  fetch('./sn' + netuid + '-call.json').then(async res => {
+    if (!res.ok) return
+    publishedCalls.set(netuid, await res.json())
+    if (current?.result.netuid === netuid) renderCall()
+  }).catch(() => {}) // An unavailable event summary never invalidates a ticket.
+}
+
+function setCase(netuid) {
+  el('example').setAttribute('aria-pressed', String(netuid === 46))
+  el('proxyCase').setAttribute('aria-pressed', String(netuid === 120))
+  el('jump').hidden = true
+  const example = netuid || 46
+  el('exampleFile').href = 'sn' + example + '-ticket.json'
+  put('exampleFile', 'Download SN' + example + ' JSON ↓')
+}
 
 let active, note
 function resetNote() {
@@ -178,6 +223,8 @@ function select(index) {
 function show(data, source) {
   const {result:r, counts, steps} = data
   current = data
+  const sample = source === 'Example / sn' + r.netuid + '-ticket.json'
+  setCase(sample ? r.netuid : null)
   renderCall()
   const found = r.status === 'located'
   clearLive()
@@ -214,10 +261,10 @@ function show(data, source) {
   const example = source === 'Example / sn46-ticket.json'
   el('pairCheck').hidden = !found
   el('sampleCheck').hidden = !found || !example
-  put('pairHint', example
+  put('pairHint', sample
     ? 'Check just these two blocks against both archives. Run this in the project folder with Python 3.10 or later.'
     : 'Save a copy as investigation.json in the project folder. Run this to check both blocks. Only block and storage queries go to the archives.')
-  put('pairCommand', example ? 'python verify_ticket.py docs/sn46-ticket.json' : 'python verify_ticket.py investigation.json')
+  put('pairCommand', sample ? 'python verify_ticket.py docs/sn' + r.netuid + '-ticket.json' : 'python verify_ticket.py investigation.json')
   put('command', ['python','locate_change.py',r.netuid,r.field,...r.range].join(' '))
   put('alterText', found ? 'Break one recorded parent link and see the check fail. Your file stays intact.' :
     'Change the reported outcome and see the check fail. Your file stays intact.')
@@ -236,6 +283,7 @@ function show(data, source) {
 }
 
 function stop(reason, demo = false) {
+  setCase(null)
   el('saveTicket').hidden = true
   clearLive()
   current = null
@@ -250,27 +298,32 @@ function evaluate(ticket, source, demo = false) {
   try { show(replay(ticket), source) }
   catch (e) { stop(e instanceof TypeError ? 'Malformed or incomplete ticket.' : e.message, demo) }
 }
-async function load(file) {
+async function load(file, netuid = 46) {
+  setCase(null)
+  const filename = netuid === 120 ? 'sn120-ticket.json' : 'sn46-ticket.json'
   resetRecording()
   clearLive()
   el('fresh').hidden = true
   const id = ++revision
   original = current = null
   el('report').hidden = el('error').hidden = true
+  loading = true
   put('source', 'Reading ticket…')
   try {
     if (file && file.size > LIMIT) throw Error('Ticket exceeds 1 MiB.')
-    const response = file || await fetch('./sn46-ticket.json')
+    const response = file || await fetch('./' + filename)
     if (!file && !response.ok) throw Error('Could not load the example. Try a local ticket.')
     const bytes = await response.arrayBuffer()
     if (id !== revision) return
     if (bytes.byteLength > LIMIT) throw Error('Ticket exceeds 1 MiB.')
     const ticket = parseTicket(new TextDecoder('utf-8', {fatal:true}).decode(bytes))
-    const source = file ? 'Local file · ' + fmt(file.size) + ' bytes' : 'Example / sn46-ticket.json'
+    const source = file ? 'Local file · ' + fmt(file.size) + ' bytes' : 'Example / ' + filename
     evaluate(ticket, source)
     if (current) original = {ticket, source}
   } catch (e) {
     if (id === revision) stop(e instanceof TypeError ? 'Could not read the recording. Choose a local UTF-8 ticket.' : e.message)
+  } finally {
+    if (id === revision) loading = false
   }
 }
 el('choose').onclick = () => el('file').click()
@@ -279,7 +332,15 @@ el('file').onchange = event => {
   event.target.value = ''
   if (file) load(file)
 }
-el('example').onclick = () => load()
+function switchCase(netuid) {
+  jumpToExecution = jumpToImpact = jumpToNote = false
+  toggleCapture(false)
+  const href = netuid === 120 ? '?case=120' : location.pathname
+  history.replaceState(null, '', href)
+  load(null, netuid)
+}
+el('example').onclick = () => switchCase(46)
+el('proxyCase').onclick = () => switchCase(120)
 el('slider').oninput = e => select(Number(e.target.value)-1)
 el('prev').onclick = () => select(Number(el('slider').value)-2)
 el('next').onclick = () => select(Number(el('slider').value))
@@ -338,13 +399,15 @@ function resetRecording() {
   el('record').hidden = false
 }
 function invalidate() {
+  setCase(null)
   ++revision
+  loading = false
   clearLive()
   current = original = null
   el('report').hidden = el('fresh').hidden = el('error').hidden = true
 }
 function change() {
-  if (recording || download || current || original) {
+  if (recording || download || current || original || loading) {
     invalidate()
     put('source','Run the new search or open a ticket.')
   }
@@ -435,4 +498,4 @@ el('search').onsubmit = async event => {
 }
 if (location.hash === '#capture') toggleCapture(true)
 
-load()
+load(null, new URLSearchParams(location.search).get('case') === '120' ? 120 : 46)
