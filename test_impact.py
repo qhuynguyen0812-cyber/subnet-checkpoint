@@ -51,6 +51,14 @@ class ImpactTest(unittest.TestCase):
         self.assertIs(rows[44]["after"]["value"], False)
         self.assertIn("absent", render(report))
 
+    def test_two_new_replies_must_match_the_original_runtime(self):
+        for rows in self.data.values():
+            version = next(r for op, _, r in rows if op == "state_getRuntimeVersion")
+            version["specVersion"] = 502
+        self.bundle["report"]["blocks"][0]["runtime"][1] = 502
+        with self.assertRaisesRegex(ValueError, "runtime"):
+            replay_impact(self.bundle)
+
     def test_a_second_change_including_an_absent_entry(self):
         for service in SERVICES:
             self.change(service, 80, "CommitRevealWeightsEnabled", "0x00")

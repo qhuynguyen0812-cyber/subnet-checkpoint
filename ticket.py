@@ -75,6 +75,20 @@ def replay(ticket):
     return calculated
 
 
+def replay_pinned(ticket):
+    """Index runtime identities by hash only after consuming the exact RPC queues."""
+    saved = replay(ticket)
+    versions = {}
+    for rows in ticket["responses"].values():
+        for method, args, reply in rows:
+            if method != "state_getRuntimeVersion":
+                continue
+            version = [reply["specName"], reply["specVersion"]]
+            if versions.setdefault(args[0], version) != version:
+                raise ValueError("Two runtimes recorded for one block")
+    return saved, versions
+
+
 def render(ticket):
     result = replay(ticket)
     start, end = result["range"]

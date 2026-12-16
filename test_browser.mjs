@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
-import { parseTicket, replay, LIMIT, matchesPublishedCall } from './docs/replay.mjs'
+import { parseTicket, replay, LIMIT, matchesPublishedCall, storageKeys, decodeState } from './docs/replay.mjs'
 
 const text = readFileSync('docs/sn46-ticket.json', 'utf8')
 const saved = JSON.parse(text)
@@ -92,5 +92,22 @@ test('hide missing records and impossible execution positions', () => {
   for (const patch of [{event_index:-1},{success_event_index:198},{extrinsic_index:18},
     {event_index:199.5},{success_event_index:222}]) {
     assert.equal(matchesPublishedCall(observed,{...change,...patch}),false)
+  }
+})
+
+test('runtime 507 matches the scale metadata audit on both subnet samples', () => {
+  const records = JSON.parse(readFileSync('layout-507.json', 'utf8'))
+  for (const {runtime, block, fields, netuid} of records) {
+    const version = {specName:runtime[0], specVersion:runtime[1]}
+    const keys = storageKeys(netuid)
+    const rows = Object.values(fields)
+    assert.deepEqual(keys, rows.map(r => r.key))
+    const changes = rows.map(r => [r.key, r.raw]).reverse()
+    const state = decodeState(version, [{block, changes}], keys, block)
+    assert.equal(state.runtime, 507)
+    assert.deepEqual(state.values.map(v => typeof v === 'bigint' ? Number(v) : v),
+      rows.map(r => r.decoded))
+    assert.throws(() => decodeState({...version, specVersion:508}, [{block, changes}], keys, block),
+      /Unrecognized runtime/)
   }
 })

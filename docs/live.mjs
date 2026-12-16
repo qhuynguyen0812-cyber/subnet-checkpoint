@@ -1,13 +1,13 @@
 // Read only the boundary reconstructed by replay(). No URL, method, key or
 // header comes from a file. The caller must request this check explicitly.
-import { replay, genesis, hash, height, storageKeys, decodeState, fieldIndex, checkRuntime } from './replay.mjs?v=pair1'
+import { replay, genesis, hash, height, storageKeys, decodeState, fieldIndex, checkRuntime } from './replay.mjs?v=runtime507'
 
 const endpoints = Object.freeze({
   archive: 'https://archive.chain.opentensor.ai',
   onfinality: 'https://bittensor-finney.api.onfinality.io/public'
 })
 
-async function probe(service, result, signal, request, progress) {
+async function probe(service, result, versions, signal, request, progress) {
   const out = { requests: 0 }
   const finish = (status, reason, side) => ({ ...out, status, reason, side })
   async function rpc(method, params) {
@@ -49,6 +49,10 @@ async function probe(service, result, signal, request, progress) {
       const groups = await rpc('state_queryStorageAt', [keys, digest])
       const state = decodeState(version, groups, keys, digest)
       Object.assign(out[side], { raw: state.raw[target], runtime: [version.specName, state.runtime] })
+      if (state.runtime !== versions.get(digest)) {
+        out.expected_runtime = [version.specName, versions.get(digest)]
+        return finish('conflict', 'Different runtime version', side)
+      }
       if (state.values[0] !== true) return finish('conflict', 'Subnet absent', side)
       if (state.raw[target] !== point.raw) return finish('conflict', 'Different stored value', side)
     }
@@ -62,10 +66,10 @@ async function probe(service, result, signal, request, progress) {
 export async function compareArchives(ticket, {
   request = fetch, signal = AbortSignal.timeout(30000), progress = () => {}
 } = {}) {
-  const { result } = replay(ticket)
+  const { result, versions } = replay(ticket)
   if (result.status !== 'located') return { status: 'no_boundary', peers: {} }
   const pairs = await Promise.all(Object.keys(endpoints).map(async name =>
-    [name, await probe(name, result, signal, request, progress)]))
+    [name, await probe(name, result, versions, signal, request, progress)]))
   const states = pairs.map(([, peer]) => peer.status)
   const status = states.includes('conflict') ? 'conflict' :
     states.every(s => s === 'confirmed') ? 'confirmed' : 'incomplete'

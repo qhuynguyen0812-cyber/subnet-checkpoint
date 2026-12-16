@@ -99,7 +99,7 @@ export function storageKeys(netuid) {
 }
 
 export function checkRuntime(version) {
-  check(version?.specName === 'node-subtensor' && [498, 502].includes(version.specVersion),
+  check(version?.specName === 'node-subtensor' && [498, 502, 507].includes(version.specVersion),
     'Unrecognized runtime. Check the storage layout before decoding.')
 }
 
@@ -144,9 +144,14 @@ export function replay(ticket) {
     check(n >= required, 'Height exceeds recorded finality.')
     return {head, n}
   }
+  // A runtime upgrade may separate parent and child. One block has one runtime.
+  const versions = new Map()
   function state(service, block) {
     const version = rpc(service, 'state_getRuntimeVersion', [block])
     checkRuntime(version)
+    check(!versions.has(block) || versions.get(block) === version.specVersion,
+      'Two runtime versions recorded for the same block.')
+    versions.set(block, version.specVersion)
     const groups = rpc(service, 'state_queryStorageAt', [keys, block])
     const snapshot = decodeState(version, groups, keys, block)
     check(snapshot.values[0] === true, 'Subnet existence is unconfirmed.')
@@ -192,7 +197,7 @@ export function replay(ticket) {
   }
   check(providers.every(k => counts[k] === queues[k].length), 'Recording has unused responses.')
   check(same(result, saved), 'The reported outcome differs from the recorded responses.')
-  return {result, steps, counts}
+  return {result, steps, counts, versions}
 }
 
 // Join only this published case. The event summary was decoded separately by

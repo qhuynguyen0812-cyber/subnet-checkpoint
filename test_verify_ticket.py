@@ -34,6 +34,44 @@ class ConfirmBoundary(unittest.TestCase):
             self.assertEqual(peer["requests"], 10)
             self.assertEqual(peer["after"]["raw"], "0x00")
 
+    def test_known_runtime_mismatch_at_the_same_hash_is_a_conflict(self):
+        original = chain_rpc(["0x01", "0x00", "0x00"])
+        for peers in [("archive",), SERVICES]:
+            def fresh(name, method, args):
+                reply = original(name, method, args)
+                if name in peers and method == "state_getRuntimeVersion" and args == [digest(11)]:
+                    reply["specVersion"] = 502
+                return reply
+
+            report = verify(small(), fresh)
+            self.assertEqual(report["status"], "conflict")
+            for name in peers:
+                result = report["peers"][name]
+                self.assertEqual((result["reason"], result["side"]), ("runtime_version", "after"))
+                self.assertEqual(result["expected_runtime"], ["node-subtensor", 498])
+                self.assertEqual(result["after"]["runtime"], ["node-subtensor", 502])
+
+    def test_runtime_can_upgrade_between_parent_and_child(self):
+        original = chain_rpc(["0x01", "0x00", "0x00"])
+
+        def upgrade(name, method, args):
+            reply = original(name, method, args)
+            if method == "state_getRuntimeVersion" and args == [digest(11)]:
+                reply["specVersion"] = 502
+            return reply
+
+        saved = capture(46, FIELD, 10, 12, upgrade)
+        self.assertEqual(verify(saved, upgrade)["status"], "confirmed")
+        self.assertEqual(verify(saved, original)["status"], "conflict")
+
+    def test_search_probe_and_later_recording_must_agree_on_runtime(self):
+        saved = small()
+        first = next(row for row in saved["responses"]["archive"]
+                     if row[0] == "state_getRuntimeVersion" and row[1] == [digest(10)])
+        first[2]["specVersion"] = 502
+        with self.assertRaisesRegex(ValueError, "runtime"):
+            verify(saved, never)
+
     def test_consistent_recording_can_be_wrong(self):
         # The entire recording is internally consistent. Neither live service
         # agrees with the stored value reported for its child.

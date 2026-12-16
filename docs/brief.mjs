@@ -29,11 +29,13 @@ function peerLine(name, peer, r) {
   let detail = ''
   if (conflict && point && peer.reason === 'Different stored value')
     detail = ' (expected ' + (point.raw ?? 'absent') + ', saw ' + (observed.raw ?? 'absent') + ')'
+  if (conflict && point && peer.reason === 'Different runtime version')
+    detail = ' (expected ' + peer.expected_runtime[1] + ', saw ' + observed.runtime[1] + ')'
   if (conflict && point && peer.reason === 'Different block hash') detail = ' (saw ' + observed.hash + ')'
   return name + ' ' + peer.status + block + ' — ' + peer.reason + detail
 }
 
-export function brief({result:r, counts}, check = null) {
+export function brief({result:r, counts, versions}, check = null) {
   const located = r.status === 'located'
   if (check && (!located || !matches(r, check))) throw Error('The comparison belongs to another search.')
   let state = located ? 'replay' : 'inconclusive'
@@ -52,6 +54,7 @@ export function brief({result:r, counts}, check = null) {
     'Range ' + r.range.join(' to ') + ' · ' + r.archive_probes.length + ' sampled heights',
     'Replies from Opentensor ' + counts.archive + ' / OnFinality ' + counts.onfinality,
     located ? 'One adjacent change. Other changes may exist.' : 'Equal endpoints. Only Opentensor was sampled.',
+    'Runtime versions by block: ' + points.map(p => versions.get(p.hash)).join(' → '),
     ...points.map(reading), '',
     'NETWORK CHECK'
   ]

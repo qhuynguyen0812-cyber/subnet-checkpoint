@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 from checkpoint import FINNEY, block_hash, call, decode, identify, read_storage, storage_keys
-from ticket import LIMIT, SERVICES, canonical, record_calls, replay, replay_calls, unique_object
+from ticket import LIMIT, SERVICES, canonical, record_calls, replay_pinned, replay_calls, unique_object
 
 
 FORMAT = "subnet-checkpoint/impact-1"
@@ -14,17 +14,17 @@ MAX_CONTROLS = 15
 
 
 def scope(ticket, controls):
-    saved = replay(ticket)
+    saved, versions = replay_pinned(ticket)
     if saved["status"] != "located":
         raise ValueError("A ticket with an adjacent change is required")
     if (type(controls) is not list or not 1 <= len(controls) <= MAX_CONTROLS
             or any(type(n) is not int or not 0 <= n <= 65535 for n in controls)
             or len(set(controls)) != len(controls) or saved["netuid"] in controls):
         raise ValueError("Choose 1 to 15 distinct comparison subnets other than the reported subnet")
-    return saved
+    return saved, versions
 
 
-def inspect(saved, controls, rpc):
+def inspect(saved, versions, controls, rpc):
     ids = [saved["netuid"], *controls]
     field = saved["field"]
     keys = {key: (n, name) for n in ids for key, name in storage_keys(n).items()
@@ -49,6 +49,8 @@ def inspect(saved, controls, rpc):
                         block_hash(header["parentHash"]) != saved["before"]["hash"]):
                     raise ValueError(f"{service}: broken parent link")
             runtime, raw = read_storage(service, digest, keys, rpc)
+            if runtime != versions[digest]:
+                raise ValueError(f"{service}: ticket runtime contradicted at {height}")
             values = {}
             for key, (n, name) in keys.items():
                 value = decode(name, raw[key])
@@ -77,8 +79,8 @@ def inspect(saved, controls, rpc):
 
 
 def capture(ticket, controls, rpc=call):
-    saved = scope(ticket, controls)
-    report, responses = record_calls(lambda read: inspect(saved, controls, read), rpc)
+    saved, versions = scope(ticket, controls)
+    report, responses = record_calls(lambda read: inspect(saved, versions, controls, read), rpc)
     return dict(format=FORMAT, ticket=ticket, controls=controls, report=report, responses=responses)
 
 
@@ -86,8 +88,8 @@ def replay_impact(bundle):
     if bundle["format"] != FORMAT:
         raise ValueError("Expected an impact-1 recording")
     controls = bundle["controls"]
-    saved = scope(bundle["ticket"], controls)
-    report = replay_calls(lambda read: inspect(saved, controls, read), bundle["responses"])
+    saved, versions = scope(bundle["ticket"], controls)
+    report = replay_calls(lambda read: inspect(saved, versions, controls, read), bundle["responses"])
     if canonical(report) != canonical(bundle["report"]):
         raise ValueError("Recorded comparison disagrees with replay")
     return report

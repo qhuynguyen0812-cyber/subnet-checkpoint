@@ -31,6 +31,8 @@ Extrinsic 12 turned the setting off. Event 199 recorded the change and event 202
 
 ## Try it
 
+[Reproduce the runtime 507 compatibility check](#check-a-finney-runtime) · [See both subnet samples](layout-507.json)
+
 [Replay the subnet 46 ticket in your browser](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html). Step through the search from 501 blocks to one adjacent pair. Select **Try an altered copy** to break the recorded parent link, then restore the original. **Open ticket** reads JSON on this device. Once loaded, the page needs no network for local files. A replay establishes internal consistency only. Choose **Check both archives** to compare both blocks with fresh data. For the command line, expand **Verify with Python**.
 
 ### Hand the case to the next operator
@@ -47,7 +49,7 @@ A downloaded note is unsigned and can be edited. Use the hashes to compare indep
 
 **Check both archives** starts up to 20 read-only requests to Opentensor and OnFinality. Each service sees your IP, block queries and subnet storage keys. The browser reconstructs the requests locally and sends no ticket, filename, wallet or key. There is no automatic retry. Changing tickets or starting the altered-copy exercise clears the result.
 
-* **Match on both** means both services returned the expected block hashes, parent link and stored bytes for this setting on a supported Finney runtime. It covers two heights. It cannot prove the entire history or authenticate the separate call record.
+* **Match on both** means both services returned the expected block hashes, parent link and stored bytes for this setting with the recorded Finney runtime at each block. It covers two heights. It cannot prove the entire history or authenticate the separate call record.
 * **Conflict** identifies a disagreement and takes priority over an unavailable peer. Check the raw bytes and hashes in **Inspect the live comparison** before acting.
 * **Incomplete** means at least one source could not confirm the change. Archive retention, browser access, timeouts or an unknown runtime can cause this. Keep the offline replay separate and try the Python check below.
 
@@ -108,7 +110,7 @@ The command first replays the whole ticket offline. If the recording is invalid 
 | Exit | JSON status | Operator action |
 | --- | --- | --- |
 | 0 | `confirmed` | Both archives corroborate the reported setting at both blocks. Inspect the call separately if you need a cause. |
-| 1 | `conflict` | Inspect the named service, side and reason. A conflict takes priority if the other service is unavailable. |
+| 1 | `conflict` | Inspect the named service, side and reason. A different supported runtime at the same hash also raises a conflict. A conflict takes priority if the other service is unavailable. |
 | 2 | `incomplete` | Check for lag, missing history, an unexpected network or a decoder error. Retry before relying on the claim. |
 | 2 | `invalid` or `no_boundary` | Request a valid ticket or a range with different endpoints. |
 
@@ -202,7 +204,7 @@ This optional check retrieves the block body, raw events and parent runtime meta
 
 The common height is the lower of the two finalized heads. Each peer must identify the same hash at that height before a storage query is made. The tool checks the runtime version at that hash, checks the returned block and key set, then decodes four SCALE values from `SubtensorModule`. A JSON `null` means the provider returned no explicit storage entry. A runtime-defined default can still apply.
 
-An `agreed` result records agreement between the queried endpoints. It relies on those endpoints for finality and state, and does not verify a consensus or state-trie proof. The decoder supports Finney runtime versions 498 and 502 for these four maps. A new layout requires a decoder review. [Subtensor storage declarations](https://github.com/RaoFoundation/subtensor/blob/91ecc5cc1ee943ff2c783c0cca64ef49795f0ad8/pallets/subtensor/src/lib.rs)
+An `agreed` result records agreement between the queried endpoints. It relies on those endpoints for finality and state, and does not verify a consensus or state-trie proof. The decoder supports Finney runtime versions 498, 502 and 507 for these four maps. A new layout requires a decoder review. [Subtensor storage declarations](https://github.com/RaoFoundation/subtensor/blob/91ecc5cc1ee943ff2c783c0cca64ef49795f0ad8/pallets/subtensor/src/lib.rs)
 
 ## Intended use
 
@@ -219,3 +221,22 @@ A subnet maintainer can attach a receipt to a support ticket when a miner and va
 To recheck a receipt against the live services, run `python recheck_receipt.py finney-1.json`. Each service is queried independently. At height 9,701,103 Finney had already discarded the state (RPC 4003), while OnFinality still returned the four original values. The [two raw RPC responses](pinned-recheck-9701103.json) can be replayed in the test suite. A dashboard can distinguish a conflict (exit 1) from incomplete coverage (exit 2); both services matching returns 0.
 
 The CLI, receipt comparison, recheck, tests and demo were developed during the December 2026 build window for the Bittensor Global Hackathon. Built with OpenAI Codex. Project owner: Quang Huy.
+
+## Check a Finney runtime
+
+At [block 9,731,674](layout-507.json), Opentensor and OnFinality returned identical runtime 507 metadata. The independent SCALE decoder and the built-in reader agreed on four fields for both subnets. Subnet 1 had a stored weight-setting rate limit of 100. Subnet 46 had no explicit entry for that limit. The tool preserves that distinction.
+
+The optional audit below needs Python 3.10+ and two extra packages. Run it in a virtual environment. The usual reader and offline tests still use the standard library.
+
+```sh
+python -m pip install scalecodec==1.3.0 xxhash==3.5.0
+python audit_layout.py 9731674 1
+python audit_layout.py 9731674 46
+python checkpoint.py 46 --left archive --height 9731674
+```
+
+Compare the first two reports with the corresponding entries in [layout-507.json](layout-507.json). Each audit checks finality and metadata on both archives, reconstructs the four keys from the V14 declarations and reads the values individually with `state_getStorage`. The last command requests the same values in a batch. Both paths trust the RPC providers. Archive retention can change.
+
+For another height, repeat the audit before changing the Python and browser lists of supported runtimes. A passing audit never enables a new runtime by itself. Only these four storage maps are covered. Review any changed layout or semantics separately.
+
+A runtime upgrade between blocks is valid. Two different versions reported for **the same block hash** are inconsistent. Replay rejects that recording. A fresh check reporting a different supported version marks a conflict even when the bytes match. An unsupported version leaves the check incomplete.

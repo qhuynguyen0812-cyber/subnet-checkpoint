@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 
 from checkpoint import FINNEY, block_hash, call, identify, read_state, storage_keys
-from ticket import LIMIT, SERVICES, replay, unique_object
+from ticket import LIMIT, SERVICES, replay_pinned, unique_object
 
 
 ERRORS = (ValueError, KeyError, TypeError, OSError, AttributeError, IndexError,
@@ -17,7 +17,7 @@ CODES = {"confirmed": 0, "conflict": 1, "incomplete": 2, "invalid": 2, "no_bound
 
 def verify(ticket, rpc=call):
     # Reject any broken recording before using even a block height from it.
-    saved = replay(ticket)
+    saved, versions = replay_pinned(ticket)
     info = {"netuid": saved["netuid"], "field": saved["field"], "range": saved["range"]}
     if saved["status"] != "located":
         return dict(info, status="no_boundary", peers={})
@@ -58,6 +58,9 @@ def verify(ticket, rpc=call):
                         return dict(out, status="conflict", side=side, reason="parent_link")
                 state = read_state(service, digest, keys, read)
                 out[side].update(raw=state["raw"][target], runtime=state["runtime"])
+                if state["runtime"] != versions[digest]:
+                    return dict(out, status="conflict", side=side, reason="runtime_version",
+                                expected_runtime=versions[digest])
                 if state["values"]["NetworksAdded"] is not True:
                     return dict(out, status="conflict", side=side, reason="subnet_absent")
                 if state["raw"][target] != expected["raw"]:

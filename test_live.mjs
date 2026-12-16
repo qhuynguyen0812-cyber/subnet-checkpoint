@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
+import { brief } from './docs/brief.mjs'
+import { replay } from './docs/replay.mjs'
 import { compareArchives } from './docs/live.mjs'
 
 const saved = JSON.parse(readFileSync('docs/sn46-ticket.json', 'utf8'))
@@ -112,4 +114,46 @@ test('cancel before starting', async () => {
   const data = await compareArchives(saved,{request, signal:AbortSignal.abort()})
   assert.equal(data.status, 'incomplete')
   assert.equal(log.length, 0)
+})
+
+test('supported runtime differing at the same hash holds the handoff', async () => {
+  for (const both of [false, true]) {
+    const {request} = service((name, id, body) => {
+      if ((both || name === 'archive') && id === 9) body.result.specVersion = 502
+    })
+    const report = await compareArchives(saved, {request})
+    assert.equal(report.status, 'conflict')
+    assert.equal(report.peers.archive.side, 'after')
+    assert.equal(report.peers.onfinality.status, both ? 'conflict' : 'confirmed')
+    const note = brief(replay(saved), report)
+    assert.equal(note.state, 'conflict')
+    assert.match(note.text, /expected 498, saw 502/)
+  }
+})
+
+test('a repeated read at the same hash cannot silently change runtimes', async () => {
+  const t = structuredClone(saved)
+  const row = t.responses.archive.find(([method, args]) =>
+    method === 'state_getRuntimeVersion' && args[0] === t.observation.before.hash)
+  row[2].specVersion = 502
+  const {request, log} = service()
+  await assert.rejects(compareArchives(t, {request}), /runtime/)
+  assert.equal(log.length, 0)
+})
+
+test('different blocks may legitimately straddle a runtime upgrade', async () => {
+  const t = structuredClone(saved)
+  for (const rows of Object.values(t.responses)) {
+    for (const [method, args, value] of rows) {
+      if (method === 'state_getRuntimeVersion' && args[0] === t.observation.after.hash)
+        value.specVersion = 502
+    }
+  }
+  const {request} = service((name, id, body) => {
+    if (id === 9) body.result.specVersion = 502
+  })
+  const report = await compareArchives(t, {request})
+  assert.equal(report.status, 'confirmed')
+  assert.match(brief(replay(t), report).text, /Runtime versions by block: 498 → 502/)
+  assert.equal((await compareArchives(t, service())).status, 'conflict')
 })

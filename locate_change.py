@@ -18,6 +18,8 @@ def locate(netuid, field, start, end, rpc=call):
     keys = storage_keys(netuid)
     key = next(k for k, name in keys.items() if name == field)
     probes = []
+    versions = {}
+
 
     def sample(height):
         try:
@@ -27,6 +29,7 @@ def locate(netuid, field, start, end, rpc=call):
                 raise ValueError("Subnet existence could not be confirmed")
         except (ValueError, OSError, TypeError, KeyError) as error:
             raise ValueError(f"Archive could not read block {height}: {error}") from error
+        versions[digest] = state["runtime"]
         observation = {"height": height, "hash": digest, "raw": state["raw"][key],
                        "value": state["values"][field]}
         probes.append(observation)
@@ -50,6 +53,8 @@ def locate(netuid, field, start, end, rpc=call):
         if receipt["status"] != "agreed":
             raise ValueError(f"Independent check at block {height}: {receipt['status']}")
         state = receipt["peers"][0]["state"]
+        if state["runtime"] != versions[observation["hash"]]:
+            raise ValueError(f"Recorded runtime changed on replay at block {height}")
         if receipt["hashes"][0] != observation["hash"] or state["raw"][key] != observation["raw"]:
             raise ValueError(f"Archive observation changed on replay at block {height}")
 

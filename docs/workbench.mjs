@@ -1,7 +1,7 @@
-import { LIMIT, parseTicket, replay, matchesPublishedCall } from './replay.mjs?v=pair1'
-import { compareArchives } from './live.mjs?v=pair1'
+import { LIMIT, parseTicket, replay, matchesPublishedCall } from './replay.mjs?v=runtime507'
+import { compareArchives } from './live.mjs?v=runtime507'
 
-import { brief } from './brief.mjs?v=brief1'
+import { brief } from './brief.mjs?v=runtime507'
 
 const el = id => document.getElementById(id)
 const put = (id, value) => { el(id).textContent = value }
@@ -203,6 +203,8 @@ function show(data, source) {
   if (found) {
     add(checks, 'li', counts.onfinality + ' OnFinality responses')
     add(checks, 'li', 'Both hashes, all four storage keys and parent link')
+    const versions = [data.result.before, data.result.after].map(p => data.versions.get(p.hash))
+    add(checks, 'li', 'Recorded runtime versions by block: ' + versions.join(' → '))
   }
   add(checks, 'li', 'Recomputed search matches the ticket')
   const example = source === 'Example / sn46-ticket.json'
