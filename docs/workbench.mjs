@@ -1,7 +1,8 @@
-import { LIMIT, parseTicket, replay, matchesPublishedCall } from './replay.mjs?v=runtime507'
-import { compareArchives } from './live.mjs?v=runtime507'
+import { capture, plan, TIMEOUT } from './capture.mjs?v=capture1'
+import { LIMIT, parseTicket, replay, matchesPublishedCall } from './replay.mjs?v=capture1'
+import { compareArchives } from './live.mjs?v=capture1'
 
-import { brief } from './brief.mjs?v=runtime507'
+import { brief } from './brief.mjs?v=capture1'
 
 const el = id => document.getElementById(id)
 const put = (id, value) => { el(id).textContent = value }
@@ -55,10 +56,13 @@ function showNote(check) {
 }
 el('download').onclick = () => {
   if (!note || active || !current) return
+  saveFile(note.text, 'text/plain;charset=utf-8', note.filename)
+}
+function saveFile(text, type, filename) {
   const link = document.createElement('a')
-  const url = URL.createObjectURL(new Blob([note.text], {type:'text/plain;charset=utf-8'}))
+  const url = URL.createObjectURL(new Blob([text], {type}))
   link.href = url
-  link.download = note.filename
+  link.download = filename
   document.body.append(link)
   link.click()
   link.remove()
@@ -232,6 +236,7 @@ function show(data, source) {
 }
 
 function stop(reason, demo = false) {
+  el('saveTicket').hidden = true
   clearLive()
   current = null
   el('fresh').hidden = true
@@ -246,6 +251,7 @@ function evaluate(ticket, source, demo = false) {
   catch (e) { stop(e instanceof TypeError ? 'Malformed or incomplete ticket.' : e.message, demo) }
 }
 async function load(file) {
+  resetRecording()
   clearLive()
   el('fresh').hidden = true
   const id = ++revision
@@ -284,5 +290,149 @@ el('break').onclick = () => {
   evaluate(copy, 'Simulation', true)
   el('restore').focus()
 }
-el('restore').onclick = () => { evaluate(original.ticket, original.source); el('break').focus() }
+el('restore').onclick = () => {
+  evaluate(original.ticket, original.source)
+  if (download && current && original.ticket === download.ticket) {
+    download.data = current
+    el('saveTicket').hidden = false
+  }
+  el('break').focus()
+}
+
+// Captures can only begin here. A file or fragment must never start a read.
+let recording, recordingTimer, download
+function readForm() {
+  function integer(id) {
+    const text = el(id).value.trim()
+    return /^[0-9]+$/.test(text) ? Number(text) : NaN
+  }
+  return {netuid:integer('netuid'), field:el('setting').value,
+    range:[integer('startBlock'), integer('endBlock')]}
+}
+function describe() {
+  const spec = readForm()
+  const estimate = el('estimate')
+  try {
+    const {maximum} = plan(spec)
+    estimate.removeAttribute('data-invalid')
+    put('estimate', fmt(spec.range[1] - spec.range[0] + 1) + ' blocks · up to ' + maximum + ' read requests')
+    put('recordCommand', ['python', 'ticket.py', 'capture', spec.netuid, spec.field, ...spec.range, '> investigation.json'].join(' '))
+    el('fallback').hidden = false
+    return spec
+  } catch (error) {
+    estimate.dataset.invalid = 'true'
+    put('estimate', error.message)
+    el('fallback').hidden = true
+    put('recordCommand', '')
+  }
+}
+function resetRecording() {
+  clearTimeout(recordingTimer)
+  recording?.abort()
+  recording = download = null
+  el('saveTicket').hidden = true
+  el('recordStatus').removeAttribute('data-invalid')
+  put('recordStatus', '')
+  el('controls').disabled = el('preset').disabled = false
+  el('meter').hidden = el('cancel').hidden = true
+  el('record').hidden = false
+}
+function invalidate() {
+  ++revision
+  clearLive()
+  current = original = null
+  el('report').hidden = el('fresh').hidden = el('error').hidden = true
+}
+function change() {
+  if (recording || download || current || original) {
+    invalidate()
+    put('source','Run the new search or open a ticket.')
+  }
+  resetRecording()
+  describe()
+}
+el('controls').oninput = change
+el('preset').onclick = () => { el('search').reset(); change(); el('netuid').focus() }
+function toggleCapture(open) {
+  el('capture').hidden = !open
+  el('newTicket').setAttribute('aria-expanded', String(open))
+  put('newTicket', open ? 'Close search' : 'New ticket')
+  if (open) describe()
+}
+el('newTicket').onclick = () => {
+  if (recording) el('cancel').click()
+  toggleCapture(el('capture').hidden)
+  if (!el('capture').hidden) el('netuid').focus()
+}
+el('cancel').onclick = () => {
+  if (!recording) return
+  invalidate()
+  resetRecording()
+  put('source', 'No ticket saved')
+  put('recordStatus', 'Stopped. Partial replies were discarded.')
+  el('record').focus()
+}
+el('saveTicket').onclick = () => {
+  if (!download || !current || current !== download.data || original?.ticket !== download.ticket || recording) return
+  saveFile(download.text, 'application/json', download.filename)
+}
+el('search').onsubmit = async event => {
+  event.preventDefault()
+  if (recording || el('capture').hidden) return
+  const spec = describe()
+  if (!spec) {
+    el('recordStatus').dataset.invalid = 'true'
+    put('recordStatus', el('estimate').textContent)
+    return
+  }
+  invalidate()
+  resetRecording()
+  const run = recording = new AbortController()
+  const meter = el('meter')
+  meter.max = plan(spec).maximum
+  meter.value = 0
+  meter.hidden = el('cancel').hidden = false
+  el('record').hidden = el('controls').disabled = el('preset').disabled = true
+  el('cancel').focus()
+  put('source', 'Capturing a new ticket…')
+  put('recordStatus', 'Checking Finney finality…')
+  recordingTimer = setTimeout(() => run.abort(), TIMEOUT)
+  try {
+    const saved = await capture(spec, {signal: run.signal, progress({count, provider, method}) {
+      if (recording !== run) return
+      meter.value = count
+      const phase = method === 'state_queryStorageAt' ? 'Read storage' : 'Checking blocks'
+      put('recordStatus', phase + ' · ' + provider + ' · ' + count + (count === 1 ? ' reply' : ' replies'))
+    }})
+    if (recording !== run) return
+    run.signal.throwIfAborted()
+    const replies = meter.value
+    resetRecording()
+    const source = 'Captured here · ' + fmt(replies) + ' replies · ' + new Date().toISOString().slice(11,19) + ' UTC'
+    show(saved.data, source)
+    original = {ticket:saved.ticket, source}
+    download = saved
+    el('saveTicket').hidden = false
+    const r = saved.data.result
+    put('recordStatus', (r.status === 'located'
+      ? 'Both archives agree. ' + label(r.before.value) + ' → ' + label(r.after.value) +
+        ' at block ' + fmt(r.after.height) + '.'
+      : 'Matching endpoints. Changes inside the range remain possible. Only Opentensor was queried.') +
+      ' Replay passed. Save the JSON to share this recording.')
+    el('saveTicket').focus({preventScroll:true})
+    el('recordStatus').scrollIntoView({block:'nearest'})
+    el('saveTicket').scrollIntoView({block:'nearest'})
+  } catch (error) {
+    if (recording !== run) return
+    const timedOut = run.signal.aborted
+    resetRecording()
+    el('recordStatus').dataset.invalid = 'true'
+    put('source', 'No ticket saved')
+    put('recordStatus', timedOut ? 'Timed out after 90 seconds. Try a smaller range or the Python command.' :
+      'Search stopped. ' + (error instanceof TypeError ? 'The archive response was incomplete.' : error.message))
+    el('record').focus()
+  }
+}
+if (location.hash === '#capture') toggleCapture(true)
+
 load()

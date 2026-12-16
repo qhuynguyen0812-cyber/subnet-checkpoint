@@ -8,6 +8,12 @@ A miner reports that subnet 1 has one weight-setting interval. A validator sees 
 
 [Replay the recorded subnet 46 case](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html). Commit/reveal changed from enabled to disabled at block 9,650,157. Choose **Try an altered copy**, read the parent-link error and restore the original. The replay can detect this inconsistency even after an archive stops serving historical state. Choose **Check both archives** to compare the two blocks directly with Opentensor and OnFinality. The panel separates a disagreement from an unavailable source. The Python verifier can repeat the check independently.
 
+## Start with a report, leave with evidence
+
+A second operator can now [create a ticket in the browser](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html#capture) using just a subnet, a setting and two finalized heights. For a short live test, set the start to **9650156** and the end to **9650157**. Choose **Start search**, then **Save ticket JSON**. Reopen the file offline or give it to a teammate running Python.
+
+The [browser recording](docs/sn46-browser.json) took 35 archive reads. Python independently replayed both provider queues and reproduced the same two block hashes as the [501-block search](docs/sn46-ticket.json). If both endpoints match, the tool reports an inconclusive result. A timeout or disagreement produces no ticket.
+
 ## What a reviewer can reproduce
 
 Run `python -m unittest -v` for the offline checks. Then run `python checkpoint.py 1` for the current state. To see what happens when historical coverage differs, run `python recheck_receipt.py finney-1.json`. The [recorded recheck](pinned-recheck-9701103.json) shows one provider had discarded the state and the other still served it. Future availability depends on each provider's retention policy.

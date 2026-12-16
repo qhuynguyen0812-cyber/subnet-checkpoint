@@ -1,8 +1,8 @@
 // Read only the boundary reconstructed by replay(). No URL, method, key or
 // header comes from a file. The caller must request this check explicitly.
-import { replay, genesis, hash, height, storageKeys, decodeState, fieldIndex, checkRuntime } from './replay.mjs?v=runtime507'
+import { replay, genesis, hash, height, storageKeys, decodeState, fieldIndex, checkRuntime } from './replay.mjs?v=capture1'
 
-const endpoints = Object.freeze({
+export const endpoints = Object.freeze({
   archive: 'https://archive.chain.opentensor.ai',
   onfinality: 'https://bittensor-finney.api.onfinality.io/public'
 })

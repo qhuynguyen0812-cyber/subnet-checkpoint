@@ -117,6 +117,76 @@ export function decodeState(version, groups, keys, block) {
   return {runtime: version.specVersion, raw, values}
 }
 
+// One deterministic list of reads drives online capture and offline replay.
+// Only the driver decides where responses come from. No file selects a service.
+export function* search({netuid, field, range}) {
+  const [start, end] = range
+  const target = fieldIndex(field)
+  check([netuid, start, end].every(Number.isSafeInteger) && netuid >= 0 && netuid <= 65535 &&
+    start >= 0 && start < end && target > 0, 'Invalid subnet, setting or range.')
+  const keys = storageKeys(netuid)
+  function* identify(service, required) {
+    check((yield [service, 'chain_getBlockHash', [0]]) === genesis, 'Wrong Finney genesis.')
+    const head = hash(yield [service, 'chain_getFinalizedHead', []])
+    const n = height(yield [service, 'chain_getHeader', [head]])
+    check(n >= required, 'Height exceeds recorded finality.')
+    return {head, n}
+  }
+  // A runtime upgrade may separate parent and child. One block has one runtime.
+  const versions = new Map()
+  function* state(service, block) {
+    const version = yield [service, 'state_getRuntimeVersion', [block]]
+    checkRuntime(version)
+    check(!versions.has(block) || versions.get(block) === version.specVersion,
+      'Two runtime versions recorded for the same block.')
+    versions.set(block, version.specVersion)
+    const groups = yield [service, 'state_queryStorageAt', [keys, block]]
+    const snapshot = decodeState(version, groups, keys, block)
+    check(snapshot.values[0] === true, 'Subnet existence is unconfirmed.')
+    return snapshot
+  }
+  const probes = []
+  function* sample(n) {
+    const block = hash(yield ['archive', 'chain_getBlockHash', [n]])
+    const data = yield* state('archive', block)
+    const obs = {height: n, hash: block, raw: data.raw[target], value: data.values[target]}
+    probes.push(obs)
+    return obs
+  }
+  yield* identify('archive', end)
+  let left = yield* sample(start), right = yield* sample(end)
+  const result = {netuid, field, range, archive_probes: probes, status: 'equal_endpoints'}
+  const steps = [{left, right}]
+  if (left.raw !== right.raw) {
+    while (right.height - left.height > 1) {
+      const mid = yield* sample(left.height + Math.floor((right.height - left.height) / 2))
+      if (mid.raw === left.raw) left = mid
+      else right = mid
+      steps.push({left, right, mid})
+    }
+    for (const point of [left, right]) {
+      const pair = []
+      for (const service of providers) {
+        const {head, n} = yield* identify(service, point.height)
+        const digest = point.height === n ? head : hash(yield [service, 'chain_getBlockHash', [point.height]])
+        check(digest === point.hash, 'Provider hash mismatch at block ' + point.height + '.')
+        pair.push(yield* state(service, digest))
+      }
+      check(same(pair[0], pair[1]) && pair[0].raw[target] === point.raw,
+        'Storage disagreement at block ' + point.height + '.')
+    }
+    const links = {}
+    for (const provider of providers) {
+      const header = yield [provider, 'chain_getHeader', [right.hash]]
+      check(height(header) === right.height && header.parentHash === left.hash,
+        'Broken parent link in the ' + provider + ' recording.')
+      links[provider] = header.parentHash
+    }
+    Object.assign(result, {status: 'located', before: left, after: right, child_parent_hashes: links})
+  }
+  return {result, steps, versions}
+}
+
 export function replay(ticket) {
   const queues = ticket?.responses
   check(ticket?.format === 'subnet-checkpoint/ticket-1' && queues &&
@@ -125,11 +195,6 @@ export function replay(ticket) {
   const saved = ticket.observation
   check(Array.isArray(saved?.range) && saved.range.length === 2, 'Missing search range.')
   const { netuid, field, range } = saved
-  const [start, end] = range
-  const target = fieldIndex(field)
-  check([netuid, start, end].every(Number.isSafeInteger) && netuid >= 0 && netuid <= 65535 &&
-    start >= 0 && start < end && target > 0, 'Invalid subnet, setting or range.')
-  const keys = storageKeys(netuid)
   const counts = {archive: 0, onfinality: 0}
   function rpc(service, method, args) {
     const row = queues[service][counts[service]++]
@@ -137,64 +202,10 @@ export function replay(ticket) {
       service + ' request ' + counts[service] + ' does not match ' + method + '.')
     return row[2]
   }
-  function identify(service, required) {
-    check(rpc(service, 'chain_getBlockHash', [0]) === genesis, 'Wrong Finney genesis.')
-    const head = hash(rpc(service, 'chain_getFinalizedHead', []))
-    const n = height(rpc(service, 'chain_getHeader', [head]))
-    check(n >= required, 'Height exceeds recorded finality.')
-    return {head, n}
-  }
-  // A runtime upgrade may separate parent and child. One block has one runtime.
-  const versions = new Map()
-  function state(service, block) {
-    const version = rpc(service, 'state_getRuntimeVersion', [block])
-    checkRuntime(version)
-    check(!versions.has(block) || versions.get(block) === version.specVersion,
-      'Two runtime versions recorded for the same block.')
-    versions.set(block, version.specVersion)
-    const groups = rpc(service, 'state_queryStorageAt', [keys, block])
-    const snapshot = decodeState(version, groups, keys, block)
-    check(snapshot.values[0] === true, 'Subnet existence is unconfirmed.')
-    return snapshot
-  }
-  const probes = []
-  function sample(n) {
-    const block = hash(rpc('archive', 'chain_getBlockHash', [n]))
-    const data = state('archive', block)
-    const obs = {height: n, hash: block, raw: data.raw[target], value: data.values[target]}
-    probes.push(obs)
-    return obs
-  }
-  identify('archive', end)
-  let left = sample(start), right = sample(end)
-  const result = {netuid, field, range, archive_probes: probes, status: 'equal_endpoints'}
-  const steps = [{left, right}]
-  if (left.raw !== right.raw) {
-    while (right.height - left.height > 1) {
-      const mid = sample(left.height + Math.floor((right.height - left.height) / 2))
-      if (mid.raw === left.raw) left = mid
-      else right = mid
-      steps.push({left, right, mid})
-    }
-    for (const point of [left, right]) {
-      const pair = providers.map(service => {
-        const {head, n} = identify(service, point.height)
-        const digest = point.height === n ? head : hash(rpc(service, 'chain_getBlockHash', [point.height]))
-        check(digest === point.hash, 'Provider hash mismatch at block ' + point.height + '.')
-        return state(service, digest)
-      })
-      check(same(pair[0], pair[1]) && pair[0].raw[target] === point.raw,
-        'Storage disagreement at block ' + point.height + '.')
-    }
-    const links = {}
-    for (const provider of providers) {
-      const header = rpc(provider, 'chain_getHeader', [right.hash])
-      check(height(header) === right.height && header.parentHash === left.hash,
-        'Broken parent link in the ' + provider + ' recording.')
-      links[provider] = header.parentHash
-    }
-    Object.assign(result, {status: 'located', before: left, after: right, child_parent_hashes: links})
-  }
+  const operation = search({netuid, field, range})
+  let step = operation.next()
+  while (!step.done) step = operation.next(rpc(...step.value))
+  const {result, steps, versions} = step.value
   check(providers.every(k => counts[k] === queues[k].length), 'Recording has unused responses.')
   check(same(result, saved), 'The reported outcome differs from the recorded responses.')
   return {result, steps, counts, versions}

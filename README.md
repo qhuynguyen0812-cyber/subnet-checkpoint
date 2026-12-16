@@ -35,6 +35,29 @@ Extrinsic 12 turned the setting off. Event 199 recorded the change and event 202
 
 [Replay the subnet 46 ticket in your browser](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html). Step through the search from 501 blocks to one adjacent pair. Select **Try an altered copy** to break the recorded parent link, then restore the original. **Open ticket** reads JSON on this device. Once loaded, the page needs no network for local files. A replay establishes internal consistency only. Choose **Check both archives** to compare both blocks with fresh data. For the command line, expand **Verify with Python**.
 
+### Create a ticket in the browser
+
+1. [Open New ticket](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html#capture). Choose a Finney subnet and one of three settings. Enter the first and last finalized heights you want to compare.
+2. Select **Start search**. Opentensor samples the interval. If the endpoints differ, the search narrows it to one adjacent change. Then both services check the two blocks, storage values, runtime versions and parent link.
+3. Choose **Save ticket JSON**, then **Open ticket** to review it locally. The separate **Save note** button writes a human-readable summary. A teammate can independently replay the JSON in Python.
+
+| Starting evidence | Blocks to enter | Reads in the saved example | Expected observation |
+| --- | --- | --- | --- |
+| Two conflicting reports on subnet 46 | 9649900 to 9650400 | [62](docs/sn46-ticket.json) | 11 sampled heights narrow the interval to one pair |
+| The two heights are already known | 9650156 to 9650157 | [35](docs/sn46-browser.json) | Same parent and child, with commit/reveal switching off |
+
+Replay the short browser recording offline from the repository root.
+
+```sh
+python ticket.py render docs/sn46-browser.json
+```
+
+The browser runs the same search twice, first using public data and then replaying the exact serialized bytes before enabling download. Python implements its own search. The JSON preserves unsigned 64-bit values as full decimal integers. Response queues contain public reads and omit HTTP metadata. Inspect a ticket before sharing it.
+
+**Limits.** The start and end can be at most 65,536 blocks apart. The request ceiling is 83 reads in 90 seconds. Each reply is limited to 128 KiB and the complete ticket to 1 MiB. Requests start only when you choose **Start search**. Providers see your IP, heights and subnet keys. **Stop search** discards partial data. Switching files or editing a parameter clears the previous download.
+
+Matching endpoints leave the interval unresolved. Only Opentensor is queried in that case. Try a narrower range with differing values. Missing historical state, an unsupported runtime, a provider conflict or a broken parent link stops capture. If browser access fails, expand **Run this search with Python**. The sample event trace appears only when both hashes and the setting match the separately decoded case.
+
 ### Hand the case to the next operator
 
 [Preview the operator note](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html#handoff) and select **Save note**. The local text file identifies the subnet and setting, preserves the two hashes and exact bytes, and gives the next reviewer a command to repeat the search. No filename, annotations, raw responses or wallet details are included.
@@ -43,7 +66,7 @@ Extrinsic 12 turned the setting off. Event 199 recorded the change and event 202
 2. Optionally check both archives. The note now gives a UTC timestamp and separate outcomes. A disagreement takes priority over a missing answer. A stored value conflict includes the height and the two readings.
 3. Start another check or switch files. The previous note disappears immediately. Stopping a check returns to a recording-only note. A broken replay produces no note.
 
-A downloaded note is unsigned and can be edited. Use the hashes to compare independent results. A network match covers the two blocks and selected setting only. Run `node --test test_browser.mjs test_live.mjs test_brief.mjs` to exercise the replay, network adapter and handoff without network access.
+A downloaded note is unsigned and can be edited. Use the hashes to compare independent results. A network match covers the two blocks and selected setting only. Run `node --test test_browser.mjs test_live.mjs test_brief.mjs test_capture.mjs` to exercise capture, replay, the network adapter and handoff without network access.
 
 ### Can I trust this recording?
 
