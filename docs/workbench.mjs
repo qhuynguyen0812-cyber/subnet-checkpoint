@@ -72,13 +72,19 @@ for (const netuid of [46, 120]) {
   }).catch(() => {}) // An unavailable event summary never invalidates a ticket.
 }
 
-function setCase(netuid) {
+function setCase(netuid, simulation = false) {
   el('example').setAttribute('aria-pressed', String(netuid === 46))
   el('proxyCase').setAttribute('aria-pressed', String(netuid === 120))
   el('jump').hidden = true
-  const example = netuid || 46
-  el('exampleFile').href = 'sn' + example + '-ticket.json'
-  put('exampleFile', 'Download SN' + example + ' JSON ↓')
+  const link = el('exampleFile')
+  link.hidden = netuid !== 46 && netuid !== 120
+  if (link.hidden) {
+    link.removeAttribute('href')
+    link.textContent = ''
+    return
+  }
+  link.href = 'sn' + netuid + '-ticket.json'
+  link.textContent = (simulation ? 'Download original SN' : 'Download SN') + netuid + ' JSON ↓'
 }
 
 let active, note
@@ -283,7 +289,8 @@ function show(data, source) {
 }
 
 function stop(reason, demo = false) {
-  setCase(null)
+  // The damaged copy is never a download. Keep only the verified example it came from.
+  setCase(demo ? original?.example : null, demo)
   el('saveTicket').hidden = true
   clearLive()
   current = null
@@ -319,7 +326,10 @@ async function load(file, netuid = 46) {
     const ticket = parseTicket(new TextDecoder('utf-8', {fatal:true}).decode(bytes))
     const source = file ? 'Local file · ' + fmt(file.size) + ' bytes' : 'Example / ' + filename
     evaluate(ticket, source)
-    if (current) original = {ticket, source}
+    if (current) {
+      const example = !file && current.result.netuid === netuid ? netuid : null
+      original = {ticket, source, example}
+    }
   } catch (e) {
     if (id === revision) stop(e instanceof TypeError ? 'Could not read the recording. Choose a local UTF-8 ticket.' : e.message)
   } finally {
