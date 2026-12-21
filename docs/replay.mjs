@@ -99,7 +99,7 @@ export function storageKeys(netuid) {
 }
 
 export function checkRuntime(version) {
-  check(version?.specName === 'node-subtensor' && [498, 502, 507].includes(version.specVersion),
+  check(version?.specName === 'node-subtensor' && [498, 502, 507, 508, 509, 600].includes(version.specVersion),
     'Unrecognized runtime. Check the storage layout before decoding.')
 }
 
@@ -148,6 +148,7 @@ export function* search({netuid, field, range}) {
   const probes = []
   function* sample(n) {
     const block = hash(yield ['archive', 'chain_getBlockHash', [n]])
+    check(!versions.has(block), 'Same block hash returned for different heights.')
     const data = yield* state('archive', block)
     const obs = {height: n, hash: block, raw: data.raw[target], value: data.values[target]}
     probes.push(obs)
@@ -211,12 +212,14 @@ export function replay(ticket) {
   return {result, steps, counts, versions}
 }
 
-// Join only the two published cases. The event summary was decoded separately by
+// Join only the published cases. The event summary was decoded separately by
 // verify_sn46_call.py. A ticket by itself contains no execution events.
 export function matchesPublishedCall(r, call) {
-  return r?.status === 'located' && (r.netuid === 46 || r.netuid === 120) &&
+  // The type is the force_proxy_type argument. An explicit null does not
+  // identify the proxy's permission class. A missing field is different.
+  return r?.status === 'located' && [3, 46, 120].includes(r.netuid) &&
     (r.netuid === 46 ? call?.proxy === undefined :
-      call?.proxy?.method === 'Proxy.proxy' && call.proxy.type === 'Owner' &&
+      call?.proxy?.method === 'Proxy.proxy' && call.proxy.type === (r.netuid === 120 ? 'Owner' : null) &&
       call.proxy.result === 'Ok' && Number.isSafeInteger(call.proxy.event_index) &&
       call.event_index < call.proxy.event_index && call.proxy.event_index < call.success_event_index) &&
     r.field === 'CommitRevealWeightsEnabled' &&

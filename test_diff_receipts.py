@@ -51,6 +51,20 @@ class ReceiptComparison(unittest.TestCase):
             self.set_tempo(peer, "0x0000", 0)
         self.assertEqual(diff(self.old, self.new)["changes"]["Tempo"]["before"], 0)
 
+    def test_runtime_change_requires_a_different_block(self):
+        altered = copy.deepcopy(self.old)
+        for report in (altered, self.new):
+            for peer in report["peers"]:
+                peer["state"]["runtime"] = ["node-subtensor", 600]
+        with self.assertRaisesRegex(ValueError, "runtime"):
+            diff(self.old, altered)
+        self.assertEqual(diff(self.old, self.new)["changes"], {})
+
+    def test_decimal_runtime_cannot_masquerade_as_an_integer(self):
+        self.new["peers"][1]["state"]["runtime"][1] = float(self.new["peers"][1]["state"]["runtime"][1])
+        with self.assertRaisesRegex(ValueError, "runtime"):
+            diff(self.old, self.new)
+
     def test_invalid_receipts(self):
         def peer_value(d):
             self.set_tempo(d["peers"][0], "0x6400", 100)

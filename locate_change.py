@@ -20,7 +20,6 @@ def locate(netuid, field, start, end, rpc=call):
     probes = []
     versions = {}
 
-
     def sample(height):
         try:
             digest = block_hash(rpc("archive", "chain_getBlockHash", [height]))
@@ -29,6 +28,9 @@ def locate(netuid, field, start, end, rpc=call):
                 raise ValueError("Subnet existence could not be confirmed")
         except (ValueError, OSError, TypeError, KeyError) as error:
             raise ValueError(f"Archive could not read block {height}: {error}") from error
+        # Each search probe has a different height. A block cannot occur twice.
+        if digest in versions:
+            raise ValueError("Same block hash returned for different heights")
         versions[digest] = state["runtime"]
         observation = {"height": height, "hash": digest, "raw": state["raw"][key],
                        "value": state["values"][field]}

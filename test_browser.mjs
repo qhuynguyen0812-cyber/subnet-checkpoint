@@ -107,7 +107,7 @@ test('runtime 507 matches the scale metadata audit on both subnet samples', () =
     assert.equal(state.runtime, 507)
     assert.deepEqual(state.values.map(v => typeof v === 'bigint' ? Number(v) : v),
       rows.map(r => r.decoded))
-    assert.throws(() => decodeState({...version, specVersion:508}, [{block, changes}], keys, block),
+    assert.throws(() => decodeState({...version, specVersion:601}, [{block, changes}], keys, block),
       /Unrecognized runtime/)
   }
 })
@@ -144,5 +144,96 @@ test('reject an altered SN120 link and a different event source', () => {
   for (const patch of [{height:9650157}, {block_hash:change.block_hash}, {parent_hash:change.parent_hash},
     {event_values:[46,false]}, {args:change.args}]) {
     assert.equal(matchesPublishedCall(other.result,{...proxyChange,...patch}),false)
+  }
+})
+
+const currentCall = JSON.parse(readFileSync('docs/sn3-call.json', 'utf8'))
+const currentTicket = parseTicket(readFileSync('docs/sn3-ticket.json', 'utf8'))
+const currentSearch = replay(currentTicket)
+for (const [runtime, height] of [[508,9740508], [509,9751551], [600,9767012]]) {
+  test('runtime ' + runtime + ' agrees with single-key reads and the metadata decoder', () => {
+    const rows = JSON.parse(readFileSync('layout-' + runtime + '.json', 'utf8'))
+    assert.deepEqual(rows.map(r => r.netuid), [1, 46, 120])
+    for (const r of rows) {
+      const {block, netuid, fields} = r
+      const version = {specName:r.runtime[0], specVersion:r.runtime[1]}
+      const keys = storageKeys(netuid)
+      assert.equal(r.height, height)
+      assert.equal(r.metadata_version, 14)
+      assert.equal(r.key_layout, 'Identity(NetUid(u16))')
+      assert.deepEqual(keys, Object.values(fields).map(f => f.key))
+      const changes = Object.values(fields).map(f => [f.key, f.raw]).reverse()
+      const state = decodeState(version, [{block, changes}], keys, block)
+      assert.equal(state.runtime, runtime)
+      assert.deepEqual(state.values, Object.values(fields).map(f => f.decoded))
+      assert.deepEqual(state.raw, Object.values(fields).map(f => f.raw))
+    }
+  })
+}
+
+test('an unchecked runtime or a foreign spec name stops decoding', () => {
+  const [{block, netuid}] = JSON.parse(readFileSync('layout-600.json','utf8'))
+  const wrong = [510, 599, 601, '600', null, true].map(specVersion => ({specName:'node-subtensor',specVersion}))
+  wrong.push({specName:'other', specVersion:600})
+  for (const version of wrong)
+    assert.throws(() => decodeState(version, null, storageKeys(netuid), block), /Unrecognized runtime/)
+})
+
+test('the third recording spans three runtimes but both changed blocks use 600', () => {
+  const {result, versions, counts} = currentSearch
+  assert.deepEqual([...new Set(versions.values())].sort(), [508,509,600])
+  assert.deepEqual([versions.get(result.before.hash), versions.get(result.after.hash)], [600,600])
+  assert.deepEqual([result.before.height, result.after.height], [9765289,9765290])
+  assert.equal(result.archive_probes.length, 17)
+  assert.equal(versions.size, 17)
+  assert.equal(counts.archive + counts.onfinality, 80)
+  assert.equal(matchesPublishedCall(result, currentCall), true)
+  assert.equal(matchesPublishedCall(result, proxyChange), false)
+  assert.equal(matchesPublishedCall(other.result, currentCall), false)
+})
+
+test('an explicit null proxy type is distinct from Owner or an omitted argument', () => {
+  const {result} = currentSearch
+  const {proxy} = currentCall
+  assert.equal(proxy.type, null)
+  for (const patch of [{type:'Owner'}, {type:undefined}, {type:'Any'}, {result:'Err'},
+    {event_index:346}, {event_index:350}, {event_index:346.5}]) {
+    assert.equal(matchesPublishedCall(result,{...currentCall, proxy:{...proxy,...patch}}),false)
+  }
+  assert.equal(matchesPublishedCall(result,{...currentCall,proxy:undefined}),false)
+  assert.equal(matchesPublishedCall(other.result,{...proxyChange,proxy:{...proxyChange.proxy,type:null}}),false)
+})
+
+test('two different runtimes at the same sampled block are a contradiction', () => {
+  const t = structuredClone(currentTicket)
+  const row = t.responses.archive.find(([m,args]) => m === 'state_getRuntimeVersion' && args[0] === t.observation.after.hash)
+  row[2].specVersion = 509
+  assert.throws(() => replay(t), /Two runtime versions/)
+})
+
+test('sample heights cannot share a block hash', () => {
+  const t = structuredClone(currentTicket)
+  const rows = t.responses.archive.filter(([m,args]) => m === 'chain_getBlockHash' && args[0] > 0)
+  rows[1][2] = rows[0][2]
+  assert.throws(() => replay(t), /different heights/)
+})
+
+test('an upgrade alone is inconclusive and an explicit zero is still different from absence', () => {
+  const text = execFileSync(python, ['-c', [
+    'from ticket import capture',
+    'from test_runtimes import upgraded, FIELD',
+    'import json',
+    "for field,values in [(FIELD,['0x01','0x01']), (FIELD,[None,'0x00']), ('Tempo',[None,'0x0000']),",
+    "                     ('WeightsSetRateLimit',[None,'0x0000000000000000'])]:",
+    '    print(json.dumps(capture(46,field,10,11,upgraded(values,field))))'
+  ].join('\n')], {encoding:'utf8'})
+  const [same, ...changes] = text.trim().split(/\r?\n/).map(line => replay(parseTicket(line)))
+  assert.equal(same.result.status, 'equal_endpoints')
+  assert.equal(same.counts.onfinality, 0)
+  for (const data of [same,...changes]) assert.deepEqual([...data.versions.values()], [509,600])
+  for (const {result} of changes) {
+    assert.equal(result.status, 'located')
+    assert.equal(result.before.value, null)
+    assert.equal(result.after.value, result.field === 'CommitRevealWeightsEnabled' ? false : 0)
   }
 })

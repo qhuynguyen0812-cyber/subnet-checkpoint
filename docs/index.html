@@ -25,11 +25,16 @@
 </style>
 <main><h1>Subnet Checkpoint</h1>
 <section class="start"><p>What if a miner sees commit/reveal on and a validator sees it off? On subnet 46, both readings are correct just one block apart. Replay the search, then choose <strong>Check both archives</strong> to compare those two blocks with fresh data. To investigate another report, create a ticket in your browser. No installation or wallet required.</p>
-<nav aria-label="Start here"><a class="try" href="workbench.html">Replay the subnet 46 ticket →</a><a href="workbench.html?case=120">Replay an Owner proxy call</a><a href="workbench.html#capture">Create a ticket</a><a href="#quicklook">Three screenshots</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint">Source and setup</a></nav></section>
+<nav aria-label="Start here"><a class="try" href="workbench.html">Replay the subnet 46 ticket →</a><a href="workbench.html?case=120">Replay an Owner proxy call</a><a href="workbench.html?case=3">Trace three runtimes on subnet 3</a><a href="workbench.html#capture">Create a ticket</a><a href="#quicklook">Three screenshots</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint">Source and setup</a></nav></section>
 <section class="ticket" aria-labelledby="proxy">
 <h2 id="proxy">Did the delegated call succeed?</h2>
 <p>On subnet 120 the outer transaction succeeded. That alone leaves the inner result open. Follow extrinsic 19 to event 192. Try removing that event from a copy and see which claim the remaining evidence supports.</p>
 <nav aria-label="Delegated call"><a href="workbench.html?case=120#execution">Inspect the four steps →</a><a href="sn120-ticket.json" download>Download the ticket</a></nav>
+</section>
+<section class="ticket" aria-labelledby="runtimes">
+<h2 id="runtimes">Did the setting change at an upgrade?</h2>
+<p>The subnet 3 search sampled versions 508, 509 and 600. Both adjacent blocks ran version 600. Inspect the samples and the successful proxy call at block 9,765,290. This call left the proxy type unspecified.</p>
+<nav aria-label="Subnet 3 evidence"><a href="workbench.html?case=3#execution">Inspect events 346, 347 and 350 →</a><a href="sn3-ticket.json" download>Download the ticket</a><a href="sn3-live-check.json">See both archive checks</a></nav>
 </section>
 <h2 id="walkthrough">Watch the investigation in 62 seconds</h2>
 <video controls playsinline preload="none" poster="sn46-change.png" width="1280" height="720" style="height:auto;aspect-ratio:16/9" aria-label="Replay a subnet 46 ticket and check the recorded call">

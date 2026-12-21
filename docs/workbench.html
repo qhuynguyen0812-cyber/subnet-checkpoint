@@ -7,8 +7,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://archive.chain.opentensor.ai https://bittensor-finney.api.onfinality.io; object-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="icon" type="image/svg+xml" href="./mark.svg">
 <title>Ticket workbench · Subnet Checkpoint</title>
-  <link rel="stylesheet" href="workbench.css?v=dispatch2">
-  <script type="module" src="workbench.mjs?v=example3"></script>
+  <link rel="stylesheet" href="workbench.css?v=finney600">
+  <script type="module" src="workbench.mjs?v=finney600"></script>
 </head>
 <body>
   <header><div class="bar">
@@ -60,6 +60,7 @@
     <div class="cases" role="group" aria-label="Recorded investigations">
       <button id="example" aria-pressed="false">SN46 · Direct</button>
       <button id="proxyCase" aria-pressed="false">SN120 · Proxy</button>
+      <button id="runtimeCase" aria-pressed="false">SN3 · Three runtimes</button>
       <a href="#execution" id="jump" hidden>Inspect execution ↓</a>
     </div>
     <div class="filebar"><span id="source">Loading the example…</span><button id="saveTicket" hidden>Save ticket JSON ↓</button><span>Local replay · JSON up to 1 MiB · No upload</span></div>
@@ -126,6 +127,12 @@
         <section class="checks">
           <h2>What matched?</h2>
           <ul id="checks"></ul>
+          <details id="runtimeDetails">
+            <summary>Runtime versions at sampled heights</summary>
+            <p id="versionSummary"></p>
+            <ol id="versionList"></ol>
+            <p>Each row shows a sampled block, its runtime and the stored value. Gaps may hide other changes.</p>
+          </details>
           <p>Replay checks consistency within a recording. A fabricated but consistent file can pass. Ask trusted nodes to confirm the result.</p>
           <details>
             <summary>Verify with Python</summary>

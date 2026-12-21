@@ -140,3 +140,14 @@ footer{margin:1.3rem 0 2rem;flex-wrap:wrap}
 .trace .missing{background:#4c3221;border:1px dashed #f8c47c;border-top:2px solid #f8c47c}
 .trace .missing strong{color:#ffdb9e}
 #proxyTrial button:focus-visible{outline:3px solid #f8dfa0;outline-offset:4px}
+#runtimeDetails{padding:.7rem .85rem;border:1px solid var(--line);border-radius:.6rem;background:#f8faf8}
+#runtimeDetails summary{min-height:2.75rem;align-content:center;line-height:1.35}
+#runtimeDetails p{font-size:.87rem}
+#versionList{padding:0;margin:.7rem 0;list-style:none;font-size:.88rem;font-variant-numeric:tabular-nums}
+#versionList li{display:grid;grid-template-columns:minmax(5.2rem,1.3fr) 3.2rem minmax(0,1fr);gap:.4rem;align-items:center;margin:0;border-top:1px solid #dae4dc;padding:.38rem .3rem}
+#versionList span{overflow-wrap:anywhere}
+#versionList .boundary{background:#dbefe7;color:#094839;font-weight:650}
+#versionList .boundary strong{display:block;font-size:.73rem;letter-spacing:.04em;text-transform:uppercase}
+#versionList small{display:inline-block;margin:0;color:#254840;font-size:.82rem}
+#proxyTrial button{margin-top:.7rem}
+@media(max-width:400px){#runtimeDetails{padding:.45rem .6rem}#versionList li{font-size:.8rem;grid-template-columns:4.85rem 2.55rem minmax(0,1fr);gap:.24rem;padding:.4rem .18rem}#versionList small{font-size:.77rem}}

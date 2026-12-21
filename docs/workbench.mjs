@@ -1,6 +1,6 @@
-import { capture, plan, TIMEOUT } from './capture.mjs?v=dispatch2'
-import { LIMIT, parseTicket, replay, matchesPublishedCall } from './replay.mjs?v=dispatch2'
-import { compareArchives } from './live.mjs?v=dispatch2'
+import { capture, plan, TIMEOUT } from './capture.mjs?v=finney600'
+import { LIMIT, parseTicket, replay, matchesPublishedCall } from './replay.mjs?v=finney600'
+import { compareArchives } from './live.mjs?v=finney600'
 
 import { brief } from './brief.mjs?v=dispatch2'
 
@@ -11,12 +11,14 @@ const label = v => v === null ? 'Absent' : typeof v === 'boolean' ? (v ? 'Enable
 const titles = {CommitRevealWeightsEnabled: 'Commit/reveal for weights', Tempo: 'Tempo', WeightsSetRateLimit: 'Weight-setting rate limit'}
 let current, original, loading = false, revision = 0
 const publishedCalls = new Map()
+// Fixed cases only. Never fetch a path supplied by a query, fragment or ticket.
+const examples = new Map([[46, 'example'], [120, 'proxyCase'], [3, 'runtimeCase']])
 
 let jumpToNote = location.hash === '#handoff'
 let jumpToImpact = location.hash === '#impact'
 let jumpToExecution = location.hash === '#execution'
 
-// Load the public case once. Opening a local file never triggers a lookup.
+// Load each public case once. Opening a local file never triggers a lookup.
 function renderCall() {
   const c = publishedCalls.get(current?.result.netuid)
   const panel = el('execution')
@@ -26,12 +28,15 @@ function renderCall() {
   put('callIndex', 'Extrinsic ' + c.extrinsic_index)
   put('changeIndex', 'Event ' + c.event_index)
   put('successIndex', 'Event ' + c.success_event_index)
-  const proxy = c.args.netuid === 120
-  put('dispatch', proxy ? 'An Owner proxy sent the disable call for subnet 120.' :
-    'AdminUtils set commit/reveal to false for subnet 46.')
+  const proxy = Boolean(c.proxy)
+  const subnet = c.args.netuid
+  const dispatch = !proxy ? 'AdminUtils set commit/reveal to false for subnet 46.'
+    : c.proxy.type === null ? 'Proxy.proxy submitted the subnet 3 change without specifying a proxy type.'
+    : 'An Owner proxy sent the disable call for subnet 120.'
+  put('dispatch', dispatch)
   el('proxyStep').hidden = el('proxyTrial').hidden = !proxy
   put('outerResult', proxy ? 'The outer transaction succeeded.' : 'The direct call succeeded.')
-  el('decoderLink').hash = proxy ? 'recheck-a-delegated-change' : 'which-call-changed-the-setting'
+  el('decoderLink').hash = subnet === 3 ? 'replay-three-runtimes' : proxy ? 'recheck-a-delegated-change' : 'which-call-changed-the-setting'
   if (proxy) showProxy(c, false)
   el('eventSource').href = 'sn' + c.args.netuid + '-call.json'
   el('impact').hidden = proxy
@@ -60,11 +65,11 @@ function showProxy(call, omitResult) {
   put('toggleEvidence', omitResult ? 'Restore event ' + index : 'Try without event ' + index)
 }
 el('toggleEvidence').onclick = () => {
-  const call = publishedCalls.get(120)
-  if (!matchesPublishedCall(current?.result, call)) return
+  const call = publishedCalls.get(current?.result.netuid)
+  if (!call?.proxy || !matchesPublishedCall(current?.result, call)) return
   showProxy(call, !el('proxyStep').classList.contains('missing'))
 }
-for (const netuid of [46, 120]) {
+for (const netuid of examples.keys()) {
   fetch('./sn' + netuid + '-call.json').then(async res => {
     if (!res.ok) return
     publishedCalls.set(netuid, await res.json())
@@ -73,11 +78,10 @@ for (const netuid of [46, 120]) {
 }
 
 function setCase(netuid, simulation = false) {
-  el('example').setAttribute('aria-pressed', String(netuid === 46))
-  el('proxyCase').setAttribute('aria-pressed', String(netuid === 120))
+  for (const [id, button] of examples) el(button).setAttribute('aria-pressed', String(netuid === id))
   el('jump').hidden = true
   const link = el('exampleFile')
-  link.hidden = netuid !== 46 && netuid !== 120
+  link.hidden = !examples.has(netuid)
   if (link.hidden) {
     link.removeAttribute('href')
     link.textContent = ''
@@ -226,10 +230,36 @@ function select(index) {
       'Matching endpoints leave the interior unknown. The search stopped here.'
   put('probe', detail + (width === 1 && result.status === 'located' ? ' The two blocks are adjacent.' : ''))
 }
+function showVersions({result, versions}) {
+  const samples = [...result.archive_probes].sort((a, b) => a.height - b.height)
+  const list = el('versionList')
+  list.replaceChildren()
+  const unique = new Set()
+  for (const point of samples) {
+    const version = versions.get(point.hash)
+    unique.add(version)
+    const row = add(list, 'li', '')
+    const height = add(row, 'span', fmt(point.height))
+    if (result.status === 'located') {
+      const side = point.hash === result.before.hash ? 'Parent' : point.hash === result.after.hash ? 'Child' : null
+      if (side) {
+        row.className = 'boundary'
+        add(height, 'strong', side)
+      }
+    }
+    add(row, 'small', 'v' + version)
+    add(row, 'span', label(point.value))
+  }
+  put('versionSummary', 'The sampled blocks use ' +
+    [...unique].map(v => 'v' + v).join(', ') + '.')
+  el('runtimeDetails').open = false
+}
+
 function show(data, source) {
   const {result:r, counts, steps} = data
   current = data
-  const sample = source === 'Example / sn' + r.netuid + '-ticket.json'
+  const sample = examples.has(r.netuid) && source === 'Example / sn' + r.netuid + '-ticket.json'
+  showVersions(data)
   setCase(sample ? r.netuid : null)
   renderCall()
   const found = r.status === 'located'
@@ -261,10 +291,11 @@ function show(data, source) {
     add(checks, 'li', counts.onfinality + ' OnFinality responses')
     add(checks, 'li', 'Both hashes, all four storage keys and parent link')
     const versions = [data.result.before, data.result.after].map(p => data.versions.get(p.hash))
-    add(checks, 'li', 'Recorded runtime versions by block: ' + versions.join(' → '))
+    add(checks, 'li', 'Parent and child runtimes · ' + versions.join(' → '))
   }
   add(checks, 'li', 'Recomputed search matches the ticket')
-  const example = source === 'Example / sn46-ticket.json'
+  const example = sample && [3, 46].includes(r.netuid)
+  if (example) el('sampleCheck').href = 'sn' + r.netuid + '-live-check.json'
   el('pairCheck').hidden = !found
   el('sampleCheck').hidden = !found || !example
   put('pairHint', sample
@@ -307,7 +338,7 @@ function evaluate(ticket, source, demo = false) {
 }
 async function load(file, netuid = 46) {
   setCase(null)
-  const filename = netuid === 120 ? 'sn120-ticket.json' : 'sn46-ticket.json'
+  const filename = 'sn' + (examples.has(netuid) ? netuid : 46) + '-ticket.json'
   resetRecording()
   clearLive()
   el('fresh').hidden = true
@@ -345,12 +376,11 @@ el('file').onchange = event => {
 function switchCase(netuid) {
   jumpToExecution = jumpToImpact = jumpToNote = false
   toggleCapture(false)
-  const href = netuid === 120 ? '?case=120' : location.pathname
+  const href = netuid === 46 ? location.pathname : '?case=' + netuid
   history.replaceState(null, '', href)
   load(null, netuid)
 }
-el('example').onclick = () => switchCase(46)
-el('proxyCase').onclick = () => switchCase(120)
+for (const [id, button] of examples) el(button).onclick = () => switchCase(id)
 el('slider').oninput = e => select(Number(e.target.value)-1)
 el('prev').onclick = () => select(Number(el('slider').value)-2)
 el('next').onclick = () => select(Number(el('slider').value))
@@ -508,4 +538,5 @@ el('search').onsubmit = async event => {
 }
 if (location.hash === '#capture') toggleCapture(true)
 
-load(null, new URLSearchParams(location.search).get('case') === '120' ? 120 : 46)
+const requested = new URLSearchParams(location.search).get('case')
+load(null, [...examples.keys()].find(id => String(id) === requested) ?? 46)

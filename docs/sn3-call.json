@@ -1,0 +1,35 @@
+{
+  "proxy": {
+    "method": "Proxy.proxy",
+    "type": null,
+    "event_index": 347,
+    "result": "Ok"
+  },
+  "extrinsic_index": 10,
+  "extrinsic_hash": "0x4dc2186ad227f2a7242e8afb8e2880a7ae32cadfb93830b6f12bdb4c9558cc3c",
+  "module": "AdminUtils",
+  "function": "sudo_set_commit_reveal_weights_enabled",
+  "args": {
+    "netuid": 3,
+    "enabled": false
+  },
+  "event_index": 346,
+  "event": "SubtensorModule.CommitRevealEnabled",
+  "event_values": [
+    3,
+    false
+  ],
+  "success_event_index": 350,
+  "extrinsics_in_block": 12,
+  "events_in_block": 354,
+  "height": 9765290,
+  "block_hash": "0x1e6636a186d2f02ccda7c03a02b56f2ff294ec6b027c9c1936dc6231317582ec",
+  "parent_hash": "0xee7117df7a92eb11d85c89a1d59ce7ec39cb25e22ed3bc64e9422ac40445d0ca",
+  "genesis": "0x2f0555cc76fc2840a25a6ea3b9637146806f1f44b090c175ffde2a7e5ab36c03",
+  "providers": [
+    "archive",
+    "onfinality"
+  ],
+  "parent_metadata_sha256": "92f6e8738897bd3b42f9d01e0770b5226f9ec4fc1715a8c5d68ea94ece89a617",
+  "events_sha256": "cf6c1c1ff7020e95ae339dae5078a19d295b83ece91f5bd802d0ced9d0b08a0a"
+}

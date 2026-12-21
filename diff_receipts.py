@@ -32,7 +32,9 @@ def checked_snapshot(report):
         if (height == head) != (hashes[0] == head_hash):
             raise ValueError("Finalized head is inconsistent with the pinned block")
         state = peer["state"]
-        if state["runtime"] not in VERIFIED_RUNTIMES or set(state["raw"]) != set(keys):
+        runtime = state["runtime"]
+        if (runtime not in VERIFIED_RUNTIMES or type(runtime[1]) is not int
+                or set(state["raw"]) != set(keys)):
             raise ValueError("Unexpected runtime or storage keys")
         values = {name: decode(name, state["raw"][key]) for key, name in keys.items()}
         if json.dumps(values, sort_keys=True) != json.dumps(state["values"], sort_keys=True):
@@ -52,6 +54,8 @@ def diff(before, after):
         raise ValueError("Use the same subnet in chronological order")
     if (start == end) != (old_hash == new_hash) or (start == end and old != new):
         raise ValueError("Inconsistent observations of the same block or height")
+    if start == end and before["peers"][0]["state"]["runtime"] != after["peers"][0]["state"]["runtime"]:
+        raise ValueError("Different runtime versions at the same block")
     changes = {
         name: {"before": old[name], "after": new[name]}
         for name in MAPS if old[name] != new[name]

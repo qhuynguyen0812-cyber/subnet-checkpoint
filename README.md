@@ -6,6 +6,8 @@ A Bittensor operator investigating conflicting subnet settings can give a teamma
 
 **Did a delegated call actually succeed?** [Open subnet 120](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html?case=120#execution). The outer transaction and its inner call have separate results. Select **Try without event 192**. The recorded setting still changes, but the workbench withdraws attribution. Restore the event to see why. [Repeat both checks](#which-call-changed-the-setting).
 
+**Did commit/reveal switch off at an upgrade?** [Replay subnet 3](#replay-three-runtimes). The search crossed three runtime versions. Both adjacent blocks used version 600.
+
 **Did other subnets change too?** [Compare five subnets at the same two blocks](#did-the-same-setting-change-on-other-subnets). A fresh two-provider check found one stored change among the five.
 
 <details>
@@ -33,7 +35,7 @@ Extrinsic 12 turned the setting off. Event 199 recorded the change and event 202
 
 ## Try it
 
-[Reproduce the runtime 507 compatibility check](#check-a-finney-runtime) · [See both subnet samples](layout-507.json)
+[Audit the supported layouts](#check-a-finney-runtime) · [Compare three runtime 600 samples](layout-600.json)
 
 [Replay the subnet 46 ticket in your browser](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html). Step through the search from 501 blocks to one adjacent pair. Select **Try an altered copy** to break the recorded parent link, then restore the original. **Open ticket** reads JSON on this device. Once loaded, the page needs no network for local files. A replay establishes internal consistency only. Choose **Check both archives** to compare both blocks with fresh data. For the command line, expand **Verify with Python**.
 
@@ -245,13 +247,37 @@ python verify_sn46_call.py --ticket docs/sn120-ticket.json
 python locate_change.py 120 CommitRevealWeightsEnabled 9710000 9733746
 ```
 
-Use `--ticket` with a local file to check another direct disable or a single Owner proxy wrapping that call. The decoder rejects other wrappers, missing or repeated proxy outcomes, failed inner calls, unconfirmed state and ambiguous changes. A rejected attribution leaves the recorded state evidence available. The browser attaches the published summaries only to matching examples. It never decodes events from the ticket. Independent RPC services can still share upstream data.
+Use `--ticket` with a local file to check another direct disable or a single proxy wrapping that call with an explicit Owner type or no forced type. The decoder rejects other wrappers, missing or repeated proxy outcomes, failed inner calls, unconfirmed state and ambiguous changes. A rejected attribution leaves the recorded state evidence available. The browser attaches the published summaries only to matching examples. It never decodes events from the ticket. Independent RPC services can still share upstream data.
+
+### Replay three runtimes
+
+[Open subnet 3](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html?case=3). A support engineer sees a change across a range that includes software upgrades. Did the setting flip at an upgrade? Expand **Runtime versions at sampled heights**. The search sampled versions 508, 509 and 600. Both **9,765,289** and **9,765,290** report version 600. The recorded value changed from `0x01` to `0x00` between those two blocks.
+
+The [27,656-byte ticket](docs/sn3-ticket.json) contains 80 responses across 17 heights in a 28,731-block interval. The [independent recheck](docs/sn3-live-check.json) used 10 reads per archive to confirm the two hashes, parent link, runtime and setting. Neither operation attributes the change to a call. For that, inspect the [execution record](docs/sn3-call.json) at extrinsic 10.
+
+| Event | Observation |
+| --- | --- |
+| 346 | Subnet 3 recorded commit/reveal disabled |
+| 347 | `Proxy.ProxyExecuted` returned `Ok` for the inner call |
+| 350 | The outer extrinsic succeeded |
+
+The caller supplied `force_proxy_type = None`. The record preserves this as `"type": null`. The argument leaves the proxy permission class unspecified. Select **Try without event 347** and restore it. Compare this with the explicit `Owner` argument on subnet 120.
+
+Run the first command offline. The second uses public read requests. The third also needs `scalecodec==1.3.0` and fetches the events, extrinsics and execution metadata from both archives.
+
+```sh
+python ticket.py render docs/sn3-ticket.json
+python verify_ticket.py docs/sn3-ticket.json
+python verify_sn46_call.py --ticket docs/sn3-ticket.json
+```
+
+[Expected offline output](docs/sn3-ticket.md) · [Runtime audit](#check-a-finney-runtime)
 
 ## How to read a result
 
 The common height is the lower of the two finalized heads. Each peer must identify the same hash at that height before a storage query is made. The tool checks the runtime version at that hash, checks the returned block and key set, then decodes four SCALE values from `SubtensorModule`. A JSON `null` means the provider returned no explicit storage entry. A runtime-defined default can still apply.
 
-An `agreed` result records agreement between the queried endpoints. It relies on those endpoints for finality and state, and does not verify a consensus or state-trie proof. The decoder supports Finney runtime versions 498, 502 and 507 for these four maps. A new layout requires a decoder review. [Subtensor storage declarations](https://github.com/RaoFoundation/subtensor/blob/91ecc5cc1ee943ff2c783c0cca64ef49795f0ad8/pallets/subtensor/src/lib.rs)
+An `agreed` result records agreement between the queried endpoints. It relies on those endpoints for finality and state, and does not verify a consensus or state-trie proof. The decoder supports Finney runtime versions 498, 502, 507, 508, 509 and 600 for these four maps. A new layout requires a decoder review. [Subtensor storage declarations](https://github.com/RaoFoundation/subtensor/blob/91ecc5cc1ee943ff2c783c0cca64ef49795f0ad8/pallets/subtensor/src/lib.rs)
 
 ## Intended use
 
@@ -283,6 +309,23 @@ python checkpoint.py 46 --left archive --height 9731674
 ```
 
 Compare the first two reports with the corresponding entries in [layout-507.json](layout-507.json). Each audit checks finality and metadata on both archives, reconstructs the four keys from the V14 declarations and reads the values individually with `state_getStorage`. The last command requests the same values in a batch. Both paths trust the RPC providers. Archive retention can change.
+
+The same audit covered subnets 1, 46 and 120 at three later heights. Each archive returned matching metadata and four matching values per subnet. We compared the individual reads against a separate batch read. Subnet 1 had an explicit rate limit of 100 at all three heights. For subnets 46 and 120 that key was absent. These observations describe the sampled heights only.
+
+| Finney runtime | Finalized height | Saved keys, bytes and decoded values |
+| --- | ---: | --- |
+| 508 | 9,740,508 | [Three samples](layout-508.json) |
+| 509 | 9,751,551 | [Three samples](layout-509.json) |
+| 600 | 9,767,012 | [Three samples](layout-600.json) |
+
+To repeat the runtime 600 comparison for subnet 46, use the same pinned dependencies and compare both outputs with the middle entry of [layout-600.json](layout-600.json). Substitute the other heights and subnets to check the remaining samples.
+
+```sh
+python audit_layout.py 9767012 46
+python checkpoint.py 46 --left archive --right onfinality --height 9767012
+```
+
+Run `python -m unittest test_runtimes test_diff_receipts test_dispatch` and `node --test test_browser.mjs test_live.mjs` for the offline checks. They cover absent entries, explicit zero, a runtime upgrade with unchanged bytes, contradictory identities at one block, a future version and a failed inner dispatch.
 
 For another height, repeat the audit before changing the Python and browser lists of supported runtimes. A passing audit never enables a new runtime by itself. Only these four storage maps are covered. Review any changed layout or semantics separately.
 

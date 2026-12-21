@@ -1,6 +1,6 @@
 // Act only on an explicit search. Files are consumed by replay(), never here.
-import { LIMIT, hash, height, parseTicket, replay, search } from './replay.mjs?v=capture1'
-import { endpoints } from './live.mjs?v=capture1'
+import { LIMIT, hash, height, parseTicket, replay, search } from './replay.mjs?v=finney600'
+import { endpoints } from './live.mjs?v=finney600'
 
 export const MAX_DISTANCE = 65536
 export const TIMEOUT = 90000

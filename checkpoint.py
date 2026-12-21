@@ -17,7 +17,7 @@ ENDPOINTS = {
 FINNEY_PROVIDERS = {
     "finney": "opentensor", "archive": "opentensor", "onfinality": "onfinality",
 }
-VERIFIED_RUNTIMES = tuple(["node-subtensor", v] for v in (498, 502, 507))
+VERIFIED_RUNTIMES = tuple(["node-subtensor", v] for v in (498, 502, 507, 508, 509, 600))
 
 # SubtensorModule and storage item prefixes are Twox128 of their UTF-8 names.
 # These four maps use the Identity hasher over a SCALE u16 NetUid.

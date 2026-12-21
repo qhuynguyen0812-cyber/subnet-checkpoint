@@ -1,4 +1,4 @@
-"""Offline dispatch checks built from the two recorded event shapes."""
+"""Offline dispatch checks built from the recorded event shapes."""
 import json
 from pathlib import Path
 from unittest import TestCase
@@ -32,6 +32,18 @@ class DispatchTests(TestCase):
         self.assertEqual([result[k]["height"] for k in ["before", "after"]], [9715468, 9715469])
         self.assertEqual(len(result["archive_probes"]), 17)
         self.assertEqual({version[1] for version in versions.values()}, {502, 507})
+
+    def test_unspecified_proxy_type_is_preserved(self):
+        self.outer["call_args"][1]["value"] = None
+        self.assertEqual(self.verify()["proxy"], dict(method="Proxy.proxy", type=None, event_index=1, result="Ok"))
+        self.events[1]["attributes"] = {"result": {"Err": "denied"}}
+        with self.assertRaises(ValueError):
+            self.verify()
+
+    def test_missing_type_argument_is_not_an_explicit_none(self):
+        del self.outer["call_args"][1]
+        with self.assertRaises(ValueError):
+            self.verify()
 
     def test_inner_dispatch_success(self):
         result = self.verify()

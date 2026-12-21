@@ -1,4 +1,4 @@
-"""Check a direct or owner-proxied disable call using two public Finney archives."""
+"""Check a direct or proxied disable call using two public Finney archives."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import blake2b, sha256
@@ -83,13 +83,15 @@ def match_change(events, extrinsics, netuid, decode_call):
     if (action["call_module"], action["call_function"]) == ("Proxy", "proxy"):
         # An outer ExtrinsicSuccess alone cannot establish that the inner call worked.
         outer = arguments(action)
-        if (set(outer) != {"real", "force_proxy_type", "call"} or outer["force_proxy_type"] != "Owner"
-                or len(proxy_results) != 1):
-            raise ValueError("Expected one Owner proxy result")
+        # SCALE Option::None means the caller did not constrain the proxy type.
+        # Preserve the distinction between None, an absent argument and Owner.
+        if (set(outer) != {"real", "force_proxy_type", "call"}
+                or outer["force_proxy_type"] not in (None, "Owner") or len(proxy_results) != 1):
+            raise ValueError("Expected one proxy result with a supported type argument")
         proxy_index, attributes = proxy_results[0]
         if not index < proxy_index < outcomes[0][0] or attributes != {"result": {"Ok": ()}}:
             raise ValueError("The inner call has no subsequent successful proxy result")
-        extra["proxy"] = {"method": "Proxy.proxy", "type": "Owner",
+        extra["proxy"] = {"method": "Proxy.proxy", "type": outer["force_proxy_type"],
                           "event_index": proxy_index, "result": "Ok"}
         action = outer["call"]
     elif proxy_results:

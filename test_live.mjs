@@ -13,12 +13,12 @@ const urls = {
 }
 const badHash = '0x' + 'a'.repeat(64)
 
-function service(adjust = () => {}) {
+function service(adjust = () => {}, recording = saved) {
   const log = []
   const request = async (url, opts) => {
     const name = urls[url]
     const {id, method, params} = JSON.parse(opts.body)
-    const rows = saved.responses[name].slice(-13)
+    const rows = recording.responses[name].slice(-13)
     const [op, args, value] = rows[[0,1,2,3,4,5,9,12,10,11][id-1]]
     log.push({ url, opts, method, params, op, args })
     const body = { jsonrpc: '2.0', id, result: structuredClone(value) }
@@ -156,4 +156,29 @@ test('different blocks may legitimately straddle a runtime upgrade', async () =>
   assert.equal(report.status, 'confirmed')
   assert.match(brief(replay(t), report).text, /Runtime versions by block: 498 → 502/)
   assert.equal((await compareArchives(t, service())).status, 'conflict')
+})
+
+test('subnet 3 recheck agrees with Python on both archives and detects a changed version', async () => {
+  const input = JSON.parse(readFileSync('docs/sn3-ticket.json','utf8'))
+  const cli = JSON.parse(readFileSync('docs/sn3-live-check.json','utf8'))
+  for (const [v,status] of [[600,'confirmed'], [509,'conflict'], [601,'incomplete']]) {
+    const {request,log} = service((name,id,body) => {
+      if (name === 'onfinality' && id === 5) body.result.specVersion = v
+    },input)
+    const fresh = await compareArchives(input,{request})
+    assert.equal(fresh.status, status)
+    assert.equal(fresh.peers.archive.status, 'confirmed')
+    assert.equal(fresh.peers.onfinality.status, status)
+    if (v === 600) {
+      assert.equal(log.length,20)
+      for (const {method,params,op,args} of log) {
+        assert.equal(method,op)
+        assert.deepEqual(params,args)
+      }
+      for (const [name,peer] of Object.entries(fresh.peers)) {
+        for (const key of ['before','after','requests','parent_hash','status'])
+          assert.deepEqual(peer[key],cli.peers[name][key])
+      }
+    }
+  }
 })
