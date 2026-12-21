@@ -8,6 +8,10 @@ A miner reports that subnet 1 has one weight-setting interval. A validator sees 
 
 [Replay the recorded subnet 46 case](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html). Commit/reveal changed from enabled to disabled at block 9,650,157. Choose **Try an altered copy**, read the parent-link error and restore the original. The replay can detect this inconsistency even after an archive stops serving historical state. Choose **Check both archives** to compare the two blocks directly with Opentensor and OnFinality. The panel separates a disagreement from an unavailable source. The Python verifier can repeat the check independently.
 
+## When two reports may be duplicates
+
+Two operators can query different intervals and still find the same change. A file-by-file diff would show 62 replies against 35. [Compare the two real subnet 46 recordings](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html#compare) to see the matching blocks and bytes. The comparison replays both searches offline, checks all shared heights and returns a compact JSON decision for a help desk. Any conflict keeps the case open. A match is a candidate for review, never an automatic closure.
+
 ## Why a successful transaction can be misleading
 
 [Inspect a second recorded change](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html?case=120#execution). On subnet 120 a proxy submitted the change. Its outer success event alone cannot tell a support engineer whether the delegated call worked. The verifier checks the subnet change at event 191, the proxy result at 192 and the outer result at 195. All three must agree on extrinsic 19. The [reproduction](README.md#recheck-a-delegated-change) includes the ticket and an independent two-archive check. Select **Try without event 192** in the demo. The setting still changes, but attribution is withheld until the proxy result is restored.

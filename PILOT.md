@@ -27,6 +27,12 @@ For a negative control, stop a running check or use the altered copy. A stopped 
 
 </details>
 
+## Triage two reports
+
+Give the reviewer `docs/sn46-ticket.json` and `docs/sn46-browser.json` in either order. Ask if both tickets concern the same change. Request the shared heights and one reason to delay closing the case. Replace one ticket with `docs/sn120-ticket.json` and repeat. The reviewer should identify a different scope. Repeat with a damaged file and verify that no previous decision is available for download.
+
+Count a false match as an error even if the reviewer finished quickly. Report archive checks separately from decisions based on recordings alone. The [CLI reference](README.md#compare-two-tickets-offline) describes the exit codes. Keep these practice cases out of real pilot results.
+
 ## Measure a pilot
 
 For each new report, record one row. Use only public block references and participant codes. Exclude keys, names and private support messages. Count an unresolved case even if the archive fails.

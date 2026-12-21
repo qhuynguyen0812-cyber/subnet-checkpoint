@@ -2,6 +2,7 @@ import { capture, plan, TIMEOUT } from './capture.mjs?v=finney600'
 import { LIMIT, parseTicket, replay, matchesPublishedCall } from './replay.mjs?v=finney600'
 import { compareArchives } from './live.mjs?v=finney600'
 
+import { comparisonPanel } from './compare-panel.mjs?v=pair1'
 import { brief } from './brief.mjs?v=dispatch2'
 
 const el = id => document.getElementById(id)
@@ -91,6 +92,7 @@ function setCase(netuid, simulation = false) {
   link.textContent = (simulation ? 'Download original SN' : 'Download SN') + netuid + ' JSON ↓'
 }
 
+const resetComparison = comparisonPanel(saveFile)
 let active, note
 function resetNote() {
   note = null
@@ -255,7 +257,8 @@ function showVersions({result, versions}) {
   el('runtimeDetails').open = false
 }
 
-function show(data, source) {
+function show(data, source, ticket) {
+  resetComparison(ticket)
   const {result:r, counts, steps} = data
   current = data
   const sample = examples.has(r.netuid) && source === 'Example / sn' + r.netuid + '-ticket.json'
@@ -320,6 +323,7 @@ function show(data, source) {
 }
 
 function stop(reason, demo = false) {
+  resetComparison(null)
   // The damaged copy is never a download. Keep only the verified example it came from.
   setCase(demo ? original?.example : null, demo)
   el('saveTicket').hidden = true
@@ -333,10 +337,11 @@ function stop(reason, demo = false) {
   el('restore').hidden = !original
 }
 function evaluate(ticket, source, demo = false) {
-  try { show(replay(ticket), source) }
+  try { show(replay(ticket), source, ticket) }
   catch (e) { stop(e instanceof TypeError ? 'Malformed or incomplete ticket.' : e.message, demo) }
 }
 async function load(file, netuid = 46) {
+  resetComparison(null)
   setCase(null)
   const filename = 'sn' + (examples.has(netuid) ? netuid : 46) + '-ticket.json'
   resetRecording()
@@ -439,6 +444,7 @@ function resetRecording() {
   el('record').hidden = false
 }
 function invalidate() {
+  resetComparison(null)
   setCase(null)
   ++revision
   loading = false
@@ -512,7 +518,7 @@ el('search').onsubmit = async event => {
     const replies = meter.value
     resetRecording()
     const source = 'Captured here · ' + fmt(replies) + ' replies · ' + new Date().toISOString().slice(11,19) + ' UTC'
-    show(saved.data, source)
+    show(saved.data, source, saved.ticket)
     original = {ticket:saved.ticket, source}
     download = saved
     el('saveTicket').hidden = false

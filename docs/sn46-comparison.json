@@ -1,0 +1,59 @@
+{
+  "format": "subnet-checkpoint/comparison-1",
+  "network": "Finney",
+  "evidence": "offline",
+  "first": {
+    "netuid": 46,
+    "field": "CommitRevealWeightsEnabled",
+    "range": [
+      9649900,
+      9650400
+    ],
+    "samples": 11,
+    "reads": 62,
+    "pair": [
+      {
+        "height": 9650156,
+        "hash": "0x5b4c42aebf13ac8a3e206d801b79bbf2f60f7cb5ae8990739731fd41ba5a945e",
+        "runtime": 498,
+        "raw": "0x01"
+      },
+      {
+        "height": 9650157,
+        "hash": "0xac7b0bb902b66ae72cd0a38a3d9bc212cf96b3bc9efc2acb56c834ce400c7c33",
+        "runtime": 498,
+        "raw": "0x00"
+      }
+    ]
+  },
+  "second": {
+    "netuid": 46,
+    "field": "CommitRevealWeightsEnabled",
+    "range": [
+      9650156,
+      9650157
+    ],
+    "samples": 2,
+    "reads": 35,
+    "pair": [
+      {
+        "height": 9650156,
+        "hash": "0x5b4c42aebf13ac8a3e206d801b79bbf2f60f7cb5ae8990739731fd41ba5a945e",
+        "runtime": 498,
+        "raw": "0x01"
+      },
+      {
+        "height": 9650157,
+        "hash": "0xac7b0bb902b66ae72cd0a38a3d9bc212cf96b3bc9efc2acb56c834ce400c7c33",
+        "runtime": 498,
+        "raw": "0x00"
+      }
+    ]
+  },
+  "shared_heights": [
+    9650156,
+    9650157
+  ],
+  "conflicts": [],
+  "status": "same_change"
+}

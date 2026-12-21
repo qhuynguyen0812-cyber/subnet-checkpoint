@@ -33,6 +33,31 @@ Extrinsic 12 turned the setting off. Event 199 recorded the change and event 202
 
 </details>
 
+## Compare two tickets offline
+
+[Compare a 501-block search with a two-block recording](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html#compare). A maintainer has 62 recorded RPC replies. A second search used just 35. Both found the same change on subnet 46. To check two files from your device, choose **Open ticket**, expand **Compare a second ticket** and choose **Choose second ticket**. Save the comparison to attach it to an incident.
+
+The following command needs only Python 3.10 or later. It reads local files and writes the same [comparison JSON](docs/sn46-comparison.json) as the browser.
+
+```sh
+python compare_tickets.py docs/sn46-ticket.json docs/sn46-browser.json
+```
+
+| Exit | JSON status | Next step for a support queue |
+| --- | --- | --- |
+| 0 | `same_change` | Link as a possible duplicate. Independently check the pair before closing. |
+| 1 | `conflict` | Hold the case. Check the disputed hashes, heights, runtimes or stored bytes against trusted data. |
+| 1 | `different_change` | Keep the two changes separate. One interval can contain multiple changes. |
+| 1 | `different_scope` | Check the subnet number and setting. |
+| 1 | `inconclusive` | At least one search has equal endpoints. Request a narrower range. |
+| 2 | No JSON | A file could not be replayed. Inspect each with `python ticket.py render`. |
+
+The reader reconstructs both searches before it compares results. Each file is limited to 1 MiB. The portable report uses safe integer heights, preserves the selected setting as hex bytes or null, and leaves out file paths, annotations, response queues and unrelated settings. It checks every shared sample in scope, even outside the final pair. Conflicting samples take precedence over matching pairs or equal endpoints. Reusing a single block hash at two heights also counts as a conflict. Unsampled heights remain unknown.
+
+These are unsigned recordings. Two identical files can pass. An offline match cannot establish independent sources, chain finality or the cause of the change. Run `python verify_ticket.py docs/sn46-ticket.json` for fresh reads of the pair. Execution events require a separate check.
+
+Run `python -m unittest test_compare_tickets` and `node --test test_compare.mjs` to compare the two implementations across real and synthetic cases. The latter requires Python and Node 22+.
+
 ## Try it
 
 [Audit the supported layouts](#check-a-finney-runtime) · [Compare three runtime 600 samples](layout-600.json)

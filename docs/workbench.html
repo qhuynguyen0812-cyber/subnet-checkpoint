@@ -7,8 +7,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://archive.chain.opentensor.ai https://bittensor-finney.api.onfinality.io; object-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="icon" type="image/svg+xml" href="./mark.svg">
 <title>Ticket workbench · Subnet Checkpoint</title>
-  <link rel="stylesheet" href="workbench.css?v=finney600">
-  <script type="module" src="workbench.mjs?v=finney600"></script>
+  <link rel="stylesheet" href="workbench.css?v=pair1">
+  <script type="module" src="workbench.mjs?v=pair1"></script>
 </head>
 <body>
   <header><div class="bar">
@@ -77,6 +77,30 @@
         </div>
         <p id="meaning"></p>
       </section>
+      <details id="compare">
+        <summary>Compare a second ticket <span>Offline</span></summary>
+        <p>Do two reports describe the same change? Both files replay here. No upload or live check.</p>
+        <div class="recordRow">
+          <button id="crossChoose" type="button" class="accent">Choose second ticket</button>
+          <input type="file" id="crossFile" hidden accept=".json,application/json">
+          <button id="crossExample" type="button">Try the short SN46 example</button>
+        </div>
+        <div role="status" aria-atomic="true"><strong id="crossTitle"></strong><span id="crossAction"></span></div>
+        <div id="crossBody" hidden>
+          <div class="crossGrid">
+            <div><small id="leftCaseName"></small><strong id="leftCaseScope"></strong><p id="leftCaseStats"></p><code id="leftCasePair"></code></div>
+            <div><small id="rightCaseName"></small><strong id="rightCaseScope"></strong><p id="rightCaseStats"></p><code id="rightCasePair"></code></div>
+          </div>
+          <pre id="disputed"></pre>
+          <div class="liveRow"><strong id="crossShared"></strong>
+            <div class="recordRow"><button id="crossSave" disabled>Save comparison JSON ↓</button><button id="crossClear">Clear comparison</button></div>
+          </div>
+          <small>Two files can come from the same source. Agreement alone cannot establish authenticity, execution or independent authorship.</small>
+          <details id="crossDetails" hidden><summary>Inspect comparison and full hashes</summary>
+            <pre id="crossEvidence" tabindex="0" aria-label="Offline comparison JSON"></pre>
+          </details>
+        </div>
+      </details>
       <section id="fresh" aria-labelledby="freshTitle" hidden>
         <div class="liveRow">
           <div><h2 id="freshTitle">Do the archives still agree?</h2>

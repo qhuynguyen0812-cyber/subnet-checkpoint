@@ -151,3 +151,25 @@ footer{margin:1.3rem 0 2rem;flex-wrap:wrap}
 #versionList small{display:inline-block;margin:0;color:#254840;font-size:.82rem}
 #proxyTrial button{margin-top:.7rem}
 @media(max-width:400px){#runtimeDetails{padding:.45rem .6rem}#versionList li{font-size:.8rem;grid-template-columns:4.85rem 2.55rem minmax(0,1fr);gap:.24rem;padding:.4rem .18rem}#versionList small{font-size:.77rem}}
+
+#compare{scroll-margin-top:1rem;background:white;border:1px solid #bad3c9;border-radius:1rem;padding:.65rem clamp(1rem,2.4vw,1.65rem)}
+#compare[open]{padding-bottom:1.35rem}
+#compare summary{min-height:2.8rem;align-content:center}
+#compare summary span{display:inline-block;margin-left:.4rem;padding:.1rem .55rem;font-size:.78rem;border-radius:1rem;color:#375b56;background:#eaf2ed}
+#compare p,#crossAction{font-size:.94rem}
+#compare>.recordRow{margin-top:1rem}
+#crossTitle:not(:empty){display:block;margin:1.1rem 0 .25rem;font-size:1.23rem;letter-spacing:-.02em}
+#compare[data-result=same_change] #crossTitle{color:var(--green)}
+#compare:not([data-result=same_change]) #crossTitle{color:#963a0a}
+#crossAction{color:var(--muted)}
+.crossGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:.7rem;margin:1rem 0}
+.crossGrid>div{padding:.9rem 1.05rem;border-radius:.6rem;background:#f0f5f2;min-width:0}
+.crossGrid small{margin:0 0 .35rem;color:#23615a;font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+.crossGrid p{margin-top:.25rem}
+.crossGrid code,#disputed,#crossEvidence{display:block;font:.88rem/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.crossGrid code{margin:.7rem 0 0;padding-top:.6rem;border-top:1px solid #c8d7ce}
+#disputed:empty{display:none}
+#disputed,#crossEvidence{padding:.85rem;background:#f0f5f2;max-height:23rem;overflow:auto;border-radius:.55rem}
+#disputed{background:#fff1e8;color:#793310}
+#crossShared{font-size:.94rem}
+@media(max-width:560px){#compare .recordRow,#compare button{width:100%}.crossGrid>div{padding:.85rem}.crossGrid code{font-size:.81rem}}
