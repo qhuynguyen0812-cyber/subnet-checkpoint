@@ -1,8 +1,8 @@
 // Keep the wire format in step with compare_tickets.py. Both inputs are
 // replayed here. Caller-supplied summaries never become comparison evidence.
-import { replay } from './replay.mjs?v=finney600'
+import { replay } from './replay.mjs?v=finney602'
 
-function index(ticket) {
+export function indexTicket(ticket) {
   const {result: r, versions, counts} = replay(ticket)
   const points = new Map(r.archive_probes.map(({height, hash, raw}) =>
     [height, {height, hash, runtime: versions.get(hash), raw}]))
@@ -12,8 +12,11 @@ function index(ticket) {
 }
 
 export function compareTickets(first, second) {
-  const [a, left] = index(first)
-  const [b, right] = index(second)
+  return compareIndexed(indexTicket(first), indexTicket(second))
+}
+
+// Only call with results produced by indexTicket after full replay.
+export function compareIndexed([a, left], [b, right]) {
   const report = {format: 'subnet-checkpoint/comparison-1', network: 'Finney', evidence: 'offline',
     first: a, second: b, shared_heights: [], conflicts: []}
   if (a.netuid !== b.netuid || a.field !== b.field)

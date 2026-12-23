@@ -107,7 +107,7 @@ test('runtime 507 matches the scale metadata audit on both subnet samples', () =
     assert.equal(state.runtime, 507)
     assert.deepEqual(state.values.map(v => typeof v === 'bigint' ? Number(v) : v),
       rows.map(r => r.decoded))
-    assert.throws(() => decodeState({...version, specVersion:601}, [{block, changes}], keys, block),
+    assert.throws(() => decodeState({...version, specVersion:603}, [{block, changes}], keys, block),
       /Unrecognized runtime/)
   }
 })
@@ -150,7 +150,7 @@ test('reject an altered SN120 link and a different event source', () => {
 const currentCall = JSON.parse(readFileSync('docs/sn3-call.json', 'utf8'))
 const currentTicket = parseTicket(readFileSync('docs/sn3-ticket.json', 'utf8'))
 const currentSearch = replay(currentTicket)
-for (const [runtime, height] of [[508,9740508], [509,9751551], [600,9767012]]) {
+for (const [runtime, height] of [[508,9740508], [509,9751551], [600,9767012], [601,9775392], [602,9782791]]) {
   test('runtime ' + runtime + ' agrees with single-key reads and the metadata decoder', () => {
     const rows = JSON.parse(readFileSync('layout-' + runtime + '.json', 'utf8'))
     assert.deepEqual(rows.map(r => r.netuid), [1, 46, 120])
@@ -173,8 +173,8 @@ for (const [runtime, height] of [[508,9740508], [509,9751551], [600,9767012]]) {
 
 test('an unchecked runtime or a foreign spec name stops decoding', () => {
   const [{block, netuid}] = JSON.parse(readFileSync('layout-600.json','utf8'))
-  const wrong = [510, 599, 601, '600', null, true].map(specVersion => ({specName:'node-subtensor',specVersion}))
-  wrong.push({specName:'other', specVersion:600})
+  const wrong = [510, 599, 603, '600', '601', '602', null, true].map(specVersion => ({specName:'node-subtensor',specVersion}))
+  wrong.push({specName:'other', specVersion:601})
   for (const version of wrong)
     assert.throws(() => decodeState(version, null, storageKeys(netuid), block), /Unrecognized runtime/)
 })

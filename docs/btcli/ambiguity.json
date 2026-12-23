@@ -1,0 +1,782 @@
+{
+  "format": "subnet-checkpoint/ambiguity-1",
+  "network": "Finney",
+  "readings": 6,
+  "reports_simulated": true,
+  "recordings_authenticated": false,
+  "scope": "Six selected historical readings. No operator or population estimates.",
+  "totals": {
+    "tempo_only": {
+      "comparisons": 36,
+      "matching": 36,
+      "other_subnet": 16,
+      "same_subnet_other_block": 14,
+      "excluded_by_id": 0,
+      "ambiguous_reports": 6
+    },
+    "three_values": {
+      "comparisons": 36,
+      "matching": 20,
+      "other_subnet": 8,
+      "same_subnet_other_block": 6,
+      "excluded_by_id": 0,
+      "ambiguous_reports": 6
+    },
+    "tempo_with_id": {
+      "comparisons": 36,
+      "matching": 20,
+      "other_subnet": 0,
+      "same_subnet_other_block": 14,
+      "excluded_by_id": 16,
+      "ambiguous_reports": 6
+    }
+  },
+  "cases": [
+    {
+      "mode": "tempo_only",
+      "source_subnet": 46,
+      "source_height": 9650156,
+      "source_hash": "0x5b4c42aebf13ac8a3e206d801b79bbf2f60f7cb5ae8990739731fd41ba5a945e",
+      "simulated_report": {
+        "tempo": 360
+      },
+      "matches": [
+        {
+          "netuid": 46,
+          "height": 9650156,
+          "hash": "0x5b4c42aebf13ac8a3e206d801b79bbf2f60f7cb5ae8990739731fd41ba5a945e"
+        },
+        {
+          "netuid": 46,
+          "height": 9650157,
+          "hash": "0xac7b0bb902b66ae72cd0a38a3d9bc212cf96b3bc9efc2acb56c834ce400c7c33"
+        },
+        {
+          "netuid": 3,
+          "height": 9765289,
+          "hash": "0xee7117df7a92eb11d85c89a1d59ce7ec39cb25e22ed3bc64e9422ac40445d0ca"
+        },
+        {
+          "netuid": 3,
+          "height": 9765290,
+          "hash": "0x1e6636a186d2f02ccda7c03a02b56f2ff294ec6b027c9c1936dc6231317582ec"
+        },
+        {
+          "netuid": 46,
+          "height": 9773891,
+          "hash": "0x094cfa52c4a0d89b9b9bc07f960377d760b8ed93af6480ba610d63b842a15d58"
+        },
+        {
+          "netuid": 46,
+          "height": 9773892,
+          "hash": "0xf78506bf69c0de7749b59c01dc1a5fde400c9220701cf9ae176bab178b552b89"
+        }
+      ],
+      "counts": {
+        "comparisons": 6,
+        "matching": 6,
+        "other_subnet": 2,
+        "same_subnet_other_block": 3,
+        "excluded_by_id": 0,
+        "ambiguous_reports": 1
+      }
+    },
+    {
+      "mode": "three_values",
+      "source_subnet": 46,
+      "source_height": 9650156,
+      "source_hash": "0x5b4c42aebf13ac8a3e206d801b79bbf2f60f7cb5ae8990739731fd41ba5a945e",
+      "simulated_report": {
+        "tempo": 360,
+        "weights_rate_limit": 100,
+        "commit_reveal_weights_enabled": true
+      },
+      "matches": [
+        {
+          "netuid": 46,
+          "height": 9650156,
+          "hash": "0x5b4c42aebf13ac8a3e206d801b79bbf2f60f7cb5ae8990739731fd41ba5a945e"
+        },
+        {
+          "netuid": 3,
+          "height": 9765289,
+          "hash": "0xee7117df7a92eb11d85c89a1d59ce7ec39cb25e22ed3bc64e9422ac40445d0ca"
+        }
+      ],
+      "counts": {
+        "comparisons": 6,
+        "matching": 2,
+        "other_subnet": 1,
+        "same_subnet_other_block": 0,
+        "excluded_by_id": 0,
+        "ambiguous_reports": 1
+      }
+    },
+    {
+      "mode": "tempo_with_id",
+      "source_subnet": 46,
+      "source_height": 9650156,
+      "source_hash": "0x5b4c42aebf13ac8a3e206d801b79bbf2f60f7cb5ae8990739731fd41ba5a945e",
+      "simulated_report": {
+        "netuid": 46,
+        "name": "tempo",
+        "value": 360
+      },
+      "matches": [
+        {
+          "netuid": 46,
+          "height": 9650156,
+          "hash": "0x5b4c42aebf13ac8a3e206d801b79bbf2f60f7cb5ae8990739731fd41ba5a945e"
+        },
+        {
+          "netuid": 46,
+          "height": 9650157,
+          "hash": "0xac7b0bb902b66ae72cd0a38a3d9bc212cf96b3bc9efc2acb56c834ce400c7c33"
+        },
+        {
+          "netuid": 46,
+          "height": 9773891,
+          "hash": "0x094cfa52c4a0d89b9b9bc07f960377d760b8ed93af6480ba610d63b842a15d58"
+        },
+        {
+          "netuid": 46,
+          "height": 9773892,
+          "hash": "0xf78506bf69c0de7749b59c01dc1a5fde400c9220701cf9ae176bab178b552b89"
+        }
+      ],
+      "counts": {
+        "comparisons": 6,
+        "matching": 4,
+        "other_subnet": 0,
+        "same_subnet_other_block": 3,
+        "excluded_by_id": 2,
+        "ambiguous_reports": 1
+      }
+    },
+    {
+      "mode": "tempo_only",
+      "source_subnet": 46,
+      "source_height": 9650157,
+      "source_hash": "0xac7b0bb902b66ae72cd0a38a3d9bc212cf96b3bc9efc2acb56c834ce400c7c33",
+      "simulated_report": {
+        "tempo": 360
+      },
+      "matches": [
+        {
+          "netuid": 46,
+          "height": 9650156,
+          "hash": "0x5b4c42aebf13ac8a3e206d801b79bbf2f60f7cb5ae8990739731fd41ba5a945e"
+        },
+        {
+          "netuid": 46,
+          "height": 9650157,
+          "hash": "0xac7b0bb902b66ae72cd0a38a3d9bc212cf96b3bc9efc2acb56c834ce400c7c33"
+        },
+        {
+          "netuid": 3,
+          "height": 9765289,
+          "hash": "0xee7117df7a92eb11d85c89a1d59ce7ec39cb25e22ed3bc64e9422ac40445d0ca"
+        },
+        {
+          "netuid": 3,
+          "height": 9765290,
+          "hash": "0x1e6636a186d2f02ccda7c03a02b56f2ff294ec6b027c9c1936dc6231317582ec"
+        },
+        {
+          "netuid": 46,
+          "height": 9773891,
+          "hash": "0x094cfa52c4a0d89b9b9bc07f960377d760b8ed93af6480ba610d63b842a15d58"
+        },
+        {
+          "netuid": 46,
+          "height": 9773892,
+          "hash": "0xf78506bf69c0de7749b59c01dc1a5fde400c9220701cf9ae176bab178b552b89"
+        }
+      ],
+      "counts": {
+        "comparisons": 6,
+        "matching": 6,
+        "other_subnet": 2,
+        "same_subnet_other_block": 3,
+        "excluded_by_id": 0,
+        "ambiguous_reports": 1
+      }
+    },
+    {
+      "mode": "three_values",
+      "source_subnet": 46,
+      "source_height": 9650157,
+      "source_hash": "0xac7b0bb902b66ae72cd0a38a3d9bc212cf96b3bc9efc2acb56c834ce400c7c33",
+      "simulated_report": {
+        "tempo": 360,
+        "weights_rate_limit": 100,
+        "commit_reveal_weights_enabled": false
+      },
+      "matches": [
+        {
+          "netuid": 46,
+          "height": 9650157,
+          "hash": "0xac7b0bb902b66ae72cd0a38a3d9bc212cf96b3bc9efc2acb56c834ce400c7c33"
+        },
+        {
+          "netuid": 3,
+          "height": 9765290,
+          "hash": "0x1e6636a186d2f02ccda7c03a02b56f2ff294ec6b027c9c1936dc6231317582ec"
+        },
+        {
+          "netuid": 46,
+          "height": 9773891,
+          "hash": "0x094cfa52c4a0d89b9b9bc07f960377d760b8ed93af6480ba610d63b842a15d58"
+        },
+        {
+          "netuid": 46,
+          "height": 9773892,
+          "hash": "0xf78506bf69c0de7749b59c01dc1a5fde400c9220701cf9ae176bab178b552b89"
+        }
+      ],
+      "counts": {
+        "comparisons": 6,
+        "matching": 4,
+        "other_subnet": 1,
+        "same_subnet_other_block": 2,
+        "excluded_by_id": 0,
+        "ambiguous_reports": 1
+      }
+    },
+    {
+      "mode": "tempo_with_id",
+      "source_subnet": 46,
+      "source_height": 9650157,
+      "source_hash": "0xac7b0bb902b66ae72cd0a38a3d9bc212cf96b3bc9efc2acb56c834ce400c7c33",
+      "simulated_report": {
+        "netuid": 46,
+        "name": "tempo",
+        "value": 360
+      },
+      "matches": [
+        {
+          "netuid": 46,
+          "height": 9650156,
+          "hash": "0x5b4c42aebf13ac8a3e206d801b79bbf2f60f7cb5ae8990739731fd41ba5a945e"
+        },
+        {
+          "netuid": 46,
+          "height": 9650157,
+          "hash": "0xac7b0bb902b66ae72cd0a38a3d9bc212cf96b3bc9efc2acb56c834ce400c7c33"
+        },
+        {
+          "netuid": 46,
+          "height": 9773891,
+          "hash": "0x094cfa52c4a0d89b9b9bc07f960377d760b8ed93af6480ba610d63b842a15d58"
+        },
+        {
+          "netuid": 46,
+          "height": 9773892,
+          "hash": "0xf78506bf69c0de7749b59c01dc1a5fde400c9220701cf9ae176bab178b552b89"
+        }
+      ],
+      "counts": {
+        "comparisons": 6,
+        "matching": 4,
+        "other_subnet": 0,
+        "same_subnet_other_block": 3,
+        "excluded_by_id": 2,
+        "ambiguous_reports": 1
+      }
+    },
+    {
+      "mode": "tempo_only",
+      "source_subnet": 3,
+      "source_height": 9765289,
+      "source_hash": "0xee7117df7a92eb11d85c89a1d59ce7ec39cb25e22ed3bc64e9422ac40445d0ca",
+      "simulated_report": {
+        "tempo": 360
+      },
+      "matches": [
+        {
+          "netuid": 46,
+          "height": 9650156,
+          "hash": "0x5b4c42aebf13ac8a3e206d801b79bbf2f60f7cb5ae8990739731fd41ba5a945e"
+        },
+        {
+          "netuid": 46,
+          "height": 9650157,
+          "hash": "0xac7b0bb902b66ae72cd0a38a3d9bc212cf96b3bc9efc2acb56c834ce400c7c33"
+        },
+        {
+          "netuid": 3,
+          "height": 9765289,
+          "hash": "0xee7117df7a92eb11d85c89a1d59ce7ec39cb25e22ed3bc64e9422ac40445d0ca"
+        },
+        {
+          "netuid": 3,
+          "height": 9765290,
+          "hash": "0x1e6636a186d2f02ccda7c03a02b56f2ff294ec6b027c9c1936dc6231317582ec"
+        },
+        {
+          "netuid": 46,
+          "height": 9773891,
+          "hash": "0x094cfa52c4a0d89b9b9bc07f960377d760b8ed93af6480ba610d63b842a15d58"
+        },
+        {
+          "netuid": 46,
+          "height": 9773892,
+          "hash": "0xf78506bf69c0de7749b59c01dc1a5fde400c9220701cf9ae176bab178b552b89"
+        }
+      ],
+      "counts": {
+        "comparisons": 6,
+        "matching": 6,
+        "other_subnet": 4,
+        "same_subnet_other_block": 1,
+        "excluded_by_id": 0,
+        "ambiguous_reports": 1
+      }
+    },
+    {
+      "mode": "three_values",
+      "source_subnet": 3,
+      "source_height": 9765289,
+      "source_hash": "0xee7117df7a92eb11d85c89a1d59ce7ec39cb25e22ed3bc64e9422ac40445d0ca",
+      "simulated_report": {
+        "tempo": 360,
+        "weights_rate_limit": 100,
+        "commit_reveal_weights_enabled": true
+      },
+      "matches": [
+        {
+          "netuid": 46,
+          "height": 9650156,
+          "hash": "0x5b4c42aebf13ac8a3e206d801b79bbf2f60f7cb5ae8990739731fd41ba5a945e"
+        },
+        {
+          "netuid": 3,
+          "height": 9765289,
+          "hash": "0xee7117df7a92eb11d85c89a1d59ce7ec39cb25e22ed3bc64e9422ac40445d0ca"
+        }
+      ],
+      "counts": {
+        "comparisons": 6,
+        "matching": 2,
+        "other_subnet": 1,
+        "same_subnet_other_block": 0,
+        "excluded_by_id": 0,
+        "ambiguous_reports": 1
+      }
+    },
+    {
+      "mode": "tempo_with_id",
+      "source_subnet": 3,
+      "source_height": 9765289,
+      "source_hash": "0xee7117df7a92eb11d85c89a1d59ce7ec39cb25e22ed3bc64e9422ac40445d0ca",
+      "simulated_report": {
+        "netuid": 3,
+        "name": "tempo",
+        "value": 360
+      },
+      "matches": [
+        {
+          "netuid": 3,
+          "height": 9765289,
+          "hash": "0xee7117df7a92eb11d85c89a1d59ce7ec39cb25e22ed3bc64e9422ac40445d0ca"
+        },
+        {
+          "netuid": 3,
+          "height": 9765290,
+          "hash": "0x1e6636a186d2f02ccda7c03a02b56f2ff294ec6b027c9c1936dc6231317582ec"
+        }
+      ],
+      "counts": {
+        "comparisons": 6,
+        "matching": 2,
+        "other_subnet": 0,
+        "same_subnet_other_block": 1,
+        "excluded_by_id": 4,
+        "ambiguous_reports": 1
+      }
+    },
+    {
+      "mode": "tempo_only",
+      "source_subnet": 3,
+      "source_height": 9765290,
+      "source_hash": "0x1e6636a186d2f02ccda7c03a02b56f2ff294ec6b027c9c1936dc6231317582ec",
+      "simulated_report": {
+        "tempo": 360
+      },
+      "matches": [
+        {
+          "netuid": 46,
+          "height": 9650156,
+          "hash": "0x5b4c42aebf13ac8a3e206d801b79bbf2f60f7cb5ae8990739731fd41ba5a945e"
+        },
+        {
+          "netuid": 46,
+          "height": 9650157,
+          "hash": "0xac7b0bb902b66ae72cd0a38a3d9bc212cf96b3bc9efc2acb56c834ce400c7c33"
+        },
+        {
+          "netuid": 3,
+          "height": 9765289,
+          "hash": "0xee7117df7a92eb11d85c89a1d59ce7ec39cb25e22ed3bc64e9422ac40445d0ca"
+        },
+        {
+          "netuid": 3,
+          "height": 9765290,
+          "hash": "0x1e6636a186d2f02ccda7c03a02b56f2ff294ec6b027c9c1936dc6231317582ec"
+        },
+        {
+          "netuid": 46,
+          "height": 9773891,
+          "hash": "0x094cfa52c4a0d89b9b9bc07f960377d760b8ed93af6480ba610d63b842a15d58"
+        },
+        {
+          "netuid": 46,
+          "height": 9773892,
+          "hash": "0xf78506bf69c0de7749b59c01dc1a5fde400c9220701cf9ae176bab178b552b89"
+        }
+      ],
+      "counts": {
+        "comparisons": 6,
+        "matching": 6,
+        "other_subnet": 4,
+        "same_subnet_other_block": 1,
+        "excluded_by_id": 0,
+        "ambiguous_reports": 1
+      }
+    },
+    {
+      "mode": "three_values",
+      "source_subnet": 3,
+      "source_height": 9765290,
+      "source_hash": "0x1e6636a186d2f02ccda7c03a02b56f2ff294ec6b027c9c1936dc6231317582ec",
+      "simulated_report": {
+        "tempo": 360,
+        "weights_rate_limit": 100,
+        "commit_reveal_weights_enabled": false
+      },
+      "matches": [
+        {
+          "netuid": 46,
+          "height": 9650157,
+          "hash": "0xac7b0bb902b66ae72cd0a38a3d9bc212cf96b3bc9efc2acb56c834ce400c7c33"
+        },
+        {
+          "netuid": 3,
+          "height": 9765290,
+          "hash": "0x1e6636a186d2f02ccda7c03a02b56f2ff294ec6b027c9c1936dc6231317582ec"
+        },
+        {
+          "netuid": 46,
+          "height": 9773891,
+          "hash": "0x094cfa52c4a0d89b9b9bc07f960377d760b8ed93af6480ba610d63b842a15d58"
+        },
+        {
+          "netuid": 46,
+          "height": 9773892,
+          "hash": "0xf78506bf69c0de7749b59c01dc1a5fde400c9220701cf9ae176bab178b552b89"
+        }
+      ],
+      "counts": {
+        "comparisons": 6,
+        "matching": 4,
+        "other_subnet": 3,
+        "same_subnet_other_block": 0,
+        "excluded_by_id": 0,
+        "ambiguous_reports": 1
+      }
+    },
+    {
+      "mode": "tempo_with_id",
+      "source_subnet": 3,
+      "source_height": 9765290,
+      "source_hash": "0x1e6636a186d2f02ccda7c03a02b56f2ff294ec6b027c9c1936dc6231317582ec",
+      "simulated_report": {
+        "netuid": 3,
+        "name": "tempo",
+        "value": 360
+      },
+      "matches": [
+        {
+          "netuid": 3,
+          "height": 9765289,
+          "hash": "0xee7117df7a92eb11d85c89a1d59ce7ec39cb25e22ed3bc64e9422ac40445d0ca"
+        },
+        {
+          "netuid": 3,
+          "height": 9765290,
+          "hash": "0x1e6636a186d2f02ccda7c03a02b56f2ff294ec6b027c9c1936dc6231317582ec"
+        }
+      ],
+      "counts": {
+        "comparisons": 6,
+        "matching": 2,
+        "other_subnet": 0,
+        "same_subnet_other_block": 1,
+        "excluded_by_id": 4,
+        "ambiguous_reports": 1
+      }
+    },
+    {
+      "mode": "tempo_only",
+      "source_subnet": 46,
+      "source_height": 9773891,
+      "source_hash": "0x094cfa52c4a0d89b9b9bc07f960377d760b8ed93af6480ba610d63b842a15d58",
+      "simulated_report": {
+        "tempo": 360
+      },
+      "matches": [
+        {
+          "netuid": 46,
+          "height": 9650156,
+          "hash": "0x5b4c42aebf13ac8a3e206d801b79bbf2f60f7cb5ae8990739731fd41ba5a945e"
+        },
+        {
+          "netuid": 46,
+          "height": 9650157,
+          "hash": "0xac7b0bb902b66ae72cd0a38a3d9bc212cf96b3bc9efc2acb56c834ce400c7c33"
+        },
+        {
+          "netuid": 3,
+          "height": 9765289,
+          "hash": "0xee7117df7a92eb11d85c89a1d59ce7ec39cb25e22ed3bc64e9422ac40445d0ca"
+        },
+        {
+          "netuid": 3,
+          "height": 9765290,
+          "hash": "0x1e6636a186d2f02ccda7c03a02b56f2ff294ec6b027c9c1936dc6231317582ec"
+        },
+        {
+          "netuid": 46,
+          "height": 9773891,
+          "hash": "0x094cfa52c4a0d89b9b9bc07f960377d760b8ed93af6480ba610d63b842a15d58"
+        },
+        {
+          "netuid": 46,
+          "height": 9773892,
+          "hash": "0xf78506bf69c0de7749b59c01dc1a5fde400c9220701cf9ae176bab178b552b89"
+        }
+      ],
+      "counts": {
+        "comparisons": 6,
+        "matching": 6,
+        "other_subnet": 2,
+        "same_subnet_other_block": 3,
+        "excluded_by_id": 0,
+        "ambiguous_reports": 1
+      }
+    },
+    {
+      "mode": "three_values",
+      "source_subnet": 46,
+      "source_height": 9773891,
+      "source_hash": "0x094cfa52c4a0d89b9b9bc07f960377d760b8ed93af6480ba610d63b842a15d58",
+      "simulated_report": {
+        "tempo": 360,
+        "weights_rate_limit": 100,
+        "commit_reveal_weights_enabled": false
+      },
+      "matches": [
+        {
+          "netuid": 46,
+          "height": 9650157,
+          "hash": "0xac7b0bb902b66ae72cd0a38a3d9bc212cf96b3bc9efc2acb56c834ce400c7c33"
+        },
+        {
+          "netuid": 3,
+          "height": 9765290,
+          "hash": "0x1e6636a186d2f02ccda7c03a02b56f2ff294ec6b027c9c1936dc6231317582ec"
+        },
+        {
+          "netuid": 46,
+          "height": 9773891,
+          "hash": "0x094cfa52c4a0d89b9b9bc07f960377d760b8ed93af6480ba610d63b842a15d58"
+        },
+        {
+          "netuid": 46,
+          "height": 9773892,
+          "hash": "0xf78506bf69c0de7749b59c01dc1a5fde400c9220701cf9ae176bab178b552b89"
+        }
+      ],
+      "counts": {
+        "comparisons": 6,
+        "matching": 4,
+        "other_subnet": 1,
+        "same_subnet_other_block": 2,
+        "excluded_by_id": 0,
+        "ambiguous_reports": 1
+      }
+    },
+    {
+      "mode": "tempo_with_id",
+      "source_subnet": 46,
+      "source_height": 9773891,
+      "source_hash": "0x094cfa52c4a0d89b9b9bc07f960377d760b8ed93af6480ba610d63b842a15d58",
+      "simulated_report": {
+        "netuid": 46,
+        "name": "tempo",
+        "value": 360
+      },
+      "matches": [
+        {
+          "netuid": 46,
+          "height": 9650156,
+          "hash": "0x5b4c42aebf13ac8a3e206d801b79bbf2f60f7cb5ae8990739731fd41ba5a945e"
+        },
+        {
+          "netuid": 46,
+          "height": 9650157,
+          "hash": "0xac7b0bb902b66ae72cd0a38a3d9bc212cf96b3bc9efc2acb56c834ce400c7c33"
+        },
+        {
+          "netuid": 46,
+          "height": 9773891,
+          "hash": "0x094cfa52c4a0d89b9b9bc07f960377d760b8ed93af6480ba610d63b842a15d58"
+        },
+        {
+          "netuid": 46,
+          "height": 9773892,
+          "hash": "0xf78506bf69c0de7749b59c01dc1a5fde400c9220701cf9ae176bab178b552b89"
+        }
+      ],
+      "counts": {
+        "comparisons": 6,
+        "matching": 4,
+        "other_subnet": 0,
+        "same_subnet_other_block": 3,
+        "excluded_by_id": 2,
+        "ambiguous_reports": 1
+      }
+    },
+    {
+      "mode": "tempo_only",
+      "source_subnet": 46,
+      "source_height": 9773892,
+      "source_hash": "0xf78506bf69c0de7749b59c01dc1a5fde400c9220701cf9ae176bab178b552b89",
+      "simulated_report": {
+        "tempo": 360
+      },
+      "matches": [
+        {
+          "netuid": 46,
+          "height": 9650156,
+          "hash": "0x5b4c42aebf13ac8a3e206d801b79bbf2f60f7cb5ae8990739731fd41ba5a945e"
+        },
+        {
+          "netuid": 46,
+          "height": 9650157,
+          "hash": "0xac7b0bb902b66ae72cd0a38a3d9bc212cf96b3bc9efc2acb56c834ce400c7c33"
+        },
+        {
+          "netuid": 3,
+          "height": 9765289,
+          "hash": "0xee7117df7a92eb11d85c89a1d59ce7ec39cb25e22ed3bc64e9422ac40445d0ca"
+        },
+        {
+          "netuid": 3,
+          "height": 9765290,
+          "hash": "0x1e6636a186d2f02ccda7c03a02b56f2ff294ec6b027c9c1936dc6231317582ec"
+        },
+        {
+          "netuid": 46,
+          "height": 9773891,
+          "hash": "0x094cfa52c4a0d89b9b9bc07f960377d760b8ed93af6480ba610d63b842a15d58"
+        },
+        {
+          "netuid": 46,
+          "height": 9773892,
+          "hash": "0xf78506bf69c0de7749b59c01dc1a5fde400c9220701cf9ae176bab178b552b89"
+        }
+      ],
+      "counts": {
+        "comparisons": 6,
+        "matching": 6,
+        "other_subnet": 2,
+        "same_subnet_other_block": 3,
+        "excluded_by_id": 0,
+        "ambiguous_reports": 1
+      }
+    },
+    {
+      "mode": "three_values",
+      "source_subnet": 46,
+      "source_height": 9773892,
+      "source_hash": "0xf78506bf69c0de7749b59c01dc1a5fde400c9220701cf9ae176bab178b552b89",
+      "simulated_report": {
+        "tempo": 360,
+        "weights_rate_limit": 100,
+        "commit_reveal_weights_enabled": false
+      },
+      "matches": [
+        {
+          "netuid": 46,
+          "height": 9650157,
+          "hash": "0xac7b0bb902b66ae72cd0a38a3d9bc212cf96b3bc9efc2acb56c834ce400c7c33"
+        },
+        {
+          "netuid": 3,
+          "height": 9765290,
+          "hash": "0x1e6636a186d2f02ccda7c03a02b56f2ff294ec6b027c9c1936dc6231317582ec"
+        },
+        {
+          "netuid": 46,
+          "height": 9773891,
+          "hash": "0x094cfa52c4a0d89b9b9bc07f960377d760b8ed93af6480ba610d63b842a15d58"
+        },
+        {
+          "netuid": 46,
+          "height": 9773892,
+          "hash": "0xf78506bf69c0de7749b59c01dc1a5fde400c9220701cf9ae176bab178b552b89"
+        }
+      ],
+      "counts": {
+        "comparisons": 6,
+        "matching": 4,
+        "other_subnet": 1,
+        "same_subnet_other_block": 2,
+        "excluded_by_id": 0,
+        "ambiguous_reports": 1
+      }
+    },
+    {
+      "mode": "tempo_with_id",
+      "source_subnet": 46,
+      "source_height": 9773892,
+      "source_hash": "0xf78506bf69c0de7749b59c01dc1a5fde400c9220701cf9ae176bab178b552b89",
+      "simulated_report": {
+        "netuid": 46,
+        "name": "tempo",
+        "value": 360
+      },
+      "matches": [
+        {
+          "netuid": 46,
+          "height": 9650156,
+          "hash": "0x5b4c42aebf13ac8a3e206d801b79bbf2f60f7cb5ae8990739731fd41ba5a945e"
+        },
+        {
+          "netuid": 46,
+          "height": 9650157,
+          "hash": "0xac7b0bb902b66ae72cd0a38a3d9bc212cf96b3bc9efc2acb56c834ce400c7c33"
+        },
+        {
+          "netuid": 46,
+          "height": 9773891,
+          "hash": "0x094cfa52c4a0d89b9b9bc07f960377d760b8ed93af6480ba610d63b842a15d58"
+        },
+        {
+          "netuid": 46,
+          "height": 9773892,
+          "hash": "0xf78506bf69c0de7749b59c01dc1a5fde400c9220701cf9ae176bab178b552b89"
+        }
+      ],
+      "counts": {
+        "comparisons": 6,
+        "matching": 4,
+        "other_subnet": 0,
+        "same_subnet_other_block": 3,
+        "excluded_by_id": 2,
+        "ambiguous_reports": 1
+      }
+    }
+  ]
+}

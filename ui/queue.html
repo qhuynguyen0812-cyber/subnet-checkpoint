@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-@@CSSHASH@@'; script-src 'sha256-@@JSHASH@@'; img-src data:; connect-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>Ticket queue · Subnet Checkpoint</title>
+<link rel="icon" href="data:,">
+<style>@@CSS@@</style>
+</head>
+<body>
+<header><div class="wrap navbar">
+  <div class="brand"><svg width="34" height="34" aria-hidden="true" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#006857"/><path d="M6 10h22M9 17h16M12 24h10" stroke="#e0ffca" stroke-width="3.4"/></svg>Subnet Checkpoint</div>
+  <div class="offline"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="8" width="12" height="9" rx="2"/><path d="M7 8V6a3 3 0 0 1 6 0v2M10 11v3"/></svg>Offline replay</div>
+</div></header>
+<main class="wrap">
+<section class="lead">
+ <div><h1>Review subnet tickets</h1><p>Find reports of the same change and check for conflicting evidence.</p></div>
+ <div id="drop">
+   <button type="button" id="pick" class="primary" aria-describedby="limit"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 12V2M4 7l5-5 5 5M2 11v5h14v-5"/></svg>Open local files</button>
+   <input type="file" multiple id="files" accept=".json,application/json" hidden>
+   <small id="limit">Select or drop 2–16 JSON tickets · 1 MiB each</small>
+ </div>
+</section>
+<div class="bar">
+ <div class="options" role="group" aria-label="Example queues">
+  <button id="sample" type="button" aria-pressed="false">Four recordings</button>
+  <button id="upgrade" type="button" aria-pressed="false">600 → 601</button>
+  <button id="simulation" type="button" aria-pressed="false">Conflict drill</button>
+ </div>
+ <button id="clear" type="button" class="subtle">Clear queue</button>
+</div>
+<noscript>Enable JavaScript in this file to replay the recordings locally.</noscript>
+<div id="announce" role="status" aria-live="polite"></div>
+<div id="changeNotice" role="status" aria-atomic="true"></div>
+<div id="error" role="alert" hidden></div>
+<section id="empty" hidden><h2>Queue cleared</h2><p>Open two or more Finney tickets, or try an example above.</p></section>
+<div id="output" hidden>
+ <section id="hero" aria-labelledby="outcome">
+  <div class="story">
+   <div id="origin" class="eyebrow"></div>
+   <h2 id="outcome"></h2><p id="explain"></p>
+   <div id="metric"></div>
+  </div>
+  <figure id="chart"></figure>
+ </section>
+ <section id="list" aria-labelledby="reviews">
+  <div class="heading"><h2 id="reviews">Ticket decisions <span id="count"></span></h2>
+   <button id="names" type="button" class="subtle" aria-pressed="false" hidden>Show filenames</button>
+  </div>
+  <div class="sheet" id="sheet"></div>
+  <p class="quiet">Input numbers follow selection order. Expand a row for the next check.</p>
+ </section>
+ <section id="comparison" aria-labelledby="reviewPairs">
+  <div class="heading"><h2 id="reviewPairs">Pair evidence <span id="compared"></span></h2></div>
+  <div class="sheet" id="pairs"></div>
+ </section>
+ <section id="handoff">
+  <div><h2>Save a review note</h2><p>Includes input numbers and block heights. Filenames, notes, hashes, and response data stay out of the export.</p></div>
+  <div class="actions"><button id="saveMd" type="button">Save Markdown</button><button id="saveJson" type="button">Save JSON</button></div>
+ </section>
+</div>
+<footer><strong>Finney · Local review</strong><p>Offline replay checks whether a recording is consistent. Verify the blocks against trusted archives before closing an issue. This page makes no network requests and stores no files.</p></footer>
+</main>
+<script>@@JS@@</script>
+</body>
+</html>

@@ -1,6 +1,9 @@
 // Inputs come from replay() and compareArchives() in this tab. Never serialize
 // the original ticket, user notes, service errors, file name or raw responses.
+import { adjacentPair } from './replay.mjs?v=finney602'
+
 const actions = {
+  matching: ['Matching values one block apart', 'Check both archives to verify the stored values and parent link.'],
   replay: ['Recording only', 'Check both archives before relying on this pair.'],
   inconclusive: ['Matching endpoints', 'Sample a narrower interval. Changes inside the range remain possible.'],
   confirmed: ['Both archives matched', 'Cite the two hashes below. Check events separately to attribute a cause.'],
@@ -37,15 +40,21 @@ function peerLine(name, peer, r) {
 
 export function brief({result:r, counts, versions}, check = null) {
   const located = r.status === 'located'
-  if (check && (!located || !matches(r, check))) throw Error('The comparison belongs to another search.')
-  let state = located ? 'replay' : 'inconclusive'
+  const pair = adjacentPair(r)
+  const matching = Boolean(pair && !located)
+  if (check && (!pair || pair.relation !== check.relation || !matches(pair, check))) throw Error('The comparison belongs to another search.')
+  let state = located ? 'replay' : matching ? 'matching' : 'inconclusive'
   if (check) {
     const states = services.map(([key]) => check.peers[key].status)
     state = states.includes('conflict') ? 'conflict' :
       states.every(s => s === 'confirmed') ? 'confirmed' : 'incomplete'
     if (state !== check.status || !Number.isFinite(Date.parse(check.checked_at))) throw Error('Invalid comparison.')
   }
-  const [title, action] = actions[state]
+  const [title, action] = matching && state === 'confirmed'
+    ? ['Both archives matched', pair.before.raw === null
+      ? 'Both entries are absent. Check the default in each runtime.'
+      : 'Both heights have the same stored value. No setting change was observed between them.']
+    : actions[state]
   const points = located ? [r.before, r.after] : r.archive_probes.slice(0, 2)
   const lines = [
     'Finney / Subnet ' + r.netuid + ' / ' + r.field,
@@ -60,8 +69,8 @@ export function brief({result:r, counts, versions}, check = null) {
   ]
   if (check) {
     lines.push(new Date(check.checked_at).toISOString())
-    for (const [key, name] of services) lines.push(peerLine(name, check.peers[key], r))
-  } else lines.push(located ? 'No fresh comparison included.' : 'No adjacent pair to check.')
+    for (const [key, name] of services) lines.push(peerLine(name, check.peers[key], pair))
+  } else lines.push(pair ? 'No fresh comparison included.' : 'No adjacent pair to check.')
   lines.push('', 'REPRODUCE FROM THE PROJECT FOLDER',
     ['python', 'locate_change.py', r.netuid, r.field, ...r.range].join(' '),
     'This unsigned note covers stored settings only. Verify independently before acting.', '')

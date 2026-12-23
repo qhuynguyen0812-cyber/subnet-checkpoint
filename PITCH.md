@@ -2,42 +2,57 @@
 
 **Track 2 · Developer Tools & Infrastructure**
 
-A miner reports that subnet 1 has one weight-setting interval. A validator sees another. Before they change a configuration, they need to establish which network, block and runtime each observed. Subnet Checkpoint records those facts alongside the raw settings from two Finney RPC services. A teammate can replay the receipt from a support ticket without a wallet or API key.
+**Try the support handoff.** In [Handoff](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/index.html#handoff), compare two otherwise identical reports across the Finney 601 → 602 upgrade. Without the original hash, both blocks fit. With it, only one fits. Save the case and open it on a second machine using **Import report → Automatic**. The reviewer can reproduce the decision offline, see which evidence is missing and choose whether to check both archives again.
 
-## One ticket, two checks
+The working hypothesis is that sharing one replayable file will reduce follow-up questions without encouraging false certainty. [The pilot](PILOT.md) measures that tradeoff. The examples use simulated reports and recorded chain data. They do not establish user adoption or time saved.
 
-[Replay the recorded subnet 46 case](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html). Commit/reveal changed from enabled to disabled at block 9,650,157. Choose **Try an altered copy**, read the parent-link error and restore the original. The replay can detect this inconsistency even after an archive stops serving historical state. Choose **Check both archives** to compare the two blocks directly with Opentensor and OnFinality. The panel separates a disagreement from an unavailable source. The Python verifier can repeat the check independently.
+A miner says commit/reveal is on. A validator says it is off. On Finney subnet 46, both answers fit the evidence. The setting changed between blocks 9,650,156 and 9,650,157. Asking both people to run the command again today would lose that distinction.
 
-## When two reports may be duplicates
+[Open Subnet Checkpoint](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/index.html) in a browser. Select **Try subnet 46**, then **Add sample hash**. Four plausible readings narrow to three, then one. **Decision trail** shows exactly why. The example uses a simulated report and recorded Finney data.
 
-Two operators can query different intervals and still find the same change. A file-by-file diff would show 62 replies against 35. [Compare the two real subnet 46 recordings](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html#compare) to see the matching blocks and bytes. The comparison replays both searches offline, checks all shared heights and returns a compact JSON decision for a help desk. Any conflict keeps the case open. A match is a candidate for review, never an automatic closure.
+In **Cases**, try **Conflicting subnet IDs**. Even after correcting the subnet and entering a hash, the desk says **Partial match**. Only tempo was supplied. A maintainer can draft a specific follow-up, save the evidence and reopen the investigation after receiving a reply.
 
-## Why a successful transaction can be misleading
+[Replay the two observations](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html#compare) · [Read the sample support note](docs/queue.md) · [Inspect the recorded bytes](docs/sn46-comparison.json)
 
-[Inspect a second recorded change](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html?case=120#execution). On subnet 120 a proxy submitted the change. Its outer success event alone cannot tell a support engineer whether the delegated call worked. The verifier checks the subnet change at event 191, the proxy result at 192 and the outer result at 195. All three must agree on extrinsic 19. The [reproduction](README.md#recheck-a-delegated-change) includes the ticket and an independent two-archive check. Select **Try without event 192** in the demo. The setting still changes, but attribution is withheld until the proxy result is restored.
+## The first user
 
-## A change across three runtimes
+Start with a maintainer handling configuration reports from miners and validators. The Bittensor repositories have documented [different lists of hyperparameters](https://github.com/RaoFoundation/btcli/issues/249), [a decoding failure](https://github.com/RaoFoundation/bittensor/issues/2119) and [questions about older blocks across runtimes](https://github.com/RaoFoundation/bittensor/issues/3138). All three reports are closed. They explain why the time, runtime and raw bytes belong in a ticket. Their frequency today and the demand for this workflow remain open questions.
 
-[Replay subnet 3](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html?case=3). Across 28,731 blocks, 17 probes sampled three runtime versions. Both sides of the change used version 600. The [archive check](docs/sn3-live-check.json) confirmed the pair in 20 calls. [Extrinsic 10](docs/sn3-call.json) submitted the change through a proxy with no forced type. Event 347 confirms that the inner call succeeded. Its permission class remains unspecified. A maintainer can [repeat the check](README.md#replay-three-runtimes) from the saved recording and public archives.
+## What the maintainer gets
 
-## Start with a report, leave with evidence
+A reporter can save a JSON ticket from the browser. The support desk can replay the ticket with a runtime capture and a raw report entirely offline. It highlights conflicting fields and separates the values a runtime returns from what was explicitly stored. Another operator can replay it locally with Python 3.10 or later. The file preserves the questions sent to two archives, their responses and the link between adjacent blocks. A fresh archive check is still necessary to establish trust in a recording.
 
-A second operator can now [create a ticket in the browser](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html#capture) using just a subnet, a setting and two finalized heights. For a short live test, set the start to **9650156** and the end to **9650157**. Choose **Start search**, then **Save ticket JSON**. Reopen the file offline or give it to a teammate running Python.
+The queue reader prepares a Markdown note for a support thread or JSON for a help desk. A short search can agree with two longer searches that contradict each other at another height. The reader checks the overlap of each relevant pair and holds both suggestions in that case. A repeated attachment is identified separately. The maintainer decides whether to close a ticket.
 
-The [browser recording](docs/sn46-browser.json) took 35 archive reads. Python independently replayed both provider queues and reproduced the same two block hashes as the [501-block search](docs/sn46-ticket.json). If both endpoints match, the tool reports an inconclusive result. A timeout or disagreement produces no ticket.
+## The same number can tell two stories
 
-## What a reviewer can reproduce
+[Compare one simulated BTCLI report](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/btcli.html) with six recorded blocks. Subnet 3 explicitly stores a weight update limit of 100. Subnet 46 has no stored override at either sampled pair, yet its runtime also returns 100. Four blocks match all three reported settings. A maintainer can now explain why a block reference matters and request the missing context.
 
-Run `python -m unittest -v` for the offline checks. Then run `python checkpoint.py 1` for the current state. To see what happens when historical coverage differs, run `python recheck_receipt.py finney-1.json`. The [recorded recheck](pinned-recheck-9701103.json) shows one provider had discarded the state and the other still served it. Future availability depends on each provider's retention policy.
+In [a reproducible experiment](README.md#which-readings-could-fit), matching tempo alone admitted 16 cross-subnet pairs across 36 comparisons. Requiring the reported subnet ID excluded all 16. Fourteen other matches within the right subnet remained. A block hash is still needed. These counts describe selected recordings and simulated reports. The [operator pilot](PILOT.md) is a proposal for measuring actual time and error rates.
 
-At block 9,701,103, we also decoded the runtime's published metadata with scalecodec, derived the four storage keys from it, and read each key individually from the archival provider. Both the stored bytes and the decoded values matched the original receipt from both endpoints. The [comparison](layout-check-9701103.json) includes the block hash, metadata digest and per-key results. This is an independent check of the decoder for that runtime. Both checks still trust the RPC providers for chain data.
+## A four-file exercise
 
-A support ticket can also give a wide block range. For subnet 46, the search sampled 11 heights between 9,649,900 and 9,650,400 and located a commit/reveal change between parent and child. Both services confirmed the two final observations. The browser ties the two hashes to a separately decoded call. Both archives identify extrinsic 12 and events 199 and 202. The [62-second walkthrough](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/#walkthrough) shows the search, evidence and failed replay. [Reproduce the search](README.md#find-the-block-where-a-setting-changed) · [Inspect all 11 observations](docs/sn46-search.json)
+Open [the review page](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/queue.html) offline. In **Four recordings**, expand input 1 to see why a long search and a short one point to the same change. Switch to **Conflict drill**. A simulated third ticket changes the decision even though all three agree on the same two adjacent blocks. The note lets you hand off a decision without forwarding the original recordings.
 
-## Getting it into operators' hands
+Run `python queue_exercise.py` from the repository root. The [recorded trial](docs/queue-exercise.json) compares all six pairs using the two-file tool, then repeats the exercise with the queue reader. Both methods flag inputs 1 and 3 for review. One search covered 501 blocks and the other covered two. The subnet 120 and subnet 3 reports stay separate. Grouping by subnet and setting reduces the number of full file replays from twelve to four. These are measured software operations. No time savings for people have been measured.
 
-The first users are subnet maintainers fielding configuration tickets. The proposed pilot is to invite one maintainer to add a receipt attachment to their issue template. For each relevant ticket, record whether a second operator can reproduce the observation, how many clarification messages they send, and whether archival data is still available. Compare those results with earlier tickets from that maintainer before proposing broader adoption. No operator has enrolled in this pilot yet. The [exercise and scoring sheet](PILOT.md) are ready for a dry run.
+[Inspect the proxy example](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html?case=120#execution). Remove event 192. The state change remains visible, but identifying the delegated call now requires additional evidence.
 
-For the recorded change, live capture took 32.73 seconds and made 62 RPC requests. Seven offline replays took a median of 0.21 seconds, including Python startup. This measures the cost of repeating a search. The pilot measures whether faster replay helps people resolve a report.
+## A runtime change can leave the setting alone
 
-The CLI and its saved JSON receipts can run inside an existing support workflow at no service charge. If maintainers need longer retention, the next step is to test demand for an optional scheduled archive. The prototype currently checks four storage items on runtimes 498, 502, 507, 508, 509 and 600. The [layout audits](README.md#check-a-finney-runtime) derive the keys independently and compare 11 subnet samples across four versions with both archives. It requires review of the storage layout before accepting a new runtime.
+[Replay the same setting across runtimes 600 and 601](docs/sn46-upgrade-601.json) in the queue alongside the subnet 46 change. Both adjacent heights at the upgrade recorded commit/reveal as off. The queue gives those two readings a separate decision. A support engineer can check the two heights directly. A wider interval with matching endpoints still leaves a gap to investigate.
+
+## How to reach maintainers
+
+Offer one maintainer a free [issue template](SUPPORT.md) and ask them to test it in their existing support queue. Run [the pilot](PILOT.md) on matched cases. Compare accuracy and unresolved tickets first, then clarification messages and time to a checked answer. Abandon or simplify the template if the attachment adds work without improving the decision.
+
+The first distribution channel is an existing repository's issue template. The second is a help desk that reads the same JSON. No hosted account, wallet or API key is needed for replay. Explore optional longer retention only if missing history repeatedly prevents resolution. No operator has enrolled yet.
+
+The prototype covers four storage maps and seven reviewed Finney runtimes. It can isolate one change inside a range. It cannot establish that no other change occurred. An unsigned recording can be internally consistent and still be fabricated. OpenAI Codex assisted with implementation, interface design, tests and documentation.
+
+
+## A recorded upgrade in one minute
+
+Open [the subnet 46 case](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/index.html#upgrade602). The support ticket asks whether a runtime upgrade changed the weight update limit. Both settings panels show 100. Open the block detail and compare the empty override with the answer the runtime returned. The operator can now explain why the settings still match and ask for the original hash. Save the evidence, reopen the case offline and repeat the decision.
+
+The two reports [about parameter lists](https://github.com/RaoFoundation/btcli/issues/249) and [decoding](https://github.com/RaoFoundation/bittensor/issues/2119) are historical examples. A pilot would need to measure whether the desk actually reduces repeated requests for context. No operator study has been conducted.

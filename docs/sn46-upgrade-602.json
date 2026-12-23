@@ -1,0 +1,157 @@
+{
+  "format": "subnet-checkpoint/ticket-1",
+  "observation": {
+    "netuid": 46,
+    "field": "CommitRevealWeightsEnabled",
+    "range": [
+      9781143,
+      9781144
+    ],
+    "archive_probes": [
+      {
+        "height": 9781143,
+        "hash": "0x70ed67b1114e06eef1cf0f96bd86dac57be401743ad1c8dda9c0e88c03609393",
+        "raw": "0x00",
+        "value": false
+      },
+      {
+        "height": 9781144,
+        "hash": "0x0c31d458f86debfcea5130b3c81b5b6a863f267d5a4c63c16ae4ec724c8d5ad3",
+        "raw": "0x00",
+        "value": false
+      }
+    ],
+    "status": "equal_endpoints"
+  },
+  "responses": {
+    "archive": [
+      [
+        "chain_getBlockHash",
+        [
+          0
+        ],
+        "0x2f0555cc76fc2840a25a6ea3b9637146806f1f44b090c175ffde2a7e5ab36c03"
+      ],
+      [
+        "chain_getFinalizedHead",
+        [],
+        "0x37ce1753a5ca7772d9e8f0b8cf4f2509ac7303255705fef4eeb256a11ed597e5"
+      ],
+      [
+        "chain_getHeader",
+        [
+          "0x37ce1753a5ca7772d9e8f0b8cf4f2509ac7303255705fef4eeb256a11ed597e5"
+        ],
+        {
+          "number": "0x954615",
+          "parentHash": "0x255bc69273903e0c0aa0dc7f8635ee62d662fcc5ccba0006c33fcc8f0cabc612"
+        }
+      ],
+      [
+        "chain_getBlockHash",
+        [
+          9781143
+        ],
+        "0x70ed67b1114e06eef1cf0f96bd86dac57be401743ad1c8dda9c0e88c03609393"
+      ],
+      [
+        "state_getRuntimeVersion",
+        [
+          "0x70ed67b1114e06eef1cf0f96bd86dac57be401743ad1c8dda9c0e88c03609393"
+        ],
+        {
+          "specName": "node-subtensor",
+          "specVersion": 601
+        }
+      ],
+      [
+        "state_queryStorageAt",
+        [
+          [
+            "0x658faa385070e074c85bf6b568cf05550e30450fc4d507a846032a7fa65d9a432e00",
+            "0x658faa385070e074c85bf6b568cf05557641384bb339f3758acddfd7053d33172e00",
+            "0x658faa385070e074c85bf6b568cf05552d919f5b3b970cd2c91638872d3aa64c2e00",
+            "0x658faa385070e074c85bf6b568cf05558fb0d3eb3d4ea01122652b09d1d43c652e00"
+          ],
+          "0x70ed67b1114e06eef1cf0f96bd86dac57be401743ad1c8dda9c0e88c03609393"
+        ],
+        [
+          {
+            "block": "0x70ed67b1114e06eef1cf0f96bd86dac57be401743ad1c8dda9c0e88c03609393",
+            "changes": [
+              [
+                "0x658faa385070e074c85bf6b568cf05550e30450fc4d507a846032a7fa65d9a432e00",
+                "0x01"
+              ],
+              [
+                "0x658faa385070e074c85bf6b568cf05557641384bb339f3758acddfd7053d33172e00",
+                "0x6801"
+              ],
+              [
+                "0x658faa385070e074c85bf6b568cf05552d919f5b3b970cd2c91638872d3aa64c2e00",
+                null
+              ],
+              [
+                "0x658faa385070e074c85bf6b568cf05558fb0d3eb3d4ea01122652b09d1d43c652e00",
+                "0x00"
+              ]
+            ]
+          }
+        ]
+      ],
+      [
+        "chain_getBlockHash",
+        [
+          9781144
+        ],
+        "0x0c31d458f86debfcea5130b3c81b5b6a863f267d5a4c63c16ae4ec724c8d5ad3"
+      ],
+      [
+        "state_getRuntimeVersion",
+        [
+          "0x0c31d458f86debfcea5130b3c81b5b6a863f267d5a4c63c16ae4ec724c8d5ad3"
+        ],
+        {
+          "specName": "node-subtensor",
+          "specVersion": 602
+        }
+      ],
+      [
+        "state_queryStorageAt",
+        [
+          [
+            "0x658faa385070e074c85bf6b568cf05550e30450fc4d507a846032a7fa65d9a432e00",
+            "0x658faa385070e074c85bf6b568cf05557641384bb339f3758acddfd7053d33172e00",
+            "0x658faa385070e074c85bf6b568cf05552d919f5b3b970cd2c91638872d3aa64c2e00",
+            "0x658faa385070e074c85bf6b568cf05558fb0d3eb3d4ea01122652b09d1d43c652e00"
+          ],
+          "0x0c31d458f86debfcea5130b3c81b5b6a863f267d5a4c63c16ae4ec724c8d5ad3"
+        ],
+        [
+          {
+            "block": "0x0c31d458f86debfcea5130b3c81b5b6a863f267d5a4c63c16ae4ec724c8d5ad3",
+            "changes": [
+              [
+                "0x658faa385070e074c85bf6b568cf05550e30450fc4d507a846032a7fa65d9a432e00",
+                "0x01"
+              ],
+              [
+                "0x658faa385070e074c85bf6b568cf05557641384bb339f3758acddfd7053d33172e00",
+                "0x6801"
+              ],
+              [
+                "0x658faa385070e074c85bf6b568cf05552d919f5b3b970cd2c91638872d3aa64c2e00",
+                null
+              ],
+              [
+                "0x658faa385070e074c85bf6b568cf05558fb0d3eb3d4ea01122652b09d1d43c652e00",
+                "0x00"
+              ]
+            ]
+          }
+        ]
+      ]
+    ],
+    "onfinality": []
+  }
+}

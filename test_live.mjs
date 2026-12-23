@@ -161,7 +161,7 @@ test('different blocks may legitimately straddle a runtime upgrade', async () =>
 test('subnet 3 recheck agrees with Python on both archives and detects a changed version', async () => {
   const input = JSON.parse(readFileSync('docs/sn3-ticket.json','utf8'))
   const cli = JSON.parse(readFileSync('docs/sn3-live-check.json','utf8'))
-  for (const [v,status] of [[600,'confirmed'], [509,'conflict'], [601,'incomplete']]) {
+  for (const [v,status] of [[600,'confirmed'], [509,'conflict'], [601,'conflict'], [602,'conflict'], [603,'incomplete']]) {
     const {request,log} = service((name,id,body) => {
       if (name === 'onfinality' && id === 5) body.result.specVersion = v
     },input)

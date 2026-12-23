@@ -25,8 +25,13 @@ def _index(ticket):
 
 def compare_tickets(first, second):
     """Return a bounded, path-free report only after both replays have succeeded."""
-    a, left = _index(first)
-    b, right = _index(second)
+    return _compare_indexed(_index(first), _index(second))
+
+
+def _compare_indexed(first, second):
+    """Compare two results of _index after full replay."""
+    a, left = first
+    b, right = second
     report = {"format": "subnet-checkpoint/comparison-1", "network": "Finney",
               "evidence": "offline", "first": a, "second": b, "shared_heights": [],
               "conflicts": []}

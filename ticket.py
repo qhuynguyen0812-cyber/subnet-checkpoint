@@ -90,7 +90,7 @@ def replay_pinned(ticket):
 
 
 def render(ticket):
-    result = replay(ticket)
+    result, versions = replay_pinned(ticket)
     start, end = result["range"]
     samples = len(result["archive_probes"])
     calls = sum(len(rows) for rows in ticket["responses"].values())
@@ -106,6 +106,14 @@ def render(ticket):
             lines.append(f"| {probe['height']} | {value} | {raw} | `{probe['hash']}` |")
         lines.extend(["", "Opentensor and OnFinality agreed on both blocks, the stored settings "
                       "and the parent link. An absent entry may have a runtime default."])
+    elif end == start + 1:
+        lines += ["Matching stored values at consecutive heights. Only Opentensor was sampled.", ""]
+        for probe in result["archive_probes"]:
+            raw = probe["raw"] or "absent"
+            version = versions[probe["hash"]][1]
+            lines.append(f"- {probe['height']} / v{version} / {raw} / `{probe['hash']}`")
+        lines += ["", "Check both archives and the parent link with `verify_ticket.py --adjacent`. "
+                  "Runtime defaults can differ when a storage entry is absent."]
     else:
         lines.append("Inconclusive. The archive returned equal stored "
                      "values at both ends. A change inside the range is still possible. No second provider was queried.")

@@ -30,7 +30,7 @@ def upgraded(values, field=FIELD, versions=(509, 600)):
 
 class RuntimeTests(TestCase):
     def test_layout_audits_cover_the_same_four_keys_at_each_reviewed_height(self):
-        for v, height in [(508, 9740508), (509, 9751551), (600, 9767012)]:
+        for v, height in [(508, 9740508), (509, 9751551), (600, 9767012), (601, 9775392), (602, 9782791)]:
             rows = json.loads((ROOT / f"layout-{v}.json").read_bytes())
             self.assertEqual([r["netuid"] for r in rows], [1, 46, 120])
             self.assertEqual(len({r["block"] for r in rows}), 1)
@@ -61,7 +61,7 @@ class RuntimeTests(TestCase):
                         self.assertEqual(result["values"][name], spec["decoded"])
 
     def test_future_or_untyped_runtime_stops_before_storage(self):
-        for v in [510, 599, 601, "600", 600.0, True, None]:
+        for v in [510, 599, 603, "600", "601", "602", 600.0, 601.0, 602.0, True, None]:
             def version_only(endpoint, method, args):
                 self.assertEqual(method, "state_getRuntimeVersion")
                 return {"specName": "node-subtensor", "specVersion": v}
@@ -70,7 +70,7 @@ class RuntimeTests(TestCase):
                 read_state("archive", digest(10), storage_keys(46), version_only)
 
     def test_an_upgrade_alone_cannot_explain_a_change(self):
-        for pair in [(507, 508), (508, 509), (509, 600)]:
+        for pair in [(507, 508), (508, 509), (509, 600), (600, 601), (601, 602)]:
             rpc = upgraded(["0x01", "0x01"], versions=pair)
             ticket = capture(46, FIELD, 10, 11, rpc)
             observed, versions = replay_pinned(ticket)
@@ -139,7 +139,7 @@ class RuntimeTests(TestCase):
     def test_fresh_version_conflict_is_distinct_from_unsupported(self):
         values = ["0x01", "0x00"]
         t = capture(46, FIELD, 10, 11, upgraded(values))
-        for version, expected in [(508, "conflict"), (601, "incomplete")]:
+        for version, expected in [(508, "conflict"), (601, "conflict"), (602, "conflict"), (603, "incomplete")]:
             result = verify(t, upgraded(values, versions=(509, version)))
             self.assertEqual(result["status"], expected)
             self.assertEqual({p["status"] for p in result["peers"].values()}, {expected})

@@ -1,9 +1,9 @@
-import { capture, plan, TIMEOUT } from './capture.mjs?v=finney600'
-import { LIMIT, parseTicket, replay, matchesPublishedCall } from './replay.mjs?v=finney600'
-import { compareArchives } from './live.mjs?v=finney600'
+import { capture, plan, TIMEOUT } from './capture.mjs?v=finney602'
+import { LIMIT, parseTicket, replay, adjacentPair, matchesPublishedCall } from './replay.mjs?v=finney602'
+import { compareArchives } from './live.mjs?v=finney602'
 
-import { comparisonPanel } from './compare-panel.mjs?v=pair1'
-import { brief } from './brief.mjs?v=dispatch2'
+import { comparisonPanel } from './compare-panel.mjs?v=finney602'
+import { brief } from './brief.mjs?v=finney602'
 
 const el = id => document.getElementById(id)
 const put = (id, value) => { el(id).textContent = value }
@@ -13,7 +13,8 @@ const titles = {CommitRevealWeightsEnabled: 'Commit/reveal for weights', Tempo: 
 let current, original, loading = false, revision = 0
 const publishedCalls = new Map()
 // Fixed cases only. Never fetch a path supplied by a query, fragment or ticket.
-const examples = new Map([[46, 'example'], [120, 'proxyCase'], [3, 'runtimeCase']])
+const examples = new Map([[46, 'example'], [120, 'proxyCase'], [3, 'runtimeCase'], ['upgrade', 'upgradeCase'], ['upgrade602', 'upgrade602Case']])
+const examplePath = id => id === 'upgrade602' ? 'sn46-upgrade-602.json' : id === 'upgrade' ? 'sn46-upgrade-601.json' : 'sn' + id + '-ticket.json'
 
 let jumpToNote = location.hash === '#handoff'
 let jumpToImpact = location.hash === '#impact'
@@ -71,6 +72,7 @@ el('toggleEvidence').onclick = () => {
   showProxy(call, !el('proxyStep').classList.contains('missing'))
 }
 for (const netuid of examples.keys()) {
+  if (typeof netuid !== 'number') continue
   fetch('./sn' + netuid + '-call.json').then(async res => {
     if (!res.ok) return
     publishedCalls.set(netuid, await res.json())
@@ -88,8 +90,9 @@ function setCase(netuid, simulation = false) {
     link.textContent = ''
     return
   }
-  link.href = 'sn' + netuid + '-ticket.json'
-  link.textContent = (simulation ? 'Download original SN' : 'Download SN') + netuid + ' JSON ↓'
+  link.href = examplePath(netuid)
+  const name = netuid === 'upgrade602' ? 'SN46 v602 upgrade' : netuid === 'upgrade' ? 'SN46 upgrade' : 'SN' + netuid
+  link.textContent = (simulation ? 'Download original ' : 'Download ') + name + ' JSON ↓'
 }
 
 const resetComparison = comparisonPanel(saveFile)
@@ -138,7 +141,7 @@ function clearLive() {
 }
 function peerMessage(peer) {
   if (peer.status !== 'confirmed') {
-    const where = peer.side ? ' at ' + fmt(current.result[peer.side].height) : ''
+    const where = peer.side ? ' at ' + fmt(adjacentPair(current.result)[peer.side].height) : ''
     return (peer.status === 'conflict' ? 'Conflict' : 'Incomplete') + ' · ' + peer.reason + where
   }
   return 'Match · ' + (peer.before.raw ?? 'Absent') + ' → ' + (peer.after.raw ?? 'Absent')
@@ -150,7 +153,7 @@ el('readPair').onclick = async () => {
     put('outcome', 'Check stopped. The recorded replay is unchanged.')
     return
   }
-  if (!original || current?.result.status !== 'located') return
+  if (!original || !current || !adjacentPair(current.result)) return
   clearLive()
   el('peerGrid').hidden = false
   put('readPair', 'Stop check')
@@ -160,6 +163,7 @@ el('readPair').onclick = async () => {
   const timer = setTimeout(() => run.abort(), 30000)
   try {
     const data = await compareArchives(original.ticket, {
+      adjacent: true,
       signal: run.signal,
       progress: (id, n) => { if (active === run) put(id, fmt(n) + (n === 1 ? ' reply' : ' replies')) }
     })
@@ -170,7 +174,7 @@ el('readPair').onclick = async () => {
     const summary = {
       confirmed: 'Both archives matched the recorded setting at both blocks.',
       incomplete: 'Check incomplete. At least one source could not confirm the pair. Try again or use the Python check below.',
-      conflict: 'Conflict. Do not rely on this change until you check the differing evidence.'
+      conflict: 'Conflict. Do not rely on these readings until you check the differing evidence.'
     }
     put('outcome', summary[data.status] + ' ' + data.checked_at.slice(11, 19) + ' UTC')
     put('evidence', JSON.stringify(data, (_, v) => typeof v === 'bigint' ? String(v) : v, 2))
@@ -229,6 +233,7 @@ function select(index) {
   const detail = mid ? 'The archive returned ' + (mid.raw ?? 'no stored value') +
     ' at this midpoint. It became the ' + (mid === left ? 'lower' : 'upper') + ' bound.' :
     result.status === 'located' ? 'The endpoints differ. Keep two different values while halving the search interval.' :
+      width === 1 ? 'Both consecutive heights have the same stored value. There is no block between them.' :
       'Matching endpoints leave the interior unknown. The search stopped here.'
   put('probe', detail + (width === 1 && result.status === 'located' ? ' The two blocks are adjacent.' : ''))
 }
@@ -261,27 +266,33 @@ function show(data, source, ticket) {
   resetComparison(ticket)
   const {result:r, counts, steps} = data
   current = data
-  const sample = examples.has(r.netuid) && source === 'Example / sn' + r.netuid + '-ticket.json'
+  const id = [...examples.keys()].find(key => source === 'Example / ' + examplePath(key))
+  const sample = examples.has(id)
   showVersions(data)
-  setCase(sample ? r.netuid : null)
+  setCase(id)
   renderCall()
   const found = r.status === 'located'
   clearLive()
   showNote()
-  el('fresh').hidden = !found
-  if (found) put('freshScope', 'Check subnet ' + r.netuid + ' at blocks ' + fmt(r.before.height) + ' and ' + fmt(r.after.height) + '.')
+  const pair = adjacentPair(r)
+  const matching = pair && !found
   const {left, right} = steps.at(-1)
+  el('fresh').hidden = !pair
+  put('freshTitle', matching ? 'Can both archives confirm these readings?' : 'Do the archives still agree?')
+  if (pair) put('freshScope', 'Check subnet ' + r.netuid + ' at blocks ' + fmt(left.height) + ' and ' + fmt(right.height) + '.')
   put('source', source)
   put('network', 'Finney / Subnet ' + r.netuid)
-  put('verdict', found ? '✓ Consistent replay' : 'Inconclusive')
+  put('verdict', found ? '✓ Consistent replay' : matching ? 'Matching stored values' : 'Inconclusive')
   put('field', titles[r.field])
   for (const [side, point, name] of [['left',left,found?'Parent':'Start'],['right',right,found?'Child':'End']]) {
-    put(side+'Label', name+' · '+fmt(point.height))
+    const version = matching ? ' · v' + data.versions.get(point.hash) : ''
+    put(side+'Label', name+' · '+fmt(point.height)+version)
     put(side+'Val', label(point.value))
     put(side+'Bytes', point.raw ?? 'No stored override')
   }
   put('meaning', (found ? 'Both recordings agree on this change. Other changes in the range are possible.' :
-    'The stored endpoints match. Only the first archive was queried.') +
+    matching ? 'The stored value matches at consecutive heights. Only Opentensor was sampled in this ticket.' :
+    'The stored endpoints match. Unsampled blocks may differ. Only Opentensor was queried.') +
     (left.raw === null || right.raw === null ? ' An absent entry may use a runtime default.' : ''))
   put('summary', fmt(r.archive_probes.length) + ' heights sampled across ' + fmt(r.range[1]-r.range[0]+1) + ' blocks.')
   el('slider').max = steps.length
@@ -298,13 +309,14 @@ function show(data, source, ticket) {
   }
   add(checks, 'li', 'Recomputed search matches the ticket')
   const example = sample && [3, 46].includes(r.netuid)
-  if (example) el('sampleCheck').href = 'sn' + r.netuid + '-live-check.json'
-  el('pairCheck').hidden = !found
-  el('sampleCheck').hidden = !found || !example
+  if (example) el('sampleCheck').href = id === 'upgrade602' ? 'sn46-upgrade-602-check.json' : id === 'upgrade' ? 'sn46-upgrade-check.json' : 'sn' + r.netuid + '-live-check.json'
+  el('pairCheck').hidden = !pair
+  el('sampleCheck').hidden = !pair || !example
   put('pairHint', sample
     ? 'Check just these two blocks against both archives. Run this in the project folder with Python 3.10 or later.'
     : 'Save a copy as investigation.json in the project folder. Run this to check both blocks. Only block and storage queries go to the archives.')
-  put('pairCommand', sample ? 'python verify_ticket.py docs/sn' + r.netuid + '-ticket.json' : 'python verify_ticket.py investigation.json')
+  const path = sample ? 'docs/' + examplePath(id) : 'investigation.json'
+  put('pairCommand', 'python verify_ticket.py ' + (matching ? '--adjacent ' : '') + path)
   put('command', ['python','locate_change.py',r.netuid,r.field,...r.range].join(' '))
   put('alterText', found ? 'Break one recorded parent link and see the check fail. Your file stays intact.' :
     'Change the reported outcome and see the check fail. Your file stays intact.')
@@ -343,7 +355,7 @@ function evaluate(ticket, source, demo = false) {
 async function load(file, netuid = 46) {
   resetComparison(null)
   setCase(null)
-  const filename = 'sn' + (examples.has(netuid) ? netuid : 46) + '-ticket.json'
+  const filename = examplePath(examples.has(netuid) ? netuid : 46)
   resetRecording()
   clearLive()
   el('fresh').hidden = true
@@ -363,7 +375,7 @@ async function load(file, netuid = 46) {
     const source = file ? 'Local file · ' + fmt(file.size) + ' bytes' : 'Example / ' + filename
     evaluate(ticket, source)
     if (current) {
-      const example = !file && current.result.netuid === netuid ? netuid : null
+      const example = !file && examples.has(netuid) ? netuid : null
       original = {ticket, source, example}
     }
   } catch (e) {
@@ -526,6 +538,7 @@ el('search').onsubmit = async event => {
     put('recordStatus', (r.status === 'located'
       ? 'Both archives agree. ' + label(r.before.value) + ' → ' + label(r.after.value) +
         ' at block ' + fmt(r.after.height) + '.'
+      : adjacentPair(r) ? 'Matching stored values one block apart. Only Opentensor was queried.'
       : 'Matching endpoints. Changes inside the range remain possible. Only Opentensor was queried.') +
       ' Replay passed. Save the JSON to share this recording.')
     el('saveTicket').focus({preventScroll:true})

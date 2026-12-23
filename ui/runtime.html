@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; style-src 'sha256-@@CSSHASH@@'; script-src 'sha256-@@JSHASH@@'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="icon" href="data:,">
+<title>BTCLI comparison · Subnet Checkpoint</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<header><div class="wrap bar">
+ <div class="brand"><svg aria-hidden="true" viewBox="0 0 34 34" width="33" height="33"><rect width="34" height="34" rx="9" fill="#006857"/><path d="M6 10h22M9 17h16M12 24h10" stroke="#e0ffca" stroke-width="3.4"/></svg>Subnet Checkpoint</div>
+ <div class="lock"><svg aria-hidden="true" viewBox="0 0 20 20" width="17" height="17" stroke="currentColor" fill="none" stroke-width="1.6"><rect x="4" y="8" width="12" height="9" rx="2"/><path d="M7 8V6a3 3 0 0 1 6 0v2M10 11v3"/></svg>Offline replay</div>
+</div></header>
+<main class="wrap">
+ <section class="intro">
+  <div><h1>Compare a BTCLI report</h1><p>Can these settings identify the subnet? Check against saved Finney blocks.</p></div>
+  <div class="picker"><button id="pick" type="button" aria-describedby="limits"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 14V3M5 8l5-5 5 5M3 12v5h14v-5"/></svg>Open JSON files</button><input id="files" type="file" accept=".json,application/json" multiple hidden>
+    <span id="limits">1–3 files · 1 MiB each</span></div>
+ </section>
+ <div class="samples" role="group" aria-label="Replay a recorded example">
+  <span>Examples</span>
+  <button id="sn46" type="button" aria-pressed="true">Subnet 46</button>
+  <button id="sn3" type="button" aria-pressed="false">Subnet 3</button>
+  <button id="upgrade" type="button" aria-pressed="false">Runtime 600 → 601</button>
+  <button id="reset" type="button">Clear</button>
+ </div>
+ <div id="alert" tabindex="-1" role="alert" hidden></div>
+ <section id="result" hidden aria-labelledby="outcome">
+  <div class="banner" id="decision" tabindex="-1">
+   <div class="message"><span id="context"></span><h2 id="outcome"></h2><p id="reason"></p>
+    <div id="experiment" hidden>
+     <button type="button" id="tryOther"></button>
+     <button type="button" id="tryAgain" hidden>Reset example</button>
+    </div></div>
+   <div id="scope">
+    <div id="evidenceCounts" hidden></div>
+    <div id="selection"></div>
+    <div id="pair" aria-label="Two recorded blocks"></div>
+   </div>
+  </div>
+  <details id="coverage" hidden><summary id="hitlabel"></summary><div id="hits"></div></details>
+  <div class="sectionhead">
+   <h2>Selected pair</h2>
+   <span id="source"></span>
+   <button id="save" type="button" disabled><svg width="16" height="16" aria-hidden="true" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 2v10M5 8l4 4 4-4M3 12v4h12v-4"/></svg>Save this pair</button>
+  </div>
+  <div id="settings" role="table" aria-label="BTCLI and runtime values by setting"></div>
+  <p id="lesson"></p>
+  <div id="controls" role="group" aria-label="Change the example report">
+   <span>Try another report</span>
+   <button id="first" type="button">Use earlier values</button>
+   <button id="second" type="button">Use later values</button>
+   <button id="different" type="button">Change the rate limit</button>
+   <button id="detail" type="button">Check tempo only</button>
+   <button id="mismatch" type="button">Try a different subnet</button>
+   <button id="remove" type="button">Remove report</button>
+  </div>
+  <details id="evidence"><summary>Block hashes and encoded values</summary><div id="proof"></div></details>
+ </section>
+ <p id="notice" class="visuallyhidden" role="status"></p>
+ <section id="help">
+  <h2>Use your own files</h2>
+  <div class="steps">
+   <div><strong>Compare a report</strong><p>Choose the subnet, then open the output of <code>btcli subnets hyperparameters 46 --network finney --json</code>. For one setting, add <code>--name tempo</code>. Older <code>btcli sudo get</code> arrays also work.</p></div>
+   <div><strong>Change the block pair</strong><p>Select a ticket from <code>ticket.py capture</code> and the matching file from <code>runtime_view.py capture</code> together. You can include a third file with BTCLI output.</p></div>
+   <div><strong>Read the limits</strong><p>BTCLI 11 includes the subnet ID in a single-setting report. A full listing can fit several subnets. Confirm the network and block hash independently before acting.</p></div>
+  </div>
+ </section>
+ <footer>Local files stay in this page. Saved reports contain the example or local block references and the three settings. Simulated reports are labeled in the file. File names and other BTCLI fields are omitted.</footer>
+</main>
+<script>@@JS@@</script>
+</body></html>

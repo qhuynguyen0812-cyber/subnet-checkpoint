@@ -1,12 +1,77 @@
 # Subnet Checkpoint
 
-A Bittensor operator investigating conflicting subnet settings can give a teammate one block height and a receipt. The tool asks two public RPC services about the same finalized block on Finney and records the bytes each returned. Python 3.10 or later is sufficient. All RPC methods are read-only.
+[Try a two-block handoff](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/#handoff) · [Download the offline desk](docs/index.html) · [Read the short walkthrough](PITCH.md)
+
+A Bittensor maintainer receives a report saying that commit/reveal is off, the weight update limit is 100 and tempo is 360. Those three values fit **four of six saved Finney blocks across two subnets**. What should the maintainer ask for before diagnosing a fault?
+
+[Open the support desk](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/index.html) · [Explore recorded evidence](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/library.html) · [Repeat the 108 comparisons](#which-readings-could-fit) · [Read the operator guide](SUPPORT.md)
+
+### Investigate a report in under a minute
+
+Open the downloaded `docs/index.html` in a recent browser. The page embeds the Finney recordings, font files, comparison logic and five simulated reports. The fifth carries two separate recordings. It works offline without an account or browser extension.
+
+1. Start with **Unlabeled export**. Select a dim block to see why it was excluded. Compare the reported value, the runtime answer and the stored override.
+2. Select **Try subnet 46** to supply the sample network and subnet. Three candidates remain. **Add sample hash** narrows them to block 9,650,157.
+3. Select **Decision trail** below the table to inspect each filter. Open **Draft reply** to see what the maintainer can say and what still needs independent verification.
+4. Open **Cases → Conflicting subnet IDs**. The report names subnet 3 and the note says 46. **Use subnet 3** and **Add sample hash** leave one candidate, but the report only contains tempo. The desk asks for the other two settings.
+
+5. Open [Finney 601 → 602](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/index.html#upgrade602) from Cases. Both blocks return the same settings. Select block 9,781,144. The stored rate limit is absent and the runtime returns 100. **Add sample hash** isolates that block. The upgrade pair stays separate from the six reference blocks used in the experiment.
+
+Both guided buttons insert simulated context. They are unavailable on imported reports. A match concerns only the supplied values and context among the selected recordings. No recording is authenticated by this page.
+
+### Hand a case to another operator
+
+Open [Handoff](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/index.html#handoff). Switch between **Reference height only** and **Original hash supplied**. Both examples use the same simulated values and the same pair of recorded Finney blocks. The original hash excludes the parent. Save either example and reopen it with **Import report → Automatic**. The saved case carries its own evidence and works offline.
+
+For your own report, select **My report** and fill in the public block details. Save the supported BTCLI JSON as `report.json` beside `handoff.py`. The page builds a command for you to review. It never executes it. Use Python 3.10 or later from this directory. The following three commands create a case, inspect it offline, and independently check the two blocks online.
+
+```sh
+python handoff.py capture 46 --report report.json --height 9781144 -o case.json
+python handoff.py inspect case.json
+python handoff.py recheck case.json
+```
+
+Use `--latest` for the highest common finalized reference, or `--original-hash` with the sender’s original Finney hash when the sender confirms the network and subnet. A reference height alone never fills in the sender’s context. Use `--example` instead of `--report report.json` for a simulated report. Choose a new output name each time.
+
+The two online commands ask Opentensor and OnFinality for public data. They never transmit the report, command paths or attached files. The lookups reveal the selected blocks and subnet. Inspect and the browser make no network calls. Review the file contents before sharing. Read [what a case can establish](SUPPORT.md#check-a-self-contained-case).
+
+### Bring your own case
+
+Choose **Import report** and paste a raw BTCLI report or select one JSON file. **Automatic** uses the original six blocks for a plain report. To compare a raw report against the two upgrade blocks, choose **SN 46 · 601 → 602** before importing. The desk leaves sender context blank on a new import. Use **Automatic** to reopen a case with its saved context and attachments. To use your own two-block evidence, drop a report, a matching `ticket.py` ticket and a `runtime_view.py` capture together. Order does not matter. The reader accepts UTF-8 JSON up to 1 MiB per file. See [capture instructions](#use-your-own-btcli-output) for raw export formats. A local comparison never queries a node.
+
+Use **Edit context** to supply only the details the reporter can confirm. Leave unknowns blank. **Draft reply** prepares text for review. **Save evidence** exports a Markdown note with the supplied and missing fields, reasons for exclusions and full hashes. No message is sent. **Save case → Case (.json)** saves the supported report fields, context and any custom evidence pair. The 1 MiB limit also applies to the saved case. Larger cases can still export Markdown. Review the original recordings before sharing.
+
+**Import report** also reopens a single case file. The desk replays the evidence and computes a fresh result. It never loads a saved decision. A case without attachments uses the six built-in readings from the version that opens it. Keep a copy of this version for reproducibility. There is room for 20 imported cases per tab. Save important cases before reloading or closing the tab.
+
+### Build and check
+
+All three static tools are prebuilt. The desk includes original SVG graphics and [Geist and Geist Mono](ui/fonts/sources.json) under the [SIL Open Font License](ui/fonts/OFL.txt). Python 3.10+ and Node.js 22+ run the offline suites. To check the HTML bundles, supply esbuild 0.28.2.
+
+```sh
+python -B -m unittest discover
+node --test "test_*.mjs"
+python -B build_desk.py --esbuild /path/to/esbuild --check
+python -B build_queue.py --esbuild /path/to/esbuild --check
+python -B build_runtime.py --esbuild /path/to/esbuild --check
+```
+
+For a standalone handout without a relative library link, run `python -B build_desk.py --esbuild /path/to/esbuild --standalone desk.html`. The full package includes the evidence library and the older tools.
+
+### Trace the original evidence
+
+The optional workbench uses modules and needs HTTP. To open it locally, run `python -m http.server 8000 --bind 127.0.0.1 --directory docs` from the project folder and visit [the local library](http://127.0.0.1:8000/library.html). Stop the server with Ctrl+C. The support desk, queue and BTCLI comparison also work directly from disk.
+
+The Python tools can ask two public archives about the same finalized block on Finney and record the returned bytes. All RPC methods in this project are read-only. Connecting to an archive is a separate, explicit step.
 
 **Reproduce a change on subnet 46.** [Open the recorded ticket](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html) to see commit/reveal turn off at block **9,650,157**. The search sampled 11 heights across 501 blocks. [Extrinsic 12 and events 199 and 202](docs/sn46-call.json) identify the successful call. The 62 recorded RPC responses let a teammate inspect the search offline. A fresh network read is still needed to authenticate the data.
 
 **Did a delegated call actually succeed?** [Open subnet 120](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html?case=120#execution). The outer transaction and its inner call have separate results. Select **Try without event 192**. The recorded setting still changes, but the workbench withdraws attribution. Restore the event to see why. [Repeat both checks](#which-call-changed-the-setting).
 
 **Did commit/reveal switch off at an upgrade?** [Replay subnet 3](#replay-three-runtimes). The search crossed three runtime versions. Both adjacent blocks used version 600.
+
+**What changed at runtime 601?** [Open two consecutive blocks on subnet 46](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html?case=upgrade). The runtime changed. Commit/reveal stayed explicitly disabled at both heights. [Check the evidence](#check-consecutive-readings).
+
+**Did the v602 upgrade change those three settings?** [Open the recorded pair](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html?case=upgrade602). The two blocks are consecutive. Each archive returned 360 for tempo, 100 for the weight update limit and false for commit/reveal. The separate [parent-link check](docs/sn46-upgrade-602-check.json) records the two hashes and 20 read requests. An [offline case](docs/sn46-case-602.json) includes a simulated report with both original files.
 
 **Did other subnets change too?** [Compare five subnets at the same two blocks](#did-the-same-setting-change-on-other-subnets). A fresh two-provider check found one stored change among the five.
 
@@ -33,6 +98,118 @@ Extrinsic 12 turned the setting off. Event 199 recorded the change and event 202
 
 </details>
 
+## Compare a BTCLI report
+
+A support message says “commit/reveal off, weight update limit 100, tempo 360.” Which subnet did the sender check? [Open the offline comparison](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/btcli.html) from the downloaded folder and expand **All three values match 4 of 6 example blocks**. The same report fits two subnets and three runtime versions. Ask the sender for the network, subnet and a block hash before diagnosing a disagreement.
+
+| Recorded pair | Commit/reveal | How to read the limit of 100 |
+| --- | --- | --- |
+| [Subnet 46](docs/sn46-ticket.json) · 9,650,156–157 · v498 | On → off | No explicit value in either storage read. [V3 returns 100](docs/btcli/sn46-runtime.json) at both heights. |
+| [Subnet 3](docs/sn3-ticket.json) · 9,765,289–290 · v600 | On → off | Both blocks store 100. [V3 returns 100](docs/btcli/sn3-runtime.json) at each. |
+| [Subnet 46](docs/sn46-upgrade-601.json) · 9,773,891–892 · v600 → v601 | Off at both heights | The version changes while the stored override stays absent. [V3 returns 100](docs/btcli/upgrade-runtime.json) twice. |
+
+Select **Use earlier values** to match two of six blocks. **Change the rate limit** sets it to 101, which matches none. **Remove report** shows only recorded data. The examples generate simulated BTCLI rows from the saved values and label them in the interface and download. The six-block comparison is illustrative. The saved JSON covers only the selected pair.
+
+### Which readings could fit?
+
+Run `python ambiguity.py` offline or inspect the [saved comparisons](docs/btcli/ambiguity.json). For each of the six recorded readings we simulated three reports and compared each report with all six readings. Each row below covers 36 ordered comparisons. A match on another subnet means the values fit even though the report came from a different example.
+
+| Report | Matching readings, including the source | Matches on another subnet | Other matches on the same subnet |
+| --- | ---: | ---: | ---: |
+| Tempo alone | 36 | 16 | 14 |
+| Three raw settings | 20 | 8 | 6 |
+| Tempo with the reported subnet ID | 20 | 0 | 14 |
+
+The last row uses the ID supplied by a single-setting report. The reader refuses mismatched subnet IDs before comparing values. All six simulated reports in each row could still fit multiple blocks. A reported ID can itself be wrong. Request a network, a subnet and a block hash, then check them against a trusted archive. The set is deliberately small and contains overlapping settings. We have no estimates of incident frequency or operator time saved.
+
+Run `python -m unittest test_ambiguity` to compare the report reader with a separate enumeration of every matching subnet and block hash.
+
+### Repeat the comparison with Python
+
+Run the following commands from the unpacked folder. They read local data and require only Python 3.10 or later.
+
+```sh
+python runtime_view.py compare docs/sn46-ticket.json docs/btcli/sn46-runtime.json --simulate later
+python runtime_view.py compare docs/sn3-ticket.json docs/btcli/sn3-runtime.json --simulate earlier
+python runtime_view.py compare docs/sn46-upgrade-601.json docs/btcli/upgrade-runtime.json --simulate later
+```
+
+Read `matching_heights` for the selected pair. The expected lists are `[9650157]`, `[9765289]` and `[9773891, 9773892]`. Omit `--simulate` to inspect the ticket and V3 data alone. An empty match list with `cli_origin: not_supplied` means no report was supplied.
+
+### Inspect runtime 602
+
+At heights 9,781,143 and 9,781,144 the recorded spec changed from 601 to 602. The overrides for the weight update limit were absent at both heights. A caller sees 100 from the V3 runtime. A missing stored override must stay distinct from a stored zero.
+
+```sh
+python ticket.py render docs/sn46-upgrade-602.json
+python runtime_view.py compare docs/sn46-upgrade-602.json docs/btcli/upgrade602-runtime.json --simulate later
+python -B -m unittest test_finney602
+node --test test_finney602.mjs
+```
+
+The first command exits with code `1` because the replay found equal endpoints. The output distinguishes adjacent matching values from an inconclusive gap. Code `0` means a change was located. Code `2` indicates an input or replay error. The runtime comparison command uses its own exit codes.
+
+Expected matching heights are `[9781143, 9781144]`. To request a fresh archive check, explicitly run `python verify_ticket.py --adjacent docs/sn46-upgrade-602.json`. This last command uses two remote providers. [Release notes](https://github.com/RaoFoundation/subtensor/releases/tag/v602) describe the proposed version. The recorded block responses provide the version for the two observed hashes.
+
+### Why keep a reproduction?
+
+[BTCLI #249](https://github.com/RaoFoundation/btcli/issues/249) documented differences between lists of available settings. [Bittensor #2119](https://github.com/RaoFoundation/bittensor/issues/2119) reported a decoding error while retrieving subnet settings. Both issues are closed. They motivate recording the network, subnet, runtime and block with a report. They do not establish current failure rates or adoption.
+
+A [compatibility check](docs/btcli/sdk-11.3.17.json) used ten selected functions from the [11.3.17 wheel](https://pypi.org/project/bittensor/11.3.17/) and a separate SCALE decoder. For ten Finney blocks it compared three effective settings from two providers and exercised 40 JSON exports, one listing and three individual settings per block. Python and JavaScript agreed on the selected fields and matching heights. This included an additional [ticket](docs/btcli/recheck-ticket.json) and [runtime recording](docs/btcli/recheck-runtime.json) outside the guided exercises. This offline check uses a recorded transport and stand-ins for presentation helpers. A full installed command, extra CLI storage lookups and command-line argument handling remain untested.
+
+### Use your own BTCLI output
+
+For [Bittensor 11.3.16](https://pypi.org/project/bittensor/11.3.16/), choose a full listing or a single parameter. The first two commands query Finney. The last command compares the exported detail with local evidence. A current value may differ from a historical reading.
+
+```sh
+btcli subnets hyperparameters 46 --network finney --json > report.json
+btcli subnets hyperparameters 46 --network finney --name tempo --json > tempo.json
+python runtime_view.py compare docs/sn46-ticket.json docs/btcli/sn46-runtime.json --cli tempo.json
+```
+
+A v11 listing is a flat mapping of raw settings. The detail includes `name`, `value` and `netuid`. [BTCLI 9.23.2](https://pypi.org/project/bittensor-cli/9.23.2/) exports arrays with `btcli sudo get --network finney --netuid 46 --json-output`. We checked v11 output shapes with selected SDK functions and archived replies. We have not run a full v11 command end to end.
+
+Use UTF-8. In Windows PowerShell 5.1 use `| Set-Content -Encoding utf8 -Path report.json` in place of `> report.json`. In the browser, open one BTCLI file with a ticket already selected. To switch pairs, open a ticket and its V3 recording together. Optionally include a report as the third file. Each file must fit within 1 MiB. A rejected report disables export. Choose a valid report to try again.
+
+The reader compares raw `value` fields for `tempo` (u16), `weights_rate_limit` (u64) and `commit_reveal_weights_enabled` (boolean). It ignores normalized display values. A partial report can match on the fields supplied. Check `complete` before interpreting a match. Large u64 values above the JavaScript safe integer limit are written as decimal strings in the result. File paths, descriptions and other BTCLI fields are omitted.
+
+| Exit | What to check |
+| --- | --- |
+| 0 | The comparison ran. Check the reported fields and matching heights. Zero matches is a valid result. |
+| 1 | An explicitly stored value differs from V3. Inspect the bytes and repeat the reads before using any match. |
+| 2 | The inputs could not be compared. Check the file types, block pair, raw field types and recording consistency. |
+
+### Recheck the source
+
+The two V3 response queues contain four recorded `SubnetInfoRuntimeApi_get_subnet_hyperparams_v3` calls per pair. Each provider must return the same bytes for a given block. The ticket supplies the storage data. A located change includes two storage sources and parent checks. The upgrade example contains one storage source and consecutive heights. Inspect [the separate upgrade check](docs/sn46-upgrade-check.json) for its independent readings.
+
+All offline reports say `recordings_authenticated: false`. The BTCLI array has no block reference. Its origin stays unknown even if all three values match. A fresh V3 capture uses two public archives and checks the network, height, hash, parent and runtime. The output preserves the V3 calls. Recheck the ticket separately for storage verification. The following two commands need network access and may fail if historical state has been pruned.
+
+```sh
+python runtime_view.py capture docs/sn46-ticket.json > fresh-v3.json
+python verify_ticket.py docs/sn46-ticket.json
+```
+
+The bundled page works without installation. To check the build, run `python build_runtime.py --esbuild /path/to/esbuild --check` with esbuild 0.28.2. Run `python -m unittest test_runtime_view` and `node --test test_runtime_view.mjs` for local tests. The Node suite requires Node 22+ and Python and compares all three cases against the command line.
+
+## Review a support queue offline
+
+Open [the queue](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/queue.html) in a browser after downloading it. One file contains the reader, five public recordings and a synthetic exercise. It works with the network disabled. **Four recordings** shows why inputs 1 and 3 belong together. Choose **Conflict drill** to see two proposed matches held back when the longer recordings disagree at block 13. This drill uses invented values for practice.
+
+Choose **600 → 601** to compare an earlier change against an upgrade with matching storage at consecutive heights. No other block fits between the two readings. A gap between matching endpoints still needs investigation. A conflict takes priority over both decisions.
+
+For your own reports choose **Open local files**, or drop 2 to 16 JSON tickets together. Each file may be up to 1 MiB. Expand a row for the next step. **Show filenames** is local and optional. **Clear queue** removes the current review. The browser saves a smaller `queue-note-1` report in Markdown or JSON with input numbers, affected heights and decisions. Filenames, hashes, storage readings, annotations and response queues are excluded. Check the exported subnet and heights before sharing. The Python `queue-1` report below keeps hashes and selected storage bytes for detailed analysis.
+
+The standalone page is included. To rebuild it locally with Python 3.10+ and esbuild 0.28.2, use `python build_queue.py --esbuild /path/to/esbuild`. Add `--check` to compare without writing. See `ui/` for the interface and `docs/review-queue.mjs` for the reader. Run `node --test test_queue.mjs` with Python and Node 22+ to compare both implementations.
+
+[Use the issue template](SUPPORT.md) to try a four-ticket queue. Two recordings describe the same transition on subnet 46. The other two concern different subnets. Paste the resulting Markdown into a support thread after checking it. Remove `--markdown` for JSON.
+
+```sh
+python review_queue.py --markdown docs/sn46-ticket.json docs/sn120-ticket.json docs/sn46-browser.json docs/sn3-ticket.json
+```
+
+The reader replays each input once and compares shared observations within the same subnet and setting. It withholds a proposed link if a third recording contradicts either report. [Inspect the example](docs/queue.md) or run `python queue_exercise.py` to check the results against all six pairs.
+
 ## Compare two tickets offline
 
 [Compare a 501-block search with a two-block recording](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html#compare). A maintainer has 62 recorded RPC replies. A second search used just 35. Both found the same change on subnet 46. To check two files from your device, choose **Open ticket**, expand **Compare a second ticket** and choose **Choose second ticket**. Save the comparison to attach it to an incident.
@@ -49,7 +226,7 @@ python compare_tickets.py docs/sn46-ticket.json docs/sn46-browser.json
 | 1 | `conflict` | Hold the case. Check the disputed hashes, heights, runtimes or stored bytes against trusted data. |
 | 1 | `different_change` | Keep the two changes separate. One interval can contain multiple changes. |
 | 1 | `different_scope` | Check the subnet number and setting. |
-| 1 | `inconclusive` | At least one search has equal endpoints. Request a narrower range. |
+| 1 | `inconclusive` | At least one search has equal endpoints. To locate a flip, choose endpoints with different values. |
 | 2 | No JSON | A file could not be replayed. Inspect each with `python ticket.py render`. |
 
 The reader reconstructs both searches before it compares results. Each file is limited to 1 MiB. The portable report uses safe integer heights, preserves the selected setting as hex bytes or null, and leaves out file paths, annotations, response queues and unrelated settings. It checks every shared sample in scope, even outside the final pair. Conflicting samples take precedence over matching pairs or equal endpoints. Reusing a single block hash at two heights also counts as a conflict. Unsampled heights remain unknown.
@@ -60,7 +237,7 @@ Run `python -m unittest test_compare_tickets` and `node --test test_compare.mjs`
 
 ## Try it
 
-[Audit the supported layouts](#check-a-finney-runtime) · [Compare three runtime 600 samples](layout-600.json)
+[Audit the supported layouts](#check-a-finney-runtime) · [Compare three runtime 602 samples](layout-602.json)
 
 [Replay the subnet 46 ticket in your browser](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html). Step through the search from 501 blocks to one adjacent pair. Select **Try an altered copy** to break the recorded parent link, then restore the original. **Open ticket** reads JSON on this device. Once loaded, the page needs no network for local files. A replay establishes internal consistency only. Choose **Check both archives** to compare both blocks with fresh data. For the command line, expand **Verify with Python**.
 
@@ -85,13 +262,13 @@ The browser runs the same search twice, first using public data and then replayi
 
 **Limits.** The start and end can be at most 65,536 blocks apart. The request ceiling is 83 reads in 90 seconds. Each reply is limited to 128 KiB and the complete ticket to 1 MiB. Requests start only when you choose **Start search**. Providers see your IP, heights and subnet keys. **Stop search** discards partial data. Switching files or editing a parameter clears the previous download.
 
-Matching endpoints leave the interval unresolved. Only Opentensor is queried in that case. Try a narrower range with differing values. Missing historical state, an unsupported runtime, a provider conflict or a broken parent link stops capture. If browser access fails, expand **Run this search with Python**. The sample event trace appears only when both hashes and the setting match the separately decoded case.
+Matching endpoints leave any intervening blocks unresolved. Only Opentensor is queried during that search. Consecutive heights have no gap. The workbench offers a separate two-archive check for that pair. Missing historical state, an unsupported runtime, a provider conflict or a broken parent link stops capture. If browser access fails, expand **Run this search with Python**. The sample event trace appears only when both hashes and the setting match the separately decoded case.
 
 ### Hand the case to the next operator
 
 [Preview the operator note](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html#handoff) and select **Save note**. The local text file identifies the subnet and setting, preserves the two hashes and exact bytes, and gives the next reviewer a command to repeat the search. No filename, annotations, raw responses or wallet details are included.
 
-1. Start offline after loading the example. The note says **Recording only**. Matching endpoints get a separate warning because they can hide a change and a reversal.
+1. Start offline after loading the example. The note says **Recording only**. Matching values separated by a gap can hide a change and a reversal. The workbench flags this uncertainty.
 2. Optionally check both archives. The note now gives a UTC timestamp and separate outcomes. A disagreement takes priority over a missing answer. A stored value conflict includes the height and the two readings.
 3. Start another check or switch files. The previous note disappears immediately. Stopping a check returns to a recording-only note. A broken replay produces no note.
 
@@ -141,7 +318,7 @@ python ticket.py capture 46 CommitRevealWeightsEnabled 9649900 9650400 > investi
 python ticket.py render investigation.json
 ```
 
-Both commands return 0 for a located change, 1 for matching endpoints with an unknown interior and 2 for unavailable or inconsistent evidence. Capture writes a JSON recording for cases 0 and 1. Render writes Markdown to standard output. Keep the recording under 1 MiB.
+Both commands return 0 for a located change, 1 for matching endpoints and 2 for unavailable or inconsistent evidence. Capture writes a JSON recording for cases 0 and 1. Render writes Markdown to standard output. Keep the recording under 1 MiB.
 
 ### What a replay establishes
 
@@ -227,7 +404,7 @@ If a ticket gives only a range of blocks, start with a live search:
 python locate_change.py 46 CommitRevealWeightsEnabled 9649900 9650400
 ```
 
-The [recorded search](docs/sn46-search.json) sampled 11 distinct heights across a range of 501. It narrowed the range on the Opentensor archive, then checked both final blocks with OnFinality and verified the parent link on both services. It locates one change even when a setting toggles several times. Finding the first change would require additional observations. Equal endpoint values produce `equal_endpoints` (exit 1), which leaves the interior undetermined. An unavailable block or a disagreement returns exit 2.
+The [recorded search](docs/sn46-search.json) sampled 11 distinct heights across a range of 501. It narrowed the range on the Opentensor archive, then checked both final blocks with OnFinality and verified the parent link on both services. It locates one change even when a setting toggles several times. Finding the first change would require additional observations. Equal endpoint values produce `equal_endpoints` (exit 1), which leaves any unsampled heights undetermined. An unavailable block or a disagreement returns exit 2.
 
 Run the comparison offline from a fresh checkout:
 
@@ -274,7 +451,20 @@ python locate_change.py 120 CommitRevealWeightsEnabled 9710000 9733746
 
 Use `--ticket` with a local file to check another direct disable or a single proxy wrapping that call with an explicit Owner type or no forced type. The decoder rejects other wrappers, missing or repeated proxy outcomes, failed inner calls, unconfirmed state and ambiguous changes. A rejected attribution leaves the recorded state evidence available. The browser attaches the published summaries only to matching examples. It never decodes events from the ticket. Independent RPC services can still share upstream data.
 
-### Replay three runtimes
+### Check consecutive readings
+
+The [upgrade recording](docs/sn46-upgrade-601.json) contains nine replies from Opentensor. At 9,773,891 and 9,773,892 the stored commit/reveal value is `0x00` on subnet 46. Replay alone checks consistency. For a separate check select **Check both archives** in the workbench or use the second command below.
+
+```sh
+python ticket.py render docs/sn46-upgrade-601.json
+python verify_ticket.py --adjacent docs/sn46-upgrade-601.json
+```
+
+The first command exits 1 because it locates no change. The second compares both heights, both runtimes, the parent link, subnet existence and the selected bytes with Opentensor and OnFinality. See the [saved comparison](docs/sn46-upgrade-check.json). Both archives matched in 20 requests. The result `equal_adjacent` describes this pair of stored values. It says nothing about intermediate execution within a block or the effective value of a missing entry. A runtime can change a default.
+
+The flag is opt-in. Without it matching endpoints still yield `no_boundary`. Endpoints separated by a gap remain inconclusive with or without the flag and trigger no new requests.
+
+## Replay three runtimes
 
 [Open subnet 3](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/workbench.html?case=3). A support engineer sees a change across a range that includes software upgrades. Did the setting flip at an upgrade? Expand **Runtime versions at sampled heights**. The search sampled versions 508, 509 and 600. Both **9,765,289** and **9,765,290** report version 600. The recorded value changed from `0x01` to `0x00` between those two blocks.
 
@@ -302,7 +492,7 @@ python verify_sn46_call.py --ticket docs/sn3-ticket.json
 
 The common height is the lower of the two finalized heads. Each peer must identify the same hash at that height before a storage query is made. The tool checks the runtime version at that hash, checks the returned block and key set, then decodes four SCALE values from `SubtensorModule`. A JSON `null` means the provider returned no explicit storage entry. A runtime-defined default can still apply.
 
-An `agreed` result records agreement between the queried endpoints. It relies on those endpoints for finality and state, and does not verify a consensus or state-trie proof. The decoder supports Finney runtime versions 498, 502, 507, 508, 509 and 600 for these four maps. A new layout requires a decoder review. [Subtensor storage declarations](https://github.com/RaoFoundation/subtensor/blob/91ecc5cc1ee943ff2c783c0cca64ef49795f0ad8/pallets/subtensor/src/lib.rs)
+An `agreed` result records agreement between the queried endpoints. It relies on those endpoints for finality and state, and does not verify a consensus or state-trie proof. The decoder supports Finney runtime versions 498, 502, 507, 508, 509, 600, 601 and 602 for these four maps. A new layout requires a decoder review. [Subtensor storage declarations](https://github.com/RaoFoundation/subtensor/blob/91ecc5cc1ee943ff2c783c0cca64ef49795f0ad8/pallets/subtensor/src/lib.rs)
 
 ## Intended use
 
@@ -335,22 +525,24 @@ python checkpoint.py 46 --left archive --height 9731674
 
 Compare the first two reports with the corresponding entries in [layout-507.json](layout-507.json). Each audit checks finality and metadata on both archives, reconstructs the four keys from the V14 declarations and reads the values individually with `state_getStorage`. The last command requests the same values in a batch. Both paths trust the RPC providers. Archive retention can change.
 
-The same audit covered subnets 1, 46 and 120 at three later heights. Each archive returned matching metadata and four matching values per subnet. We compared the individual reads against a separate batch read. Subnet 1 had an explicit rate limit of 100 at all three heights. For subnets 46 and 120 that key was absent. These observations describe the sampled heights only.
+The same audit covered subnets 1, 46 and 120 at four later heights. Each archive returned matching metadata and four matching values per subnet. We compared the individual reads against a separate batch read. Subnet 1 had an explicit rate limit of 100 at all four heights. For subnets 46 and 120 that key was absent. These observations describe the sampled heights only.
 
 | Finney runtime | Finalized height | Saved keys, bytes and decoded values |
 | --- | ---: | --- |
 | 508 | 9,740,508 | [Three samples](layout-508.json) |
 | 509 | 9,751,551 | [Three samples](layout-509.json) |
 | 600 | 9,767,012 | [Three samples](layout-600.json) |
+| 601 | 9,775,392 | [Three samples](layout-601.json) |
+| 602 | 9,782,791 | [Three samples](layout-602.json) |
 
-To repeat the runtime 600 comparison for subnet 46, use the same pinned dependencies and compare both outputs with the middle entry of [layout-600.json](layout-600.json). Substitute the other heights and subnets to check the remaining samples.
+To repeat the runtime 602 comparison for subnet 46, use the same pinned dependencies and compare both outputs with the middle entry of [layout-602.json](layout-602.json). Substitute the other heights and subnets to check the remaining samples.
 
 ```sh
-python audit_layout.py 9767012 46
-python checkpoint.py 46 --left archive --right onfinality --height 9767012
+python audit_layout.py 9782791 46
+python checkpoint.py 46 --left archive --right onfinality --height 9782791
 ```
 
-Run `python -m unittest test_runtimes test_diff_receipts test_dispatch` and `node --test test_browser.mjs test_live.mjs` for the offline checks. They cover absent entries, explicit zero, a runtime upgrade with unchanged bytes, contradictory identities at one block, a future version and a failed inner dispatch.
+Run `python -m unittest test_runtimes test_diff_receipts test_dispatch test_upgrade` and `node --test test_browser.mjs test_live.mjs test_upgrade.mjs` for the offline checks. They cover absent entries, explicit zero, a runtime upgrade with unchanged bytes, contradictory identities at one block, a future version and a failed inner dispatch.
 
 For another height, repeat the audit before changing the Python and browser lists of supported runtimes. A passing audit never enables a new runtime by itself. Only these four storage maps are covered. Review any changed layout or semantics separately.
 

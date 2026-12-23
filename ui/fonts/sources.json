@@ -1,0 +1,14 @@
+{
+  "Geist.woff2": {
+    "source": "https://raw.githubusercontent.com/vercel/geist-font/d07fbc10040381664adb11ca590ba9402ee1914c/fonts/Geist/webfonts/Geist%5Bwght%5D.woff2",
+    "sha256": "2ffebe993e969069a9789d15164b7715d42491b5835516c5e3b935d5f81b05f1"
+  },
+  "GeistMono.woff2": {
+    "source": "https://raw.githubusercontent.com/vercel/geist-font/d07fbc10040381664adb11ca590ba9402ee1914c/fonts/GeistMono/webfonts/GeistMono%5Bwght%5D.woff2",
+    "sha256": "afaacc4c5fbba89d2ebf7a02dc4070208540874592a5504d57175782fe893101"
+  },
+  "OFL.txt": {
+    "source": "https://raw.githubusercontent.com/vercel/geist-font/d07fbc10040381664adb11ca590ba9402ee1914c/OFL.txt",
+    "sha256": "021caa749f89fecd7c2e40a50499de29e84d2bc19251659b47d499c2fbfffc17"
+  }
+}

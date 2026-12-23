@@ -1,0 +1,522 @@
+{
+  "mode": "offline reference check with a recorded transport and selected SDK functions",
+  "data": "20 recorded V3 responses from two providers at ten distinct finalized Finney blocks. No RPC access in this replay.",
+  "limits": "No full installed BTCLI command. Additional CLI-only storage lookups, decoration, display hints and argument parsing are outside this check. Network metadata is not derived from the CLI report.",
+  "wheel": "bittensor-11.3.17-py3-none-any.whl",
+  "sha256": "b403aa251af7c693ce27108698d5f8972965498f9e1ab8334d8c572e3361231e",
+  "cyscale": "0.5.0",
+  "rich": "15.0.0",
+  "python": "3.11.9",
+  "sdk_source_lines": {
+    "reads/subnets._hyperparam_value": [
+      257,
+      271
+    ],
+    "reads/subnets.subnet_hyperparameters": [
+      280,
+      291
+    ],
+    "cli/hyperparams_view.show_hyperparameters": [
+      51,
+      75
+    ],
+    "cli/hyperparams_view._listing": [
+      78,
+      92
+    ],
+    "cli/hyperparams_view._single": [
+      95,
+      132
+    ],
+    "cli/hyperparams_view._example_value": [
+      135,
+      145
+    ],
+    "cli/hyperparams_view._with_decimal_point": [
+      148,
+      151
+    ],
+    "cli/output._json": [
+      669,
+      670
+    ],
+    "cli/output.hyperparameters": [
+      1139,
+      1180
+    ],
+    "cli/output.hyperparameter": [
+      1182,
+      1210
+    ]
+  },
+  "details_metadata": {
+    "tempo": [
+      "blocks",
+      "Blocks per epoch: how often the subnet runs consensus and distributes emissions. Owner changes are bounded to 360-50,400 blocks, rate-limited to one per 360 blocks, and reset the epoch cycle."
+    ],
+    "weights_rate_limit": [
+      "blocks",
+      "Minimum blocks a validator must wait between weight submissions."
+    ],
+    "commit_reveal_weights_enabled": [
+      "bool",
+      "Whether validators must use commit-reveal for weights, hiding them from copiers until the reveal."
+    ]
+  },
+  "cases": [
+    {
+      "case": "sn46",
+      "netuid": 46,
+      "height": 9650156,
+      "hash": "0x5b4c42aebf13ac8a3e206d801b79bbf2f60f7cb5ae8990739731fd41ba5a945e",
+      "runtime": 498,
+      "parameters": 40,
+      "ticket_sha256": "ff42723555bb5d73ca35def1f472c5677ddc55808f89ef86531a973af95bcb0a",
+      "v3_file_sha256": "c81942030e7d58edd5e33f3643e54966a9c6df66ad079e7d55e119dfb91dc24f",
+      "v3_sha256": "0adca0a2a9cf6a31766f34fedd545ce257377be7f895e9b8ec893fe69333dd99",
+      "selected": {
+        "tempo": 360,
+        "weights_rate_limit": 100,
+        "commit_reveal_weights_enabled": true
+      },
+      "formats": {
+        "all": {
+          "digest": "6a6305141f8af35846d2b71bd4ec7e3452333bc7ddfd9c8312b869b8e8ea75ff",
+          "matches": [
+            9650156
+          ]
+        },
+        "tempo": {
+          "digest": "a131456569e4e9d2e2a6976750ce8497012dcac1e68d3f7dc0fcedb0b6e382fa",
+          "matches": [
+            9650156,
+            9650157
+          ]
+        },
+        "weights_rate_limit": {
+          "digest": "7b8fb62ddd8c1bb1fe81ce66c3c231bcefcf2c3cc78fc11392a83a528f08dd0a",
+          "matches": [
+            9650156,
+            9650157
+          ]
+        },
+        "commit_reveal_weights_enabled": {
+          "digest": "ab4280bce88a9b4802ff499fca42557a6fe9a22afc7430fb2d2d17b2be1a2b15",
+          "matches": [
+            9650156
+          ]
+        }
+      }
+    },
+    {
+      "case": "sn46",
+      "netuid": 46,
+      "height": 9650157,
+      "hash": "0xac7b0bb902b66ae72cd0a38a3d9bc212cf96b3bc9efc2acb56c834ce400c7c33",
+      "runtime": 498,
+      "parameters": 40,
+      "ticket_sha256": "ff42723555bb5d73ca35def1f472c5677ddc55808f89ef86531a973af95bcb0a",
+      "v3_file_sha256": "c81942030e7d58edd5e33f3643e54966a9c6df66ad079e7d55e119dfb91dc24f",
+      "v3_sha256": "56433ce1735fb59480db8c151beaa317d716a2d3ab7aeb0fa4c216360076b3e9",
+      "selected": {
+        "tempo": 360,
+        "weights_rate_limit": 100,
+        "commit_reveal_weights_enabled": false
+      },
+      "formats": {
+        "all": {
+          "digest": "2524f25af0c30d1ded2b3b58396fc6a2e23230ad8c61eee25bcd7edff8999981",
+          "matches": [
+            9650157
+          ]
+        },
+        "tempo": {
+          "digest": "a131456569e4e9d2e2a6976750ce8497012dcac1e68d3f7dc0fcedb0b6e382fa",
+          "matches": [
+            9650156,
+            9650157
+          ]
+        },
+        "weights_rate_limit": {
+          "digest": "7b8fb62ddd8c1bb1fe81ce66c3c231bcefcf2c3cc78fc11392a83a528f08dd0a",
+          "matches": [
+            9650156,
+            9650157
+          ]
+        },
+        "commit_reveal_weights_enabled": {
+          "digest": "9bfbbd8d5a44b2ca269e28e0fd12bab9f5142fafcd348a263a3dfc51a6dbf63c",
+          "matches": [
+            9650157
+          ]
+        }
+      }
+    },
+    {
+      "case": "sn3",
+      "netuid": 3,
+      "height": 9765289,
+      "hash": "0xee7117df7a92eb11d85c89a1d59ce7ec39cb25e22ed3bc64e9422ac40445d0ca",
+      "runtime": 600,
+      "parameters": 40,
+      "ticket_sha256": "033ae2d14e20776a5657051d9de1eeb570cd00431b35d48c528fa6889c67b4b0",
+      "v3_file_sha256": "976598741c566431d7ab750bf776a45cc064d2925487bd052cbf0cfded2f1558",
+      "v3_sha256": "4cef69c93810f491495d562d23d6e2397083324307006a14fab0011cd5f795d6",
+      "selected": {
+        "tempo": 360,
+        "weights_rate_limit": 100,
+        "commit_reveal_weights_enabled": true
+      },
+      "formats": {
+        "all": {
+          "digest": "9a24f3a8ae96ff824c548ef13191b7fcc2bbf327bb5a1c974ba7dc8a81ec8b6c",
+          "matches": [
+            9765289
+          ]
+        },
+        "tempo": {
+          "digest": "e14c9b8f521d0fe5a24b91040044079e04549c09d4de64695d5c3a198216c844",
+          "matches": [
+            9765289,
+            9765290
+          ]
+        },
+        "weights_rate_limit": {
+          "digest": "8902b3e6b4b7b92e882f9f0f432f2b4e1a496c5860ea013681c43adf20efe96f",
+          "matches": [
+            9765289,
+            9765290
+          ]
+        },
+        "commit_reveal_weights_enabled": {
+          "digest": "5db1349d39674436699c09d7c0ff96b49a55243ff4cedad21040711c4a400afa",
+          "matches": [
+            9765289
+          ]
+        }
+      }
+    },
+    {
+      "case": "sn3",
+      "netuid": 3,
+      "height": 9765290,
+      "hash": "0x1e6636a186d2f02ccda7c03a02b56f2ff294ec6b027c9c1936dc6231317582ec",
+      "runtime": 600,
+      "parameters": 40,
+      "ticket_sha256": "033ae2d14e20776a5657051d9de1eeb570cd00431b35d48c528fa6889c67b4b0",
+      "v3_file_sha256": "976598741c566431d7ab750bf776a45cc064d2925487bd052cbf0cfded2f1558",
+      "v3_sha256": "f7cdbb4c026dc7eb5ecd7ad0d0d4c7db60f80c5afe18d5664992c1a42de27346",
+      "selected": {
+        "tempo": 360,
+        "weights_rate_limit": 100,
+        "commit_reveal_weights_enabled": false
+      },
+      "formats": {
+        "all": {
+          "digest": "975051817858dcf6a93c4d3176d4c1d0d5121dce416b66afbcf27a6e75357db4",
+          "matches": [
+            9765290
+          ]
+        },
+        "tempo": {
+          "digest": "e14c9b8f521d0fe5a24b91040044079e04549c09d4de64695d5c3a198216c844",
+          "matches": [
+            9765289,
+            9765290
+          ]
+        },
+        "weights_rate_limit": {
+          "digest": "8902b3e6b4b7b92e882f9f0f432f2b4e1a496c5860ea013681c43adf20efe96f",
+          "matches": [
+            9765289,
+            9765290
+          ]
+        },
+        "commit_reveal_weights_enabled": {
+          "digest": "cbff53eb4bced0e95c438404404203fe2cf734432e6d2ba332100987c124622f",
+          "matches": [
+            9765290
+          ]
+        }
+      }
+    },
+    {
+      "case": "upgrade",
+      "netuid": 46,
+      "height": 9773891,
+      "hash": "0x094cfa52c4a0d89b9b9bc07f960377d760b8ed93af6480ba610d63b842a15d58",
+      "runtime": 600,
+      "parameters": 40,
+      "ticket_sha256": "cdf163e199bafc3d06541631ed658088327fd30fd7309b0785e93e6e58e11087",
+      "v3_file_sha256": "37e32d59583da7d06b4f7bdc119924eabaf6de4b7325c627b5a713cb9ae2b7c0",
+      "v3_sha256": "39a74ca89cf5bcc195da4c9b29598c40dd0fbd500bf8a9098ba8f6d68a22925c",
+      "selected": {
+        "tempo": 360,
+        "weights_rate_limit": 100,
+        "commit_reveal_weights_enabled": false
+      },
+      "formats": {
+        "all": {
+          "digest": "61a761c5e441ec31d751c10c458caa647597a8ff46457cf3f49c0072272809e3",
+          "matches": [
+            9773891,
+            9773892
+          ]
+        },
+        "tempo": {
+          "digest": "a131456569e4e9d2e2a6976750ce8497012dcac1e68d3f7dc0fcedb0b6e382fa",
+          "matches": [
+            9773891,
+            9773892
+          ]
+        },
+        "weights_rate_limit": {
+          "digest": "7b8fb62ddd8c1bb1fe81ce66c3c231bcefcf2c3cc78fc11392a83a528f08dd0a",
+          "matches": [
+            9773891,
+            9773892
+          ]
+        },
+        "commit_reveal_weights_enabled": {
+          "digest": "9bfbbd8d5a44b2ca269e28e0fd12bab9f5142fafcd348a263a3dfc51a6dbf63c",
+          "matches": [
+            9773891,
+            9773892
+          ]
+        }
+      }
+    },
+    {
+      "case": "upgrade",
+      "netuid": 46,
+      "height": 9773892,
+      "hash": "0xf78506bf69c0de7749b59c01dc1a5fde400c9220701cf9ae176bab178b552b89",
+      "runtime": 601,
+      "parameters": 40,
+      "ticket_sha256": "cdf163e199bafc3d06541631ed658088327fd30fd7309b0785e93e6e58e11087",
+      "v3_file_sha256": "37e32d59583da7d06b4f7bdc119924eabaf6de4b7325c627b5a713cb9ae2b7c0",
+      "v3_sha256": "39a74ca89cf5bcc195da4c9b29598c40dd0fbd500bf8a9098ba8f6d68a22925c",
+      "selected": {
+        "tempo": 360,
+        "weights_rate_limit": 100,
+        "commit_reveal_weights_enabled": false
+      },
+      "formats": {
+        "all": {
+          "digest": "61a761c5e441ec31d751c10c458caa647597a8ff46457cf3f49c0072272809e3",
+          "matches": [
+            9773891,
+            9773892
+          ]
+        },
+        "tempo": {
+          "digest": "a131456569e4e9d2e2a6976750ce8497012dcac1e68d3f7dc0fcedb0b6e382fa",
+          "matches": [
+            9773891,
+            9773892
+          ]
+        },
+        "weights_rate_limit": {
+          "digest": "7b8fb62ddd8c1bb1fe81ce66c3c231bcefcf2c3cc78fc11392a83a528f08dd0a",
+          "matches": [
+            9773891,
+            9773892
+          ]
+        },
+        "commit_reveal_weights_enabled": {
+          "digest": "9bfbbd8d5a44b2ca269e28e0fd12bab9f5142fafcd348a263a3dfc51a6dbf63c",
+          "matches": [
+            9773891,
+            9773892
+          ]
+        }
+      }
+    },
+    {
+      "case": "upgrade602",
+      "netuid": 46,
+      "height": 9781143,
+      "hash": "0x70ed67b1114e06eef1cf0f96bd86dac57be401743ad1c8dda9c0e88c03609393",
+      "runtime": 601,
+      "parameters": 40,
+      "ticket_sha256": "b45030af7ae1bde54820f3f2b388730f588aa0e53cc744ba32183387ba5dd83e",
+      "v3_file_sha256": "24e643e8542b6750b4b268e7b7a3bc83ad1dfc53415f03326dd6473fd9f68edd",
+      "v3_sha256": "39a74ca89cf5bcc195da4c9b29598c40dd0fbd500bf8a9098ba8f6d68a22925c",
+      "selected": {
+        "tempo": 360,
+        "weights_rate_limit": 100,
+        "commit_reveal_weights_enabled": false
+      },
+      "formats": {
+        "all": {
+          "digest": "61a761c5e441ec31d751c10c458caa647597a8ff46457cf3f49c0072272809e3",
+          "matches": [
+            9781143,
+            9781144
+          ]
+        },
+        "tempo": {
+          "digest": "a131456569e4e9d2e2a6976750ce8497012dcac1e68d3f7dc0fcedb0b6e382fa",
+          "matches": [
+            9781143,
+            9781144
+          ]
+        },
+        "weights_rate_limit": {
+          "digest": "7b8fb62ddd8c1bb1fe81ce66c3c231bcefcf2c3cc78fc11392a83a528f08dd0a",
+          "matches": [
+            9781143,
+            9781144
+          ]
+        },
+        "commit_reveal_weights_enabled": {
+          "digest": "9bfbbd8d5a44b2ca269e28e0fd12bab9f5142fafcd348a263a3dfc51a6dbf63c",
+          "matches": [
+            9781143,
+            9781144
+          ]
+        }
+      }
+    },
+    {
+      "case": "upgrade602",
+      "netuid": 46,
+      "height": 9781144,
+      "hash": "0x0c31d458f86debfcea5130b3c81b5b6a863f267d5a4c63c16ae4ec724c8d5ad3",
+      "runtime": 602,
+      "parameters": 40,
+      "ticket_sha256": "b45030af7ae1bde54820f3f2b388730f588aa0e53cc744ba32183387ba5dd83e",
+      "v3_file_sha256": "24e643e8542b6750b4b268e7b7a3bc83ad1dfc53415f03326dd6473fd9f68edd",
+      "v3_sha256": "39a74ca89cf5bcc195da4c9b29598c40dd0fbd500bf8a9098ba8f6d68a22925c",
+      "selected": {
+        "tempo": 360,
+        "weights_rate_limit": 100,
+        "commit_reveal_weights_enabled": false
+      },
+      "formats": {
+        "all": {
+          "digest": "61a761c5e441ec31d751c10c458caa647597a8ff46457cf3f49c0072272809e3",
+          "matches": [
+            9781143,
+            9781144
+          ]
+        },
+        "tempo": {
+          "digest": "a131456569e4e9d2e2a6976750ce8497012dcac1e68d3f7dc0fcedb0b6e382fa",
+          "matches": [
+            9781143,
+            9781144
+          ]
+        },
+        "weights_rate_limit": {
+          "digest": "7b8fb62ddd8c1bb1fe81ce66c3c231bcefcf2c3cc78fc11392a83a528f08dd0a",
+          "matches": [
+            9781143,
+            9781144
+          ]
+        },
+        "commit_reveal_weights_enabled": {
+          "digest": "9bfbbd8d5a44b2ca269e28e0fd12bab9f5142fafcd348a263a3dfc51a6dbf63c",
+          "matches": [
+            9781143,
+            9781144
+          ]
+        }
+      }
+    },
+    {
+      "case": "recheck",
+      "netuid": 46,
+      "height": 9779036,
+      "hash": "0x62a33c3eebeee09951d9cd6164e9fb86a6776ae16697fd1a65a87d02af61ec5d",
+      "runtime": 601,
+      "parameters": 40,
+      "ticket_sha256": "a7e27640e7f61a68fb8e80c117234aa9a08915140cdf12c834b26299457bb808",
+      "v3_file_sha256": "c53ddd088630e08d7336159829c8d75819b6717c3f8dae973104ba1f743bfe41",
+      "v3_sha256": "39a74ca89cf5bcc195da4c9b29598c40dd0fbd500bf8a9098ba8f6d68a22925c",
+      "selected": {
+        "tempo": 360,
+        "weights_rate_limit": 100,
+        "commit_reveal_weights_enabled": false
+      },
+      "formats": {
+        "all": {
+          "digest": "61a761c5e441ec31d751c10c458caa647597a8ff46457cf3f49c0072272809e3",
+          "matches": [
+            9779036,
+            9779037
+          ]
+        },
+        "tempo": {
+          "digest": "a131456569e4e9d2e2a6976750ce8497012dcac1e68d3f7dc0fcedb0b6e382fa",
+          "matches": [
+            9779036,
+            9779037
+          ]
+        },
+        "weights_rate_limit": {
+          "digest": "7b8fb62ddd8c1bb1fe81ce66c3c231bcefcf2c3cc78fc11392a83a528f08dd0a",
+          "matches": [
+            9779036,
+            9779037
+          ]
+        },
+        "commit_reveal_weights_enabled": {
+          "digest": "9bfbbd8d5a44b2ca269e28e0fd12bab9f5142fafcd348a263a3dfc51a6dbf63c",
+          "matches": [
+            9779036,
+            9779037
+          ]
+        }
+      }
+    },
+    {
+      "case": "recheck",
+      "netuid": 46,
+      "height": 9779037,
+      "hash": "0xc45864e1d9382b38df1a591094b4bc74064f48ef5f7063f35ec48183245bb2f0",
+      "runtime": 601,
+      "parameters": 40,
+      "ticket_sha256": "a7e27640e7f61a68fb8e80c117234aa9a08915140cdf12c834b26299457bb808",
+      "v3_file_sha256": "c53ddd088630e08d7336159829c8d75819b6717c3f8dae973104ba1f743bfe41",
+      "v3_sha256": "39a74ca89cf5bcc195da4c9b29598c40dd0fbd500bf8a9098ba8f6d68a22925c",
+      "selected": {
+        "tempo": 360,
+        "weights_rate_limit": 100,
+        "commit_reveal_weights_enabled": false
+      },
+      "formats": {
+        "all": {
+          "digest": "61a761c5e441ec31d751c10c458caa647597a8ff46457cf3f49c0072272809e3",
+          "matches": [
+            9779036,
+            9779037
+          ]
+        },
+        "tempo": {
+          "digest": "a131456569e4e9d2e2a6976750ce8497012dcac1e68d3f7dc0fcedb0b6e382fa",
+          "matches": [
+            9779036,
+            9779037
+          ]
+        },
+        "weights_rate_limit": {
+          "digest": "7b8fb62ddd8c1bb1fe81ce66c3c231bcefcf2c3cc78fc11392a83a528f08dd0a",
+          "matches": [
+            9779036,
+            9779037
+          ]
+        },
+        "commit_reveal_weights_enabled": {
+          "digest": "9bfbbd8d5a44b2ca269e28e0fd12bab9f5142fafcd348a263a3dfc51a6dbf63c",
+          "matches": [
+            9779036,
+            9779037
+          ]
+        }
+      }
+    }
+  ],
+  "cli_shape_crosschecks": 40,
+  "raw_fields_checked": 60
+}

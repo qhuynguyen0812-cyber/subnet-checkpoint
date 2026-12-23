@@ -1,0 +1,128 @@
+[
+  {
+    "height": 9782791,
+    "block": "0x26b72696c206e0249c066bfdc72774319ac4cf7f50e21718158cd18ba29d9aee",
+    "netuid": 1,
+    "runtime": [
+      "node-subtensor",
+      602
+    ],
+    "services": [
+      "archive",
+      "onfinality"
+    ],
+    "metadata_version": 14,
+    "metadata_sha256": "1a87f146eeb735446e1632a255e74362c59caac6d2847d4172cbd23e4efaba3c",
+    "key_layout": "Identity(NetUid(u16))",
+    "fields": {
+      "NetworksAdded": {
+        "key": "0x658faa385070e074c85bf6b568cf05550e30450fc4d507a846032a7fa65d9a430100",
+        "kind": "bool",
+        "raw": "0x01",
+        "decoded": true
+      },
+      "Tempo": {
+        "key": "0x658faa385070e074c85bf6b568cf05557641384bb339f3758acddfd7053d33170100",
+        "kind": "u16",
+        "raw": "0x6300",
+        "decoded": 99
+      },
+      "WeightsSetRateLimit": {
+        "key": "0x658faa385070e074c85bf6b568cf05552d919f5b3b970cd2c91638872d3aa64c0100",
+        "kind": "u64",
+        "raw": "0x6400000000000000",
+        "decoded": 100
+      },
+      "CommitRevealWeightsEnabled": {
+        "key": "0x658faa385070e074c85bf6b568cf05558fb0d3eb3d4ea01122652b09d1d43c650100",
+        "kind": "bool",
+        "raw": "0x01",
+        "decoded": true
+      }
+    }
+  },
+  {
+    "height": 9782791,
+    "block": "0x26b72696c206e0249c066bfdc72774319ac4cf7f50e21718158cd18ba29d9aee",
+    "netuid": 46,
+    "runtime": [
+      "node-subtensor",
+      602
+    ],
+    "services": [
+      "archive",
+      "onfinality"
+    ],
+    "metadata_version": 14,
+    "metadata_sha256": "1a87f146eeb735446e1632a255e74362c59caac6d2847d4172cbd23e4efaba3c",
+    "key_layout": "Identity(NetUid(u16))",
+    "fields": {
+      "NetworksAdded": {
+        "key": "0x658faa385070e074c85bf6b568cf05550e30450fc4d507a846032a7fa65d9a432e00",
+        "kind": "bool",
+        "raw": "0x01",
+        "decoded": true
+      },
+      "Tempo": {
+        "key": "0x658faa385070e074c85bf6b568cf05557641384bb339f3758acddfd7053d33172e00",
+        "kind": "u16",
+        "raw": "0x6801",
+        "decoded": 360
+      },
+      "WeightsSetRateLimit": {
+        "key": "0x658faa385070e074c85bf6b568cf05552d919f5b3b970cd2c91638872d3aa64c2e00",
+        "kind": "u64",
+        "raw": null,
+        "decoded": null
+      },
+      "CommitRevealWeightsEnabled": {
+        "key": "0x658faa385070e074c85bf6b568cf05558fb0d3eb3d4ea01122652b09d1d43c652e00",
+        "kind": "bool",
+        "raw": "0x00",
+        "decoded": false
+      }
+    }
+  },
+  {
+    "height": 9782791,
+    "block": "0x26b72696c206e0249c066bfdc72774319ac4cf7f50e21718158cd18ba29d9aee",
+    "netuid": 120,
+    "runtime": [
+      "node-subtensor",
+      602
+    ],
+    "services": [
+      "archive",
+      "onfinality"
+    ],
+    "metadata_version": 14,
+    "metadata_sha256": "1a87f146eeb735446e1632a255e74362c59caac6d2847d4172cbd23e4efaba3c",
+    "key_layout": "Identity(NetUid(u16))",
+    "fields": {
+      "NetworksAdded": {
+        "key": "0x658faa385070e074c85bf6b568cf05550e30450fc4d507a846032a7fa65d9a437800",
+        "kind": "bool",
+        "raw": "0x01",
+        "decoded": true
+      },
+      "Tempo": {
+        "key": "0x658faa385070e074c85bf6b568cf05557641384bb339f3758acddfd7053d33177800",
+        "kind": "u16",
+        "raw": "0x6801",
+        "decoded": 360
+      },
+      "WeightsSetRateLimit": {
+        "key": "0x658faa385070e074c85bf6b568cf05552d919f5b3b970cd2c91638872d3aa64c7800",
+        "kind": "u64",
+        "raw": null,
+        "decoded": null
+      },
+      "CommitRevealWeightsEnabled": {
+        "key": "0x658faa385070e074c85bf6b568cf05558fb0d3eb3d4ea01122652b09d1d43c657800",
+        "kind": "bool",
+        "raw": "0x00",
+        "decoded": false
+      }
+    }
+  }
+]

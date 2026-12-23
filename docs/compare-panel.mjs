@@ -1,5 +1,5 @@
-import { LIMIT, parseTicket } from './replay.mjs?v=finney600'
-import { compareTickets } from './compare.mjs?v=pair1'
+import { LIMIT, parseTicket } from './replay.mjs?v=finney602'
+import { compareTickets } from './compare.mjs?v=finney602'
 
 const el = id => document.getElementById(id)
 const fmt = n => n.toLocaleString('en-US')
@@ -7,17 +7,19 @@ const messages = {
   same_change: ['Same change recorded', 'Both files agree on the parent and child, runtime and stored bytes. Check a trusted archive before closing the case.'],
   different_scope: ['Different questions', 'Choose the same subnet and setting in both files. No readings have been compared.'],
   different_change: ['Different changes', 'The searches ended at different block pairs. Keep the two incidents separate.'],
-  inconclusive: ['No pair to match', 'At least one search returned equal endpoints. Look for a narrower range with different readings.'],
+  inconclusive: ['No change to match', 'At least one search returned equal endpoints. Choose a range with different endpoint readings.'],
   conflict: ['Conflicting evidence', 'Keep the case open. Check the disputed readings with a trusted node.']
 }
 const fields = {hash:'block hash', raw:'stored bytes', runtime:'runtime', height:'height'}
 const names = {Tempo:'Tempo', WeightsSetRateLimit:'Weight-setting rate limit', CommitRevealWeightsEnabled:'Commit/reveal'}
+const equalNeighbors = file => !file.pair && file.range[1]-file.range[0]===1
 const line = p => fmt(p.height) + '  ·  v' + p.runtime + '  ·  ' + (p.raw ?? 'absent')
 function describe(id, file, label) {
   el(id+'Name').textContent = label
   el(id+'Scope').textContent = 'SN' + file.netuid + ' · ' + names[file.field]
   el(id+'Stats').textContent = fmt(file.range[1]-file.range[0]+1) + ' blocks · ' + file.samples + ' sampled · ' + file.reads + ' RPC replies'
-  el(id+'Pair').textContent = file.pair ? file.pair.map(line).join('\n') : 'Matching endpoints'
+  el(id+'Pair').textContent = file.pair ? file.pair.map(line).join('\n') :
+    equalNeighbors(file) ? file.range.map(fmt).join(' → ') + ' · equal readings' : 'Matching endpoints'
 }
 
 export function comparisonPanel(save) {
@@ -40,7 +42,12 @@ export function comparisonPanel(save) {
     return generation
   }
   function render(report, label) {
-    const [title, action] = messages[report.status]
+    let [title, action] = messages[report.status]
+    const files = [report.first, report.second]
+    if (report.status === 'inconclusive' && files.some(equalNeighbors)) {
+      action = 'Equal readings at consecutive blocks leave no gap. Check both heights with trusted archives.'
+      if (files.some(file => !file.pair && !equalNeighbors(file))) action += ' The wider interval is still unresolved.'
+    }
     const n = report.shared_heights.length
     const shared = n + (n === 1 ? ' shared height' : ' shared heights')
     describe('leftCase', report.first, 'Current ticket')

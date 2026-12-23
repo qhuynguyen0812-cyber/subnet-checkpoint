@@ -1,4 +1,4 @@
-"""Compare a replayed setting change with fresh reads at its exact two blocks."""
+"""Compare a replayed pair of adjacent settings with fresh reads at its exact two blocks."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -15,14 +15,18 @@ ERRORS = (ValueError, KeyError, TypeError, OSError, AttributeError, IndexError,
 CODES = {"confirmed": 0, "conflict": 1, "incomplete": 2, "invalid": 2, "no_boundary": 2}
 
 
-def verify(ticket, rpc=call):
+def verify(ticket, rpc=call, *, adjacent=False):
     # Reject any broken recording before using even a block height from it.
     saved, versions = replay_pinned(ticket)
     info = {"netuid": saved["netuid"], "field": saved["field"], "range": saved["range"]}
-    if saved["status"] != "located":
+    if saved["status"] == "located":
+        parent, child = saved["before"], saved["after"]
+    elif adjacent is True and saved["range"][1] - saved["range"][0] == 1:
+        # A matching pair can confirm the two stored readings but never a flip.
+        parent, child = saved["archive_probes"]
+        info["relation"] = "equal_adjacent"
+    else:
         return dict(info, status="no_boundary", peers={})
-
-    parent, child = saved["before"], saved["after"]
     keys = storage_keys(saved["netuid"])
     target = next(k for k, name in keys.items() if name == saved["field"])
     info.update(before=parent, after=child)
@@ -83,13 +87,15 @@ def verify(ticket, rpc=call):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("recording", type=Path, help="Local ticket JSON, at most 1 MiB")
+    parser.add_argument("--adjacent", action="store_true",
+                        help="Also check matching values exactly one block apart")
     args = parser.parse_args()
     try:
         with args.recording.open("rb") as stream:
             data = stream.read(LIMIT + 1)
         if len(data) > LIMIT:
             raise ValueError("Oversize recording")
-        report = verify(json.loads(data, object_pairs_hook=unique_object))
+        report = verify(json.loads(data, object_pairs_hook=unique_object), adjacent=args.adjacent)
         if report["peers"]:
             report["checked_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     except ERRORS as error:

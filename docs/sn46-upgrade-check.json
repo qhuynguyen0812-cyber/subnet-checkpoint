@@ -1,0 +1,69 @@
+{
+  "netuid": 46,
+  "field": "CommitRevealWeightsEnabled",
+  "range": [
+    9773891,
+    9773892
+  ],
+  "relation": "equal_adjacent",
+  "before": {
+    "height": 9773891,
+    "hash": "0x094cfa52c4a0d89b9b9bc07f960377d760b8ed93af6480ba610d63b842a15d58",
+    "raw": "0x00",
+    "value": false
+  },
+  "after": {
+    "height": 9773892,
+    "hash": "0xf78506bf69c0de7749b59c01dc1a5fde400c9220701cf9ae176bab178b552b89",
+    "raw": "0x00",
+    "value": false
+  },
+  "status": "confirmed",
+  "peers": {
+    "archive": {
+      "requests": 10,
+      "finalized_height": 9775530,
+      "before": {
+        "hash": "0x094cfa52c4a0d89b9b9bc07f960377d760b8ed93af6480ba610d63b842a15d58",
+        "raw": "0x00",
+        "runtime": [
+          "node-subtensor",
+          600
+        ]
+      },
+      "after": {
+        "hash": "0xf78506bf69c0de7749b59c01dc1a5fde400c9220701cf9ae176bab178b552b89",
+        "raw": "0x00",
+        "runtime": [
+          "node-subtensor",
+          601
+        ]
+      },
+      "parent_hash": "0x094cfa52c4a0d89b9b9bc07f960377d760b8ed93af6480ba610d63b842a15d58",
+      "status": "confirmed"
+    },
+    "onfinality": {
+      "requests": 10,
+      "finalized_height": 9775530,
+      "before": {
+        "hash": "0x094cfa52c4a0d89b9b9bc07f960377d760b8ed93af6480ba610d63b842a15d58",
+        "raw": "0x00",
+        "runtime": [
+          "node-subtensor",
+          600
+        ]
+      },
+      "after": {
+        "hash": "0xf78506bf69c0de7749b59c01dc1a5fde400c9220701cf9ae176bab178b552b89",
+        "raw": "0x00",
+        "runtime": [
+          "node-subtensor",
+          601
+        ]
+      },
+      "parent_hash": "0x094cfa52c4a0d89b9b9bc07f960377d760b8ed93af6480ba610d63b842a15d58",
+      "status": "confirmed"
+    }
+  },
+  "checked_at": "2026-12-22T03:40:45+00:00"
+}

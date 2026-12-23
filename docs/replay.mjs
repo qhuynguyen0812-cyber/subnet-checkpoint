@@ -13,11 +13,14 @@ function check(ok, message) { if (!ok) throw new Error(message) }
 
 // Ticket numbers are integers. Preserve large u64 values and reject duplicate
 // keys (including escaped spellings) before the last one can mask an earlier one.
-export function parseTicket(text) {
+export function parseTicket(text) { return parseDocument(text, false) }
+
+function parseDocument(text, cli) {
   check(typeof text === 'string' && new TextEncoder().encode(text).length <= LIMIT, 'Expected up to 1 MiB of JSON.')
-  const token = /[ \t\r\n]*(\{|\}|\[|\]|:|,|null|true|false|-?(?:0|[1-9]\d*)|"(?:[^"\\\x00-\x1f]|\\(?:["\\/bfnrt]|u[\da-fA-F]{4}))*")/y
+  if (text.startsWith('\uFEFF')) text = text.slice(1)
+  const token = /[ \t\r\n]*(\{|\}|\[|\]|:|,|null|true|false|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?|"(?:[^"\\\x00-\x1f]|\\(?:["\\/bfnrt]|u[\da-fA-F]{4}))*")/y
   let offset = 0
-  const invalid = 'Invalid ticket JSON. Use the output of ticket.py capture.'
+  const invalid = cli ? 'Open the JSON array from btcli sudo get.' : 'Invalid ticket JSON. Use the output of ticket.py capture.'
   function next() {
     token.lastIndex = offset
     const match = token.exec(text)
@@ -48,7 +51,11 @@ export function parseTicket(text) {
       }
     }
     if (/^-?\d/.test(t)) {
-      check(t.length <= 20, 'Oversized integer.')
+      if (/[.eE]/.test(t)) {
+        check(cli && Number.isFinite(Number(t)), invalid)
+        return Object.freeze({ decimal: true })
+      }
+      check(t.length <= (cli ? 41 : 20), 'Oversized integer.')
       return Number.isSafeInteger(Number(t)) ? Number(t) : BigInt(t)
     }
     check(t[0] === '"' || ['null','true','false'].includes(t), invalid)
@@ -99,7 +106,7 @@ export function storageKeys(netuid) {
 }
 
 export function checkRuntime(version) {
-  check(version?.specName === 'node-subtensor' && [498, 502, 507, 508, 509, 600].includes(version.specVersion),
+  check(version?.specName === 'node-subtensor' && [498, 502, 507, 508, 509, 600, 601, 602].includes(version.specVersion),
     'Unrecognized runtime. Check the storage layout before decoding.')
 }
 
@@ -212,6 +219,15 @@ export function replay(ticket) {
   return {result, steps, counts, versions}
 }
 
+// The search wire format stays unchanged. A matching pair can be checked
+// independently when its two heights are consecutive. Wider ranges have gaps.
+export function adjacentPair(result) {
+  if (result.status === 'located') return result
+  if (result.status !== 'equal_endpoints' || result.range[1] - result.range[0] !== 1) return null
+  const [before, after] = result.archive_probes
+  return {...result, before, after, relation:'equal_adjacent'}
+}
+
 // Join only the published cases. The event summary was decoded separately by
 // verify_sn46_call.py. A ticket by itself contains no execution events.
 export function matchesPublishedCall(r, call) {
@@ -235,4 +251,10 @@ export function matchesPublishedCall(r, call) {
       call.extrinsics_in_block, call.events_in_block].every(v => Number.isSafeInteger(v) && v >= 0) &&
     call.extrinsic_index < call.extrinsics_in_block &&
     call.event_index < call.success_event_index && call.success_event_index < call.events_in_block
+}
+
+// Read BTCLI numbers exactly. Decimal metadata is allowed. Even 0.0 is a
+// type mismatch for an integer setting. The ticket reader stays integer-only.
+export function parseCliText(text) {
+  return parseDocument(text, true)
 }

@@ -1,6 +1,6 @@
 // Read only the boundary reconstructed by replay(). No URL, method, key or
 // header comes from a file. The caller must request this check explicitly.
-import { replay, genesis, hash, height, storageKeys, decodeState, fieldIndex, checkRuntime } from './replay.mjs?v=finney600'
+import { replay, adjacentPair, genesis, hash, height, storageKeys, decodeState, fieldIndex, checkRuntime } from './replay.mjs?v=finney602'
 
 export const endpoints = Object.freeze({
   archive: 'https://archive.chain.opentensor.ai',
@@ -64,16 +64,18 @@ async function probe(service, result, versions, signal, request, progress) {
 }
 
 export async function compareArchives(ticket, {
-  request = fetch, signal = AbortSignal.timeout(30000), progress = () => {}
+  request = fetch, signal = AbortSignal.timeout(30000), progress = () => {}, adjacent = false
 } = {}) {
-  const { result, versions } = replay(ticket)
-  if (result.status !== 'located') return { status: 'no_boundary', peers: {} }
+  const { result: saved, versions } = replay(ticket)
+  const result = saved.status === 'located' || adjacent === true ? adjacentPair(saved) : null
+  if (!result) return { status: 'no_boundary', peers: {} }
   const pairs = await Promise.all(Object.keys(endpoints).map(async name =>
     [name, await probe(name, result, versions, signal, request, progress)]))
   const states = pairs.map(([, peer]) => peer.status)
   const status = states.includes('conflict') ? 'conflict' :
     states.every(s => s === 'confirmed') ? 'confirmed' : 'incomplete'
   const { netuid, field, range, before, after } = result
-  return { netuid, field, range, before, after, status, peers: Object.fromEntries(pairs),
+  return { netuid, field, range, before, after, status,
+    ...(result.relation ? {relation:result.relation} : {}), peers: Object.fromEntries(pairs),
     checked_at: new Date().toISOString() }
 }

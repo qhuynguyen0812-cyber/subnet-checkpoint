@@ -1,0 +1,110 @@
+{
+  "format": "subnet-checkpoint/queue-exercise-1",
+  "python": "3.11.9",
+  "files": [
+    {
+      "file": "sn46-ticket.json",
+      "sha256": "ff42723555bb5d73ca35def1f472c5677ddc55808f89ef86531a973af95bcb0a"
+    },
+    {
+      "file": "sn120-ticket.json",
+      "sha256": "eb07df7960920573b0bf3a8d483f12d52d2c796518224d46e6740340a238f60c"
+    },
+    {
+      "file": "sn46-browser.json",
+      "sha256": "f2dd6f26c6d4b5bb25215e59ce09eeddcd9de62d3fa78b7637d558e3e9ceb126"
+    },
+    {
+      "file": "sn3-ticket.json",
+      "sha256": "033ae2d14e20776a5657051d9de1eeb570cd00431b35d48c528fa6889c67b4b0"
+    }
+  ],
+  "baseline": {
+    "pairs": [
+      [
+        [
+          1,
+          2
+        ],
+        "different_scope"
+      ],
+      [
+        [
+          1,
+          3
+        ],
+        "same_change"
+      ],
+      [
+        [
+          1,
+          4
+        ],
+        "different_scope"
+      ],
+      [
+        [
+          2,
+          3
+        ],
+        "different_scope"
+      ],
+      [
+        [
+          2,
+          4
+        ],
+        "different_scope"
+      ],
+      [
+        [
+          3,
+          4
+        ],
+        "different_scope"
+      ]
+    ],
+    "replays": 12
+  },
+  "queue": {
+    "suggestions": [
+      [
+        1,
+        3
+      ]
+    ],
+    "checked_pairs": 1,
+    "replays": 4
+  },
+  "elapsed_ms": {
+    "all_pairs": [
+      29.681,
+      33.01,
+      40.837,
+      33.681,
+      36.291,
+      37.275,
+      31.448,
+      34.831,
+      40.569,
+      31.43
+    ],
+    "queue": [
+      11.35,
+      12.888,
+      12.599,
+      12.963,
+      11.472,
+      12.684,
+      12.694,
+      12.196,
+      13.257,
+      15.593
+    ]
+  },
+  "median_ms": {
+    "all_pairs": 34.256,
+    "queue": 12.689
+  },
+  "scope": "In-process file reads and computation on four saved tickets. No live RPC, network authentication, human timing or adoption measurement."
+}

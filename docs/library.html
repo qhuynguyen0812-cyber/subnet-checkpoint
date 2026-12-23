@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="./mark.svg">
+<title>Evidence library · Subnet Checkpoint</title>
+<style>
+  :root { color-scheme: dark; background: #101820; color: #ecf4f5; font: 100%/1.55 Inter, system-ui, sans-serif; }
+  main { max-width: 60rem; margin: clamp(1rem,5vw,4rem) auto; padding: 0 1rem; }
+  h1 { font-size: clamp(2.2rem,6vw,4rem); letter-spacing: -.045em; line-height: 1.1; margin: 0; }
+  p { max-width: 65ch; } video { width: 100%; display: block; background: #091015; border-radius: .45rem; }
+  nav { display: flex; align-items: center; gap: .65rem 1.4rem; flex-wrap: wrap; margin: 1.2rem 0; } a { color: #9de0d5; }
+  .ticket { margin: 2rem 0; border-left: 3px solid #9de0d5; background: #17262e; padding: 1.1rem 1.4rem; }
+  .ticket h2 { margin: 0; line-height: 1.2; }
+  .ticket code { display: block; padding: .8rem; background: #091015; overflow-wrap: anywhere; color: #b5ece2; }
+  .ticket nav { margin-bottom: .3rem; }
+  .try { display:inline-flex; padding:.7rem 1rem; background:#a9ead9; color:#102729; text-decoration:none; font-weight:700; border-radius:.5rem; }
+  .start { margin-bottom:1.6rem; } .start p { margin:.7rem 0; color:#c7d6dd; }
+  a:focus-visible { outline: 3px solid #f8c877; outline-offset: 4px; }
+  details {margin:1rem 0; padding:.85rem 1rem; border:1px solid #37525b; border-radius:.55rem} summary{cursor:pointer;color:#a9ead9} summary:focus-visible{outline:2px solid #f8c877} video {aspect-ratio:16/9}
+  .gallery{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr))}
+  .gallery figure{margin:0}
+  .gallery img{width:100%;height:auto;display:block;border-radius:.55rem}
+  .gallery a,.gallery strong{display:block}
+  .gallery strong{margin:.65rem 0 .2rem;color:#a9ead9}
+  .gallery figcaption{font-size:.96rem;color:#d7e6df}
+</style>
+<main><nav aria-label="Workspace"><a class="try" href="index.html">← Back to the support desk</a></nav><h1>Evidence library</h1>
+<section class="start"><p>The support desk, comparison and queue run directly from disk. The interactive workbench uses JavaScript modules and needs a local web server. See the README before opening the workbench from an unzipped folder.</p><p>A support report says commit/reveal is off, the weight limit is 100 and tempo is 360. Four recorded blocks fit. Which subnet did the sender check?</p>
+<p>In the offline comparison below, try a subnet 3 report against the subnet 46 ticket. Then switch to the matching ticket. The six Finney readings are recorded. The reports are simulated.</p>
+<nav aria-label="Start here"><a class="try" href="btcli.html">Try the offline comparison →</a><a href="workbench.html">Replay the subnet 46 ticket</a><a href="workbench.html?case=120">Replay an Owner proxy call</a><a href="workbench.html?case=3">Trace three runtimes on subnet 3</a><a href="workbench.html?case=upgrade">Check the 600 → 601 upgrade</a><a href="queue.html">Review a support queue offline</a><a href="workbench.html#compare">Compare two tickets</a><a href="workbench.html#capture">Create a ticket</a><a href="#quicklook">Three screenshots</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint">Source and setup</a></nav></section>
+<section class="ticket" aria-labelledby="upgrade602">
+<h2 id="upgrade602">What changed at v602?</h2>
+<p>At blocks 9,781,143 and 9,781,144 on subnet 46, the version changed while all three effective settings matched. Why did the weight update limit read 100 without a stored override? Compare the recorded runtime calls with storage in this separate example.</p>
+<nav aria-label="Runtime 602 evidence"><a class="try" href="index.html#upgrade602">Open the two-block case →</a><a href="workbench.html?case=upgrade602">Replay the ticket</a><a href="sn46-case-602.json" download>Save for offline import</a><a href="sn46-upgrade-602.json" download>Ticket</a><a href="btcli/upgrade602-runtime.json" download>Runtime calls</a><a href="sn46-upgrade-602-check.json">Check the parent link</a></nav>
+</section>
+<section class="ticket" aria-labelledby="proxy">
+<h2 id="proxy">Did the delegated call succeed?</h2>
+<p>On subnet 120 the outer transaction succeeded. That alone leaves the inner result open. Follow extrinsic 19 to event 192. Try removing that event from a copy and see which claim the remaining evidence supports.</p>
+<nav aria-label="Delegated call"><a href="workbench.html?case=120#execution">Inspect the four steps →</a><a href="sn120-ticket.json" download>Download the ticket</a></nav>
+</section>
+<section class="ticket" aria-labelledby="runtimes">
+<h2 id="runtimes">Did the setting change at an upgrade?</h2>
+<p>The subnet 3 search sampled versions 508, 509 and 600. Both adjacent blocks ran version 600. Inspect the samples and the successful proxy call at block 9,765,290. This call left the proxy type unspecified.</p>
+<nav aria-label="Subnet 3 evidence"><a href="workbench.html?case=3#execution">Inspect events 346, 347 and 350 →</a><a href="sn3-ticket.json" download>Download the ticket</a><a href="sn3-live-check.json">See both archive checks</a></nav>
+</section>
+<section class="ticket" aria-labelledby="upgrade">
+<h2 id="upgrade">One upgrade, same stored value</h2>
+<p>At blocks 9,773,891 and 9,773,892, Finney moved from runtime 600 to 601. On subnet 46, commit/reveal was explicitly off at both heights. The original ticket sampled one archive. Check both archives to confirm the parent link and the two readings.</p>
+<nav aria-label="Runtime 601 evidence"><a href="workbench.html?case=upgrade">Compare the two heights →</a><a href="sn46-upgrade-601.json" download>Download the ticket</a><a href="sn46-upgrade-check.json">Inspect the separate check</a></nav>
+</section>
+<h2 id="walkthrough">Watch the investigation in 62 seconds</h2>
+<video controls playsinline preload="none" poster="sn46-change.png" width="1280" height="720" style="height:auto;aspect-ratio:16/9" aria-label="Replay a subnet 46 ticket and check the recorded call">
+<source src="subnet-checkpoint.mp4" type='video/mp4; codecs="avc1.640028, mp4a.40.2"'>
+<source src="subnet-checkpoint.webm" type='video/webm; codecs="vp9, opus"'>
+<track kind="captions" label="English" srclang="en" src="walkthrough.vtt">
+</video>
+<nav aria-label="Walkthrough"><a href="subnet-checkpoint.mp4">MP4</a><a href="subnet-checkpoint.webm">WebM</a><a href="subnet-checkpoint.mp4#t=32">0:32 · Identify the call</a><a href="subnet-checkpoint.mp4#t=45">0:45 · Test an altered copy</a></nav>
+<details><summary>Read the walkthrough</summary>
+<p>A miner sees commit/reveal enabled. A validator sees it disabled. On subnet 46 both observations fit the recorded data. Open the saved ticket and step through the search. The browser replays 62 responses from two archives. Eleven observations narrow 501 blocks to a parent and its child.</p>
+<p>Both archives agree on the block hashes, storage bytes and parent link. A separate record links the change to extrinsic 12. Event 199 records the new setting. Event 202 confirms success. Break one parent link and replay stops. Restore the original to see the command for checking trusted archives. A consistent recording can still be fabricated.</p>
+</details>
+
+<section aria-labelledby="quicklook" class="quicklook">
+<h2 id="quicklook">Follow the case in three screens</h2>
+<div class="gallery">
+<figure><a href="sn46-change.png"><img loading="lazy" width="1280" height="720" src="sn46-change.png" alt="The parent at 9,650,156 shows 0x01 and the child at 9,650,157 shows 0x00."></a><figcaption><strong>1. The two readings</strong>Commit/reveal was on at block 9,650,156 and off one block later. Both reports fit.</figcaption></figure>
+<figure><a href="sn46-search.png"><img loading="lazy" width="1280" height="720" src="sn46-search.png" alt="The selected midpoint returns 0x00 and narrows the upper bound to 9,650,181."></a><figcaption><strong>2. The search</strong>By step five the search has narrowed 501 blocks to 32. The orange bar marks that interval.</figcaption></figure>
+<figure><a href="sn46-execution.png"><img loading="lazy" width="1280" height="720" src="sn46-execution.png" alt="Extrinsic 12 disabled commit/reveal. Event 199 recorded it and 202 confirmed success."></a><figcaption><strong>3. The operation</strong>Extrinsic 12 turned the setting off. Event 199 recorded the change and event 202 confirmed success.</figcaption></figure>
+</div></section>
+<details><summary>Earlier CLI demo · subnet 1 and missing history</summary><p>Two Bittensor RPC services report the settings for subnet 1 at the same finalized block. The second run shows how an operator can still check an older receipt when one service has discarded its copy.</p>
+<video controls playsinline preload="none" aria-label="Subnet Checkpoint CLI walkthrough" src="cli-subnet-1.mp4"></video>
+<nav aria-label="Review the project"><a href="cli-subnet-1.mp4">Open CLI video</a><a href="finney-1-9703612.json">View the recorded receipt</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint">Run the CLI</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint/blob/main/PITCH.md">Read the pitch</a></nav>
+<p>At block 9,703,612, both services reported tempo 99, a weight-setting rate limit of 100 and commit/reveal enabled. At block 9,701,103, OnFinality reproduced the saved settings and Finney reported that its historical state was unavailable.</p></details><section class="ticket" aria-labelledby="offline">
+<h2 id="offline">Reproduce a support ticket offline</h2>
+<p>What if a miner and a validator saw different settings on subnet 46? Replay the saved responses to find the two adjacent blocks where commit/reveal switched off. From a copy of the repository, run</p>
+<code>python ticket.py render docs/sn46-ticket.json</code>
+<p>The capture took 32.73 seconds and 62 RPC calls. The median of seven offline runs was 0.21 seconds with no network requests. Replay checks consistency. A fresh read from trusted nodes is needed to confirm the evidence independently.</p>
+<nav aria-label="Offline ticket"><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint/blob/main/docs/sn46-ticket.md">View the report</a><a href="sn46-ticket.json" download>Download the ticket (20 kB)</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint#send-one-file-with-a-support-ticket">Run it yourself</a></nav>
+</section>
+<h2>A setting changed on subnet 46</h2>
+<p>Commit/reveal was enabled at block 9,650,156 and disabled in its child, 9,650,157. The Opentensor archive and OnFinality returned the same bytes at each height.</p>
+<p>The search sampled 11 heights in a range of 501 blocks to locate this change. Inspect each observation or run the same search from the repository.</p>
+<nav aria-label="Inspect the change"><a href="sn46-search.json">View the 11 observations</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint#find-the-block-where-a-setting-changed">Run the search</a><a href="sn46-9650156.json">Parent receipt</a><a href="sn46-9650157.json">Child receipt</a><a href="sn46-block-evidence.json">Block hashes and storage layout</a></nav>
+<h2>How far did the change reach?</h2>
+<p>Among five subnets, only 46 changed at this boundary. Subnet 80 had no explicit entry at either block. The other three kept their stored values.</p>
+<nav aria-label="Compare five subnets"><a href="workbench.html#impact">Compare the five readings</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint/blob/main/docs/sn46-impact.md">Read the report</a><a href="sn46-impact.json" download>Download the comparison</a></nav>
+<h2>Which call changed the setting?</h2>
+<p>In the child block, extrinsic 12 set commit/reveal to false for subnet 46. Event 199 recorded the new value and event 202 confirmed the call succeeded. Both archives returned identical extrinsics, events and execution metadata.</p>
+<nav aria-label="Inspect the call"><a href="sn46-call.json">View the decoded call and events</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint#which-call-changed-the-setting">Reproduce the check</a></nav>
+<nav aria-label="Review"><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint/blob/main/PITCH.md">Read the pitch</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint/blob/main/PILOT.md">Try the operator exercise</a></nav></main></html>
