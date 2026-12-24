@@ -1,0 +1,35 @@
+{
+  "start": "2026-12-24T18:36:00.537328+00:00",
+  "seconds": 19.656,
+  "rc": 0,
+  "repo": "67f71011f364752b69158fae3af4c7e3074b580a",
+  "case": "20a183d7a35d3870371d0188fe1d15442c7b5aae6d53506fd08d6774966f5b3c",
+  "result": {
+    "mode": "recheck",
+    "report_status": "consistent",
+    "simulated": true,
+    "netuid": 46,
+    "heights": [
+      9781143,
+      9781144
+    ],
+    "matching_heights": [
+      9781144
+    ],
+    "missing_context": [],
+    "complete": true,
+    "recorded_storage_sources": 1,
+    "recorded_runtime_sources": 2,
+    "recorded_parent_link": false,
+    "recordings_authenticated": false,
+    "report_origin_verified": false,
+    "archive_reads": {
+      "archive": 13,
+      "onfinality": 13
+    },
+    "fresh_storage_sources": 2,
+    "fresh_parent_link": true,
+    "fresh_pair_agrees": true
+  },
+  "error": ""
+}

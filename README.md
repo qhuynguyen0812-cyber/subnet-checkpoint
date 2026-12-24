@@ -1,6 +1,6 @@
 # Subnet Checkpoint
 
-[Try a two-block handoff](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/#handoff) · [Download the offline desk](docs/index.html) · [Read the short walkthrough](PITCH.md)
+[Try a two-block handoff](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/#handoff) · [Download the offline desk](docs/index.html) · [Watch the 68-second demo](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/library.html#walkthrough) · [Read the pitch](PITCH.md)
 
 A Bittensor maintainer receives a report saying that commit/reveal is off, the weight update limit is 100 and tempo is 360. Those three values fit **four of six saved Finney blocks across two subnets**. What should the maintainer ask for before diagnosing a fault?
 
@@ -34,6 +34,20 @@ python handoff.py recheck case.json
 Use `--latest` for the highest common finalized reference, or `--original-hash` with the sender’s original Finney hash when the sender confirms the network and subnet. A reference height alone never fills in the sender’s context. Use `--example` instead of `--report report.json` for a simulated report. Choose a new output name each time.
 
 The two online commands ask Opentensor and OnFinality for public data. They never transmit the report, command paths or attached files. The lookups reveal the selected blocks and subnet. Inspect and the browser make no network calls. Review the file contents before sharing. Read [what a case can establish](SUPPORT.md#check-a-self-contained-case).
+
+### Reproduce the video example
+
+The [captioned demo](docs/subnet-checkpoint.mp4) uses AI narration, a simulated support request and recorded Finney data. The [transcript and chapters](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/library.html#walkthrough) cover two separate comparisons. The first narrows six reference blocks to 9,650,157. The second uses the 601 → 602 pair on subnet 46.
+
+From the repository root, compare [reference only](docs/handoff-height.json) with [original hash supplied](docs/handoff-original.json). The first two commands run offline. The last sends public block and subnet queries to Opentensor and OnFinality.
+
+```sh
+python handoff.py inspect docs/handoff-height.json
+python handoff.py inspect docs/handoff-original.json
+python handoff.py recheck docs/handoff-original.json
+```
+
+The first case leaves both blocks in play. In the second only 9,781,144 matches the hash. On 24 December 2026 UTC a [separate check](docs/handoff-recheck.json) read each archive 13 times and confirmed the pair and its parent link. A replay checks internal consistency. A fresh archive read checks chain data. Neither identifies the author of a report. Availability and latency can change.
 
 ### Bring your own case
 
@@ -286,7 +300,7 @@ Run `node --test test_live.mjs` for deterministic checks with recorded responses
 
 The browser independently reconstructs storage keys, decodes the SCALE values, consumes the two RPC queues and checks every reported probe. It supports ticket-1 captures of up to 1 MiB, safe integer block heights and full unsigned 64-bit storage values. Unknown runtimes stop replay. For a local browser session, run `python -m http.server 8090 --bind 127.0.0.1 --directory docs` and open <http://127.0.0.1:8090/workbench.html>. To compare the browser logic with the Python reference, run `node --test test_browser.mjs` with Node 22+ and Python available. The original CLI still needs only Python.
 
-[Watch the 62-second investigation](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/#walkthrough) · [Run the operator exercise](PILOT.md) · [Read the pitch](PITCH.md)
+[Watch the 68-second investigation](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/library.html#walkthrough) · [Run the operator exercise](PILOT.md) · [Read the pitch](PITCH.md)
 
 The browser links a matching subnet 46 ticket to a separate [decoded execution record](docs/sn46-call.json) using both block hashes, height, network, field and values. This record loads with the page. Replay still works if that file is unavailable. To check the events yourself, [query the archives and decode the call](#which-call-changed-the-setting).
 

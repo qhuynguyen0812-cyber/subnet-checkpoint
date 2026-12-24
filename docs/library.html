@@ -1,32 +1,82 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/svg+xml" href="./mark.svg">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Trace a simulated Bittensor report through recorded Finney blocks, replay the case offline and check the evidence against two public archives.">
+<link rel="icon" type="image/svg+xml" href="mark.svg">
 <title>Evidence library · Subnet Checkpoint</title>
-<style>
-  :root { color-scheme: dark; background: #101820; color: #ecf4f5; font: 100%/1.55 Inter, system-ui, sans-serif; }
-  main { max-width: 60rem; margin: clamp(1rem,5vw,4rem) auto; padding: 0 1rem; }
-  h1 { font-size: clamp(2.2rem,6vw,4rem); letter-spacing: -.045em; line-height: 1.1; margin: 0; }
-  p { max-width: 65ch; } video { width: 100%; display: block; background: #091015; border-radius: .45rem; }
-  nav { display: flex; align-items: center; gap: .65rem 1.4rem; flex-wrap: wrap; margin: 1.2rem 0; } a { color: #9de0d5; }
-  .ticket { margin: 2rem 0; border-left: 3px solid #9de0d5; background: #17262e; padding: 1.1rem 1.4rem; }
-  .ticket h2 { margin: 0; line-height: 1.2; }
-  .ticket code { display: block; padding: .8rem; background: #091015; overflow-wrap: anywhere; color: #b5ece2; }
-  .ticket nav { margin-bottom: .3rem; }
-  .try { display:inline-flex; padding:.7rem 1rem; background:#a9ead9; color:#102729; text-decoration:none; font-weight:700; border-radius:.5rem; }
-  .start { margin-bottom:1.6rem; } .start p { margin:.7rem 0; color:#c7d6dd; }
-  a:focus-visible { outline: 3px solid #f8c877; outline-offset: 4px; }
-  details {margin:1rem 0; padding:.85rem 1rem; border:1px solid #37525b; border-radius:.55rem} summary{cursor:pointer;color:#a9ead9} summary:focus-visible{outline:2px solid #f8c877} video {aspect-ratio:16/9}
-  .gallery{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(min(16rem,100%),1fr))}
-  .gallery figure{margin:0}
-  .gallery img{width:100%;height:auto;display:block;border-radius:.55rem}
-  .gallery a,.gallery strong{display:block}
-  .gallery strong{margin:.65rem 0 .2rem;color:#a9ead9}
-  .gallery figcaption{font-size:.96rem;color:#d7e6df}
-</style>
-<main><nav aria-label="Workspace"><a class="try" href="index.html">← Back to the support desk</a></nav><h1>Evidence library</h1>
-<section class="start"><p>The support desk, comparison and queue run directly from disk. The interactive workbench uses JavaScript modules and needs a local web server. See the README before opening the workbench from an unzipped folder.</p><p>A support report says commit/reveal is off, the weight limit is 100 and tempo is 360. Four recorded blocks fit. Which subnet did the sender check?</p>
-<p>In the offline comparison below, try a subnet 3 report against the subnet 46 ticket. Then switch to the matching ticket. The six Finney readings are recorded. The reports are simulated.</p>
-<nav aria-label="Start here"><a class="try" href="btcli.html">Try the offline comparison →</a><a href="workbench.html">Replay the subnet 46 ticket</a><a href="workbench.html?case=120">Replay an Owner proxy call</a><a href="workbench.html?case=3">Trace three runtimes on subnet 3</a><a href="workbench.html?case=upgrade">Check the 600 → 601 upgrade</a><a href="queue.html">Review a support queue offline</a><a href="workbench.html#compare">Compare two tickets</a><a href="workbench.html#capture">Create a ticket</a><a href="#quicklook">Three screenshots</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint">Source and setup</a></nav></section>
+<link rel="stylesheet" href="library.css">
+<script defer src="library.js"></script>
+</head>
+<body>
+<a class="skip" href="#walkthrough">Skip to walkthrough</a>
+<header><div class="wrap top">
+<a class="brand" href="index.html"><img src="mark.svg" width="30" height="30" alt="">Subnet Checkpoint</a>
+<nav aria-label="Workspace"><a href="#cases">Cases</a><a href="#verify">Recheck</a><a class="desk" href="index.html">Support desk <span aria-hidden="true">↗</span></a></nav>
+</div></header>
+<main class="wrap">
+<section id="walkthrough" aria-labelledby="headline" tabindex="-1">
+<div class="kicker">Evidence library <span>/</span> Finney</div>
+<h1 id="headline">Find the block behind a report</h1>
+<p class="lead">Four blocks fit the same settings. Narrow the search and hand the case to a teammate.</p>
+<div class="stage">
+<div class="player">
+<video id="film" controls playsinline preload="metadata" poster="walkthrough-poster.png" width="1920" height="1080" aria-label="From a simulated miner report to a reproducible Finney case" aria-describedby="film-note">
+<source src="subnet-checkpoint.mp4" type="video/mp4">
+<source src="subnet-checkpoint.webm" type="video/webm">
+<a href="subnet-checkpoint.mp4">Open the video file</a>
+</video>
+<p id="seek-status" role="status" hidden>Loading the full video to jump to this chapter…</p>
+<p id="video-error" role="status" hidden>Playback unavailable. Open one of the files below or read the transcript.</p>
+<div class="meta" id="film-note"><span>01:08 · AI narration · English captions in video</span><nav aria-label="Video files"><a href="subnet-checkpoint.mp4" download>MP4</a><a href="subnet-checkpoint.webm" download>WebM</a><a href="walkthrough.vtt" download>VTT</a></nav></div>
+</div>
+<aside class="chapters" aria-labelledby="chapter-title">
+<h2 id="chapter-title">Walkthrough</h2>
+<ol>
+<li><a href="subnet-checkpoint.mp4#t=0" data-start="0"><time datetime="PT0S">00:00</time><span>Read the three settings</span></a></li>
+<li><a href="subnet-checkpoint.mp4#t=16.84" data-start="16.84"><time datetime="PT16.84S">00:16</time><span>Narrow the candidates</span></a></li>
+<li><a href="subnet-checkpoint.mp4#t=28.73" data-start="28.73"><time datetime="PT28.73S">00:28</time><span>Trace the exclusions</span></a></li>
+<li><a href="subnet-checkpoint.mp4#t=34.42" data-start="34.42"><time datetime="PT34.42S">00:34</time><span>Compare the upgrade pair</span></a></li>
+<li><a href="subnet-checkpoint.mp4#t=52.59" data-start="52.59"><time datetime="PT52.59S">00:52</time><span>Reopen the case offline</span></a></li>
+<li><a href="subnet-checkpoint.mp4#t=62.6" data-start="62.6"><time datetime="PT62.6S">01:02</time><span>Recheck with archives</span></a></li>
+</ol>
+<a class="try" href="index.html#handoff">Try the handoff <span aria-hidden="true">→</span></a>
+</aside>
+</div>
+<details class="transcript"><summary>Read the transcript</summary><p><time datetime="PT0S">00:00</time>A miner sends three settings from Bittensor. Can you tell which block they came from? Subnet Checkpoint compares this simulated report with six recorded blocks from Finney. Four blocks fit, across two different subnets.</p>
+<p><time datetime="PT16.84S">00:16</time>Say the miner confirms subnet 46. That still leaves three. Add the original block hash. Now just one recording matches.</p>
+<p><time datetime="PT28.73S">00:28</time>Open the decision trail to see what each answer ruled out.</p>
+<p><time datetime="PT34.42S">00:34</time>What happens when another maintainer takes over? Try this second case. The settings stayed the same through an upgrade. Both blocks fit the report. A reference height alone can&#x27;t identify the source. The original hash rules out the earlier block.</p>
+<p><time datetime="PT52.59S">00:52</time>Save the case. A teammate can open that file offline and repeat the comparison. The file can&#x27;t prove who made the report.</p>
+<p><time datetime="PT62.6S">01:02</time>Before closing the ticket, check the block with trusted archives.</p></details>
+</section>
+<section class="replay" id="verify" aria-labelledby="check-title">
+<div class="sample">
+<div class="kicker">SN 46 <span>/</span> Runtime 601 → 602</div>
+<h2 id="check-title">Same settings, two blocks</h2>
+<p>The simulated report fits both sides of the upgrade. The height used to collect evidence is only a reference. The block hash supplied with the report narrows the match to the child.</p>
+<table><caption>Matching blocks for each type of evidence</caption>
+<thead><tr><th scope="col">Context</th><th scope="col">9,781,143</th><th scope="col">9,781,144</th></tr></thead>
+<tbody><tr><th scope="row">Reference only</th><td>Fits</td><td>Fits</td></tr>
+<tr><th scope="row">Original hash</th><td>Excluded</td><td class="winner">Fits</td></tr></tbody></table>
+<nav aria-label="Sample files"><a class="download" download href="handoff-original.json">↓ Save case JSON</a><a href="handoff-height.json" download>Reference only</a></nav>
+</div>
+<div class="method">
+<h3>Replay offline</h3>
+<p>Save the case and open the <a href="index.html">support desk</a>. Choose <strong>Import report → Automatic</strong> and select the file. Open <strong>Decision trail</strong> to see why the parent was excluded.</p>
+<h3>Check both archives</h3>
+<p>From the <a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint#hand-a-case-to-another-operator">repository root</a>, run the first line offline. The second contacts Opentensor and OnFinality with public block and subnet details.</p>
+<div class="commands"><code>python handoff.py inspect docs/handoff-original.json</code>
+<code>python handoff.py recheck docs/handoff-original.json</code></div>
+<p class="result"><a href="handoff-recheck.json">24 Dec 2026 UTC · Check log</a><br>Both archives agreed on the pair and parent link. The report’s origin remains unverified.</p>
+</div></section>
+<section id="cases" aria-labelledby="cases-title">
+<div class="kicker">More investigations</div>
+<h2 id="cases-title">Case files and tools</h2>
+<p class="intro">The desk, comparison and queue run from a local folder. Use the <a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint#build-and-check">setup guide</a> and a local web server for the interactive workbench.</p>
+<nav class="tools" aria-label="Other tools"><a href="btcli.html">Compare offline</a><a href="queue.html">Review a queue</a><a href="workbench.html#compare">Compare tickets</a><a href="workbench.html#capture">Create a ticket</a><a href="workbench.html">Replay a ticket</a><a href="#quicklook">See screenshots</a></nav>
+<div class="case-grid">
 <section class="ticket" aria-labelledby="upgrade602">
 <h2 id="upgrade602">What changed at v602?</h2>
 <p>At blocks 9,781,143 and 9,781,144 on subnet 46, the version changed while all three effective settings matched. Why did the weight update limit read 100 without a stored override? Compare the recorded runtime calls with storage in this separate example.</p>
@@ -47,18 +97,12 @@
 <p>At blocks 9,773,891 and 9,773,892, Finney moved from runtime 600 to 601. On subnet 46, commit/reveal was explicitly off at both heights. The original ticket sampled one archive. Check both archives to confirm the parent link and the two readings.</p>
 <nav aria-label="Runtime 601 evidence"><a href="workbench.html?case=upgrade">Compare the two heights →</a><a href="sn46-upgrade-601.json" download>Download the ticket</a><a href="sn46-upgrade-check.json">Inspect the separate check</a></nav>
 </section>
-<h2 id="walkthrough">Watch the investigation in 62 seconds</h2>
-<video controls playsinline preload="none" poster="sn46-change.png" width="1280" height="720" style="height:auto;aspect-ratio:16/9" aria-label="Replay a subnet 46 ticket and check the recorded call">
-<source src="subnet-checkpoint.mp4" type='video/mp4; codecs="avc1.640028, mp4a.40.2"'>
-<source src="subnet-checkpoint.webm" type='video/webm; codecs="vp9, opus"'>
-<track kind="captions" label="English" srclang="en" src="walkthrough.vtt">
-</video>
-<nav aria-label="Walkthrough"><a href="subnet-checkpoint.mp4">MP4</a><a href="subnet-checkpoint.webm">WebM</a><a href="subnet-checkpoint.mp4#t=32">0:32 · Identify the call</a><a href="subnet-checkpoint.mp4#t=45">0:45 · Test an altered copy</a></nav>
-<details><summary>Read the walkthrough</summary>
-<p>A miner sees commit/reveal enabled. A validator sees it disabled. On subnet 46 both observations fit the recorded data. Open the saved ticket and step through the search. The browser replays 62 responses from two archives. Eleven observations narrow 501 blocks to a parent and its child.</p>
-<p>Both archives agree on the block hashes, storage bytes and parent link. A separate record links the change to extrinsic 12. Event 199 records the new setting. Event 202 confirms success. Break one parent link and replay stops. Restore the original to see the command for checking trusted archives. A consistent recording can still be fabricated.</p>
-</details>
 
+</div>
+</section>
+<section class="older" aria-labelledby="previous-title">
+<div class="kicker">Earlier investigation <span>/</span> SN 46</div>
+<h2 id="previous-title">When did commit/reveal switch off?</h2>
 <section aria-labelledby="quicklook" class="quicklook">
 <h2 id="quicklook">Follow the case in three screens</h2>
 <div class="gallery">
@@ -86,4 +130,8 @@
 <h2>Which call changed the setting?</h2>
 <p>In the child block, extrinsic 12 set commit/reveal to false for subnet 46. Event 199 recorded the new value and event 202 confirmed the call succeeded. Both archives returned identical extrinsics, events and execution metadata.</p>
 <nav aria-label="Inspect the call"><a href="sn46-call.json">View the decoded call and events</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint#which-call-changed-the-setting">Reproduce the check</a></nav>
-<nav aria-label="Review"><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint/blob/main/PITCH.md">Read the pitch</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint/blob/main/PILOT.md">Try the operator exercise</a></nav></main></html>
+<nav aria-label="Review"><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint/blob/main/PITCH.md">Read the pitch</a><a href="https://github.com/qhuynguyen0812-cyber/subnet-checkpoint/blob/main/PILOT.md">Try the operator exercise</a></nav>
+</section>
+</main>
+<footer><div class="wrap bottom"><span>Built with OpenAI Codex · Recorded chain data and simulated reports</span><a href="#walkthrough">Back to video ↑</a></div></footer>
+</body></html>

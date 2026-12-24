@@ -2,6 +2,8 @@
 
 **Track 2 · Developer Tools & Infrastructure**
 
+[Watch the 68-second demo](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/library.html#walkthrough) · [Download the case](docs/handoff-original.json) · [Repeat the archive check](README.md#reproduce-the-video-example)
+
 **Try the support handoff.** In [Handoff](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/index.html#handoff), compare two otherwise identical reports across the Finney 601 → 602 upgrade. Without the original hash, both blocks fit. With it, only one fits. Save the case and open it on a second machine using **Import report → Automatic**. The reviewer can reproduce the decision offline, see which evidence is missing and choose whether to check both archives again.
 
 The working hypothesis is that sharing one replayable file will reduce follow-up questions without encouraging false certainty. [The pilot](PILOT.md) measures that tradeoff. The examples use simulated reports and recorded chain data. They do not establish user adoption or time saved.

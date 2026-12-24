@@ -1,0 +1,6 @@
+# Recorded JSON attachments and generated HTML must survive Windows checkouts byte-for-byte.
+* text=auto eol=lf
+*.woff2 binary
+*.mp4 binary
+*.webm binary
+*.png binary

@@ -1,42 +1,79 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:06.458
-A miner sees commit/reveal enabled.
-A validator sees it disabled. Who is right?
+00:00:00.320 --> 00:00:03.500
+A miner sends three settings from Bittensor.
 
-00:00:06.500 --> 00:00:12.875
-On subnet 46, both can be right.
-The setting changed between these two blocks.
+00:00:03.650 --> 00:00:05.890
+Can you tell which block they came from?
 
-00:00:12.917 --> 00:00:19.833
-Open one saved ticket. Your browser replays
-62 responses from two archives, offline.
+00:00:05.980 --> 00:00:09.300
+Subnet Checkpoint compares
+this simulated report
 
-00:00:19.875 --> 00:00:26.375
-Step through the search. 11 samples narrowed
-501 blocks to a single adjacent pair.
+00:00:09.380 --> 00:00:11.880
+with six recorded blocks from Finney.
 
-00:00:26.417 --> 00:00:31.917
-Both archives agree on the hashes, the stored
-bytes and the link between those blocks.
+00:00:12.000 --> 00:00:13.580
+Four blocks fit,
 
-00:00:31.958 --> 00:00:36.792
-Which call did it? A separate record
-matches the same two hashes.
+00:00:13.650 --> 00:00:16.600
+across two different subnets.
 
-00:00:36.833 --> 00:00:45.125
-Extrinsic 12 switched the setting off. Event 199
-recorded the change. Event 202 confirmed success.
+00:00:16.840 --> 00:00:20.480
+Say the miner confirms subnet 46.
 
-00:00:45.167 --> 00:00:50.875
-Now break the parent link in a copy. Replay
-stops and names the recording that failed.
+00:00:20.640 --> 00:00:22.540
+That still leaves three.
 
-00:00:50.917 --> 00:00:55.917
-Restore the original. A consistent recording
-can still be fabricated.
+00:00:22.720 --> 00:00:25.040
+Add the original block hash.
 
-00:00:55.958 --> 00:01:01.958
-Use this command to confirm the change with trusted archives.
-Share the ticket with your team.
+00:00:25.230 --> 00:00:28.500
+Now just one recording matches.
+
+00:00:28.730 --> 00:00:30.470
+Open the decision trail
+
+00:00:30.500 --> 00:00:34.020
+to see what each answer ruled out.
+
+00:00:34.420 --> 00:00:37.800
+What happens when another
+maintainer takes over?
+
+00:00:37.940 --> 00:00:39.950
+Try this second case.
+
+00:00:40.030 --> 00:00:42.950
+The settings stayed the same
+through an upgrade.
+
+00:00:43.070 --> 00:00:45.140
+Both blocks fit the report.
+
+00:00:45.250 --> 00:00:49.050
+A reference height alone
+can't identify the source.
+
+00:00:49.180 --> 00:00:52.440
+The original hash rules out
+the earlier block.
+
+00:00:52.590 --> 00:00:54.170
+Save the case.
+
+00:00:54.210 --> 00:00:57.570
+A teammate can open that file offline
+
+00:00:57.640 --> 00:00:59.750
+and repeat the comparison.
+
+00:00:59.940 --> 00:01:02.550
+The file can't prove who made the report.
+
+00:01:02.600 --> 00:01:04.360
+Before closing the ticket,
+
+00:01:04.400 --> 00:01:07.750
+check the block with trusted archives.
 
