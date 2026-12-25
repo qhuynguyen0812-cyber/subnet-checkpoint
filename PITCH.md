@@ -6,7 +6,9 @@
 
 **Try the support handoff.** In [Handoff](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/index.html#handoff), compare two otherwise identical reports across the Finney 601 → 602 upgrade. Without the original hash, both blocks fit. With it, only one fits. Save the case and open it on a second machine using **Import report → Automatic**. The reviewer can reproduce the decision offline, see which evidence is missing and choose whether to check both archives again.
 
-The working hypothesis is that sharing one replayable file will reduce follow-up questions without encouraging false certainty. [The pilot](PILOT.md) measures that tradeoff. The examples use simulated reports and recorded chain data. They do not establish user adoption or time saved.
+The working hypothesis is that sharing one replayable file will reduce follow-up questions without encouraging false certainty. The [proposed pilot](PILOT.md) describes how to test that idea. The examples use simulated reports and recorded chain data. We have no field measurements of adoption or time saved.
+
+**Why ask for a hash?** Open [report B](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/#replay). Switch between **All 3 settings** and **Tempo + subnet ID**. Both admit four blocks, yet only the first includes subnet 3. Select **Investigate this report** to see how many candidates could remain after each follow-up. The recorded answer key stays out of the investigation.
 
 A miner says commit/reveal is on. A validator says it is off. On Finney subnet 46, both answers fit the evidence. The setting changed between blocks 9,650,156 and 9,650,157. Asking both people to run the command again today would lose that distinction.
 

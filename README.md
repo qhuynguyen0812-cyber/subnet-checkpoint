@@ -6,7 +6,23 @@ A Bittensor maintainer receives a report saying that commit/reveal is off, the w
 
 [Open the support desk](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/index.html) · [Explore recorded evidence](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/library.html) · [Repeat the 108 comparisons](#which-readings-could-fit) · [Read the operator guide](SUPPORT.md)
 
-### Investigate a report in under a minute
+### Decide what to ask first
+
+[Replay the six reports](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/#replay) or choose **Guide → Replay all 108 checks** offline. Start with row **B** and **All 3 settings**. Four blocks match, including D on a different subnet. Switch to **Tempo + subnet ID**. Four blocks still fit, but now D drops out and A fits. A count alone hides that tradeoff.
+
+Return to **All 3 settings**, choose **Investigate this report** and select **What to ask next**. The desk sees the raw report without the answer key. A subnet ID would leave at most three of the four candidates. A matching original block hash would leave one in this set. Each question starts from the same four blocks. An answer outside the set can leave zero. Verify network and subnet with the sender even when the candidates agree.
+
+**Save results** exports the 18 simulated reports and matching block references for all three modes. It excludes local investigations. **Save case** in Investigation exports an individual case.
+
+Save the results file beside `ambiguity.py` in the same release. From that folder, run this command offline with Python 3.10 or later.
+
+```sh
+python ambiguity.py --check-replay finney-replay.json
+```
+
+Python replays the six local readings from their tickets and runtime files. It compares the source labels, reports, ordered matches and totals, including cases that share the same count. Exit 0 means all 108 comparisons agree, 1 identifies the first difference by zero-based field path, and 2 indicates a read or parsing failure. JSON object key order and spacing can change. No data leaves the machine. A successful check cannot establish who made a recording or verify an archive. See the [pilot plan](PILOT.md) for questions that need real operators.
+
+### Investigate a report
 
 Open the downloaded `docs/index.html` in a recent browser. The page embeds the Finney recordings, font files, comparison logic and five simulated reports. The fifth carries two separate recordings. It works offline without an account or browser extension.
 

@@ -1,5 +1,7 @@
 """Replay the six Finney examples and measure ambiguity without network access."""
+import argparse
 import json
+import sys
 from pathlib import Path
 
 from runtime_view import FIELDS, SubnetMismatch, compare, read_json
@@ -76,5 +78,74 @@ def experiment(pairs):
             "totals": totals, "cases": cases}
 
 
+def replay_export(study):
+    """Build the browser's wire format from Python's independent comparisons."""
+    runs = []
+    for mode, total in study["totals"].items():
+        cases = [{k: v for k, v in row.items() if k not in ("counts", "mode")}
+                 for row in study["cases"] if row["mode"] == mode]
+        runs.append({"mode": mode, "original": len(cases),
+                     "same_subnet_other_block": total["same_subnet_other_block"],
+                     "other_subnet": total["other_subnet"],
+                     "excluded": total["comparisons"] - total["matching"],
+                     "cases": cases})
+    return {"format": "subnet-checkpoint/replay-study-1", "network": study["network"],
+            "reports_simulated": study["reports_simulated"],
+            "recordings_authenticated": study["recordings_authenticated"], "results": runs}
+
+
+def check_replay(actual, expected, path="$"):
+    """Report the first differing reference path without printing imported data."""
+    if type(actual) is not type(expected):  # True and 1 must stay distinct.
+        raise ValueError(f"{path} has the wrong type")
+    if isinstance(expected, dict):
+        for key, child in expected.items():
+            if key not in actual:
+                raise ValueError(f"{path}.{key} is missing")
+            check_replay(actual[key], child, f"{path}.{key}")
+        if len(actual) != len(expected):
+            raise ValueError(f"{path} contains extra fields")
+    elif isinstance(expected, list):
+        if len(actual) != len(expected):
+            raise ValueError(f"{path} expects {len(expected)} entries")
+        for index, child in enumerate(expected):
+            check_replay(actual[index], child, f"{path}[{index}]")
+    elif actual != expected:
+        raise ValueError(f"{path} differs from the local replay")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-replay", type=Path, metavar="FILE",
+                        help="Compare a Save results JSON export with a fresh offline run.")
+    args = parser.parse_args(argv)
+    if args.check_replay is not None:
+        try:
+            data = read_json(args.check_replay)
+        except (OSError, ValueError, RecursionError):
+            print("Use a readable UTF-8 JSON export from Save results (up to 1 MiB).",
+                  file=sys.stderr)
+            return 2
+    try:
+        study = experiment(load_pairs())
+    except (OSError, ValueError, RecursionError):
+        print("Unable to replay the reference files. Check your local copy.", file=sys.stderr)
+        return 2
+    if args.check_replay is None:
+        print(json.dumps(study, indent=2))
+        return 0
+    try:
+        check_replay(data, replay_export(study))
+    except ValueError as error:
+        print(f"Replay mismatch. {error}. Use Save results from the same release.",
+              file=sys.stderr)
+        return 1
+    print(json.dumps({"matches_reference": True, "network": study["network"],
+                      "reports": len(study["cases"]),
+                      "comparisons": sum(t["comparisons"] for t in study["totals"].values()),
+                      "reports_simulated": True, "recordings_authenticated": False}, indent=2))
+    return 0
+
+
 if __name__ == "__main__":
-    print(json.dumps(experiment(load_pairs()), indent=2))
+    sys.exit(main())

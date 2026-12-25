@@ -94,6 +94,40 @@ export function pendingFields(a){
   return keys.filter(k=>!a.fields.includes(k)).map(setting)
 }
 
+// Only compare the remaining candidates. One group per possible response
+// in those recordings. An answer outside this set could leave zero matches.
+export function nextChecks(a){
+  if(!['missing','ambiguous'].includes(a.status)||a.hits.length<2)return []
+  const checks=[]
+  function add(field,label,value){
+    const groups=new Map()
+    for(const block of a.hits){
+      const v=value(block)
+      groups.set(v,(groups.get(v)??0)+1)
+    }
+    const counts=[...groups.values()].sort((x,y)=>y-x)
+    checks.push({field,label,counts,largest:counts[0]})
+  }
+  if(!a.ctx.hash)add('hash','Original block hash',b=>b.hash)
+  if(a.sid==='')add('subnet','Subnet ID',b=>b.netuid)
+  for(let i=0;i<keys.length;i++){
+    const key=keys[i]
+    if(!a.fields.includes(key))add(key,labels[i],b=>show(b.fields[key].effective))
+  }
+  if(!a.ctx.network)add('network','Network',()=>'Finney')
+  return checks.sort((x,y)=>x.largest-y.largest)
+}
+
+export function checkNote(a){
+  const checks=nextChecks(a)
+  if(!checks.length)return ''
+  const lines=checks.map(x=>'- '+x.label+' — '+(x.counts.length===1?
+    'identical across the remaining recordings':
+    'at most '+x.largest+' of '+a.hits.length+' remain ('+x.counts.join(' + ')+')'))
+  return ['## What to ask next',...lines,
+    'Each check starts from the same candidates. An unseen answer can exclude every recording. Confirm the original context even when a value repeats.'].join('\n')
+}
+
 // Run the visible count in stages. A missing constraint is left out. Do not
 // treat a conflicting report, a different network or a bad pair as evidence.
 export function trail(a){
@@ -165,12 +199,13 @@ export function reply(c,a){
   return [prefix+start,detail,pair,action,a.ctx.hash?'Supplied block hash '+a.ctx.hash:''].filter(Boolean).join('\n\n')
 }
 export function report(c,a){
+  const questions=checkNote(a)
   return ['# Subnet Checkpoint · '+statuses[a.status],c.sample?'Simulated BTCLI report with recorded Finney samples.':'Imported data. The origin of the report is unverified.',
     '## Reply draft',reply(c,a),'## Context',
     ['Network '+(a.ctx.network||'unknown'),'Subnet from report '+(a.reported??'unknown'),'Subnet supplied separately '+(a.ctx.subnet||'unknown'),'Block hash '+(a.ctx.hash||'unknown')].join('\n\n'),
     '## Decision trail',trail(a).map(t=>'- '+t.label+' ('+t.from+' → '+t.count+')').join('\n'),
     'Missing context · '+(a.missing.join(', ')||'none'),'Unreported settings · '+(pendingFields(a).join(', ')||'none'),
-    '## Evidence',
+    ...(questions?[questions]:[]),'## Evidence',
     ...[...new Set(a.rows.map(b=>b.pair))].map(index=>{
       const pair=a.rows.filter(b=>b.pair===index)
       return 'Blocks '+pair.map(b=>String(b.height)).join(' and ')+': two runtime sources per block, '+

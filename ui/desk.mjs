@@ -1,5 +1,6 @@
 import {records,upgradeCase,handoffs} from './records.mjs'
 import {captureCommand,handoffPage} from './handoff.mjs'
+import {replayStudy,studyView,trial,checkPanel,studyExport} from './study.mjs'
 import {mark, icon, scene} from './drawing.mjs'
 import {keys,labels,fmt,show,blank,context,recordings,analyze,pendingFields,pairSummary,trail,statuses,hints,reasons,example,upgradeExample,demonstration,importReport,snapshot,reply,report,safeError} from './logic.mjs'
 import {LIMIT} from '../docs/replay.mjs'
@@ -12,11 +13,14 @@ const tag=(text,cls='')=>'<span class="pill '+cls+'">'+text+'</span>'
 const attr=i=>'data-id="'+i+'"'
 const number=i=>('0'+String(i+1)).slice(-2)
 const library=recordings(records)
+let study,modeIndex=1,sourceIndex=1
+const runStudy=()=>study??=replayStudy(library)
 const fresh=id=>id===4?upgradeExample(upgradeCase,library):example(id,library)
 const cases=Array.from({length:5},(_,i)=>fresh(i))
 const builtIn=cases.length, localLimit=20
 const pop=$('modal')
 let current=location.hash==='#upgrade602'?4:0, tab=location.hash==='#handoff'?'handoff':'desk', filter='all', focusReturn, timer, serial=0
+if(location.hash==='#replay')tab='replay'
 const active=()=>cases[current]
 const get=c=>analyze(c.input,c.ctx,c.blocks)
 const name=(c,i)=>c.id!==null?'Example '+number(i):(c.sample?'Sample ':'Local ')+number(i-builtIn)
@@ -32,7 +36,7 @@ function toast(msg){
 function nav(){
   $('bar').innerHTML='<button class="brand" data-act="desk">'+mark+'<span>Subnet Checkpoint</span></button>'+
    '<nav aria-label="Main">'+[['desk','Investigation','desk'],['cases','Cases','cases'],['handoff','Handoff','clip'],['guide','Guide','guide']].map(([act,label,ic])=>
-   btn(act,label+(act==='cases'?'<span class="qty">'+cases.length+'</span>':''),ic,'nav',tab===act?'aria-current="page"':'')).join('')+
+   btn(act,label+(act==='cases'?'<span class="qty">'+cases.length+'</span>':''),ic,'nav',tab===act||tab==='replay'&&act==='guide'?'aria-current="page"':'')).join('')+
    '</nav><section class="tools">'+btn('privacy','Offline', 'lock','private','aria-label="Offline privacy"')+btn('import','Import<span class="wide"> report</span>','up','black','aria-label="Import report"')+'</section>'
   $('foot').innerHTML='<span>'+icon('lock',14)+'Local processing · No wallet or account</span><div>'+btn('guide','How it works',null,'quiet')+btn('about','About',null,'quiet')+'</div>'
 }
@@ -40,9 +44,9 @@ function render(go=false){
   clearTimeout(timer)
   $('toast').hidden=true
   nav()
-  $('main').innerHTML=tab==='desk'?desk():tab==='cases'?inbox():tab==='handoff'?handoffPage(btn,icon):guide()
+  $('main').innerHTML=tab==='desk'?desk():tab==='cases'?inbox():tab==='handoff'?handoffPage(btn,icon):tab==='replay'?studyView(runStudy(),modeIndex,sourceIndex,btn,icon):guide()
   if(tab==='handoff')setupHandoff()
-  document.title=(tab==='desk'?active().title:tab==='cases'?'Cases':tab==='handoff'?'Handoff':'Guide')+' · Subnet Checkpoint'
+  document.title=(tab==='desk'?active().title:tab==='cases'?'Cases':tab==='handoff'?'Handoff':tab==='replay'?'Replay':'Guide')+' · Subnet Checkpoint'
   if(go)top()
 }
 // Keep public lookup fields in this tab only. Never persist the report.
@@ -159,8 +163,9 @@ function desk(){
   const action=demonstration(c,a)
   const brief=a.fields.map(k=>(k===keys[0]?'Commit/reveal':k===keys[1]?'Limit':'Tempo')+' '+c.input.values[k]).join(' · ')
   const needsInput=!c.sample && !warning(a) && a.missing.length>0
-  const primary=needsInput?btn('context','Add context'+icon('arrow'),null,'lime'):action?btn('step',action.label+icon('arrow'),null,'lime'):btn('draft','Draft reply'+icon('arrow'),null,'lime')
-  const secondary=(action||needsInput)?btn('draft','Draft reply','inbox','glass'):btn('context','Edit context','edit','glass')
+  const practice=c.exercise&&a.hits.length>1&&!warning(a)
+  const primary=practice?btn('trace','What to ask next'+icon('arrow'),null,'lime'):needsInput?btn('context','Add context'+icon('arrow'),null,'lime'):action?btn('step',action.label+icon('arrow'),null,'lime'):btn('draft','Draft reply'+icon('arrow'),null,'lime')
+  const secondary=c.exercise?btn('replay','Back to replay','prev','glass'):(action||needsInput)?btn('draft','Draft reply','inbox','glass'):btn('context','Edit context','edit','glass')
   return toolRow(c)+
     '<section class="feature '+(warning(a)?'bad':'')+'" aria-labelledby="verdict">'+
      '<div class="intro"><div class="flag">'+icon(warning(a)?'warn':a.status==='consistent'?'yes':'target',16)+'<span class="phone">'+(c.sample?'Sample':'Local')+' · </span>'+statuses[a.status]+'</div>'+
@@ -212,9 +217,11 @@ function inbox(){
  '<h2>Examples</h2><p>Simulated reports checked against saved Bittensor data.</p><section class="card list">'+caseCards(0,builtIn)+'</section></section>'
 }
 function method(){
+ const [tempo,all,subnet]=runStudy()
  return '<p>The same values can occur on different subnets. This experiment compares six simulated reports with six recorded Finney blocks for each of three input types.</p>'+
-  '<div class="study"><div><strong>16</strong> cross-subnet matches using tempo alone</div><div><strong>8</strong> with all three values</div><div><strong>0</strong> with tempo and a subnet ID</div></div>'+
-  '<p>Each group contains 36 ordered comparisons, including six self-matches. Adding a subnet ID still leaves 14 matches on the right subnet at a different height. These selected examples cannot predict how frequently that happens in real support cases.</p>'+
+  '<div class="study"><div><strong>'+tempo.totals[2]+'</strong> cross-subnet matches using tempo alone</div><div><strong>'+all.totals[2]+'</strong> with all three values</div><div><strong>'+subnet.totals[2]+'</strong> with tempo and a subnet ID</div></div>'+
+  '<p>Each group contains 36 comparisons, including six self-matches. Adding a subnet ID still leaves '+subnet.totals[1]+' matches on the right subnet at a different height. These examples cannot predict how often that happens in real support cases.</p>'+
+  '<div class="buttons">'+btn('replay','Replay all 108 checks'+icon('arrow'),null,'black')+'</div>'+
   '<details><summary>How the desk decides</summary><p>It replays the ticket, checks adjacent block references, compares the two saved runtime calls per height and decodes three fields. A missing storage entry can still have a runtime value. Matching uses that effective value.</p>'+
   '<p>Subnet, hash and network are separate constraints. A report can carry a subnet ID without a hash. A missing field never counts as a confirmed value. Select a block for the underlying readings.</p></details>'+
   '<details><summary>What remains unverified</summary><p>The desk uses unsigned recordings. It checks internal consistency only. It cannot prove who produced a report, verify what is live now or rule out changes between other blocks. Ask an independent node to confirm the exact hash and settings.</p></details>'
@@ -276,6 +283,7 @@ function showTrace(a){
  modal('Decision trail','<div class="triple"><b>'+title+' remain'+(a.hits.length===1?'s':'')+'</b>'+tag(statuses[a.status],warning(a)?'orange':'neutral')+'</div>'+
   '<p>Starting with '+a.rows.length+' saved Finney blocks. Each row counts the blocks left after one check.</p>'+
   '<ol class="trail">'+steps.map(s=>'<li><span>'+esc(s.label)+'</span><b>'+s.from+' → '+s.count+'</b></li>').join('')+'</ol>'+
+  checkPanel(a,esc)+
   (a.missing.length?'<p><b>Missing context</b><br>'+esc(a.missing.join(', '))+'</p>':'')+
   (a.full?'':'<p><b>Unreported settings</b><br>'+esc(pendingFields(a).join(', '))+'</p>')+
   '<p>'+esc(hints[a.status])+'</p><div class="buttons ends">'+btn('method','See method','info','quiet')+btn('draft','Draft reply','inbox','black')+'</div>',null,'big')
@@ -369,6 +377,38 @@ async function copy(b){
 }
 function go(b){
  const k=b.dataset.act,i=Number(b.dataset.id),c=active(),a=get(c)
+ if(k==='replay'){close();tab='replay';render(true);return}
+ if(tab==='replay'){
+   if(k==='see-report'){
+     const target=$('replay-reading')
+     target.focus({preventScroll:true})
+     target.scrollIntoView({block:'start'})
+     return
+   }
+   if(k==='mode'||k==='origin'){
+     if(k==='mode')modeIndex=i
+     else sourceIndex=i
+     const old=$('main').querySelector('.replay')
+     const y=b.getBoundingClientRect().top
+     old.outerHTML=studyView(runStudy(),modeIndex,sourceIndex,btn,icon)
+     const next=$('main').querySelector('[data-act="'+k+'"][data-id="'+i+'"]')
+     next.focus({preventScroll:true})
+     window.scrollBy(0,next.getBoundingClientRect().top-y)
+     const row=study[modeIndex].rows[sourceIndex]
+     say('Report '+String.fromCharCode(65+sourceIndex)+'. '+study[modeIndex].label+'. '+row.matched+' of 6 blocks fit.')
+     return
+   }
+   if(k==='save-study')return download('finney-replay.json',studyExport(library))
+   if(k==='practice-case'){
+     const practice=trial(library,study[modeIndex].mode,sourceIndex)
+     const exact=snapshot(practice)
+     const prev=cases.findIndex(entry=>entry.exercise&&snapshot(entry)===exact)
+     if(prev!==-1)return setCase(prev)
+     if(cases.length>=builtIn+localLimit)return toast('Save and remove a local case before adding another.')
+     cases.push({...practice,exercise:true})
+     return setCase(cases.length-1)
+   }
+ }
  if(['desk','cases','handoff','guide'].includes(k)){close();tab=k;render(true);return}
  if(k==='close')return close()
  if(k==='import')return showImport()

@@ -12,6 +12,12 @@
 
 ## Investigate a new report
 
+If several blocks fit, open **Decision trail → What to ask next**. Each bar groups the remaining blocks by one possible answer. Read the largest segment as the maximum number that could remain after asking that question alone. A new value can rule out every saved block. Ask for the missing network even if all candidates are from Finney. A block hash may cover several subnets.
+
+Practice using [the six-block replay](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/#replay). The exercise labels the original source to score the simulated report. Opening an investigation passes only the report fields, leaving sender context blank. Existing local cases remain in **Cases**. Use **Save results** for the exercise, or **Save case** for a particular investigation.
+
+To check **Save results** offline, run `python ambiguity.py --check-replay finney-replay.json` from the project folder. If it reports `$.results[1].cases[1].matches[0].height`, compare the first matching height in row B of **All 3 settings**. Save a fresh export from the same release before drawing conclusions. The exercise checker accepts only the public replay format. Inspect an individual case using the desk instead.
+
 For a BTCLI report, start in [the offline support desk](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/index.html). Try one file first. Add the original network, subnet ID and block hash only when confirmed. A conflicting subnet ID needs clarification. A partial match needs the missing settings. An unmatched report may come from a different block. Even a complete match needs an independent archive check.
 
 For the Finney 601 → 602 transition, open [the upgrade case](https://qhuynguyen0812-cyber.github.io/subnet-checkpoint/index.html#upgrade602). In **Import report**, choose **SN 46 · 601 → 602** to test a raw export against this pair without copying the sample context. A report matching both heights still needs its original hash. Use **Automatic** for a saved case or a custom recording pair.

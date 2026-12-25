@@ -51,7 +51,7 @@ def source_text():
 def build(binary, standalone=False):
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp)
-        for name in ('ui/desk.mjs', 'ui/logic.mjs', 'ui/drawing.mjs', 'ui/handoff.mjs',
+        for name in ('ui/desk.mjs', 'ui/logic.mjs', 'ui/drawing.mjs', 'ui/handoff.mjs', 'ui/study.mjs',
                      'docs/runtime-view.mjs', 'docs/replay.mjs'):
             target = root / name
             target.parent.mkdir(parents=True, exist_ok=True)
